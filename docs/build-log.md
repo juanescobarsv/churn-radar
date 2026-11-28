@@ -1,0 +1,12 @@
+# Build log
+
+## 2026-11-28 Stage A: scaffold (/scaffold-project prds/02-churn-radar.md)
+
+- Market scan: market-researcher wrote factory registry/market/2026-11-28.md (FDE / Applied AI; evidence weak, mostly search snippets, marked UNVERIFIED). Key result: TS 7 incompatible with typescript-eslint 8.74 (ADR-002).
+- PRD: architect expanded the starter PRD into the full template, status ready, copied to docs/prd.md.
+- Repo: pnpm + Turborepo monorepo (apps/web from create-next-app 16.4.6, packages/shared). Agents, build/enhance skills, GitHub templates, .mcp.json (Playwright MCP) copied from the factory.
+- Env: .env.example committed; ANTHROPIC_API_KEY_DEMO injected; Neon project created (DATABASE_URL in .env, never printed).
+- Vercel: project created, rootDirectory apps/web, protection all, env vars added, scaffold deployed; verify-private PASS (302 to Vercel login) on production and deployment URLs.
+- Gates: typecheck, lint, unit tests (shared 7, web 5), build, Playwright smoke (1) and prettier all pass.
+- Fix: install failed once because @neondatabase/serverless 1.2.2 is missing on the npm mirror; pinned ^1.2.1 (ADR-003).
+- Models: orchestrator Opus; market-researcher and architect per .claude/agents.
