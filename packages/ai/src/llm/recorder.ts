@@ -12,11 +12,16 @@ export interface FixtureStore {
   save(file: FixtureFile, map: FixtureMap): Promise<void>;
 }
 
-/** A record target (packages/ai/src/record/targets/<name>.ts, arrives in T14) default-exports this. */
+/** A record target (packages/ai/src/record/targets/<name>.ts) default-exports this. */
 export interface RecordTarget {
   name: string;
   datasetChecksum(): Promise<string> | string;
-  run(ctx: { provider: LlmProvider; force: boolean }): Promise<void>;
+  /** `env` is the CLI's environment (packages never read process.env themselves). */
+  run(ctx: {
+    provider: LlmProvider;
+    force: boolean;
+    env: Record<string, string | undefined>;
+  }): Promise<void>;
 }
 
 export interface RecorderOptions {

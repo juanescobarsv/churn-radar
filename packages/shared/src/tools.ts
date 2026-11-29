@@ -206,6 +206,8 @@ export interface ToolMeta {
   rowCount: number;
   durationMs: number;
   truncated: boolean;
+  /** `run_select` only: the guarded, re-serialized SQL that was executed (not the model's text). */
+  sql?: string;
 }
 
 export type ToolSuccess<N extends ToolName> = {

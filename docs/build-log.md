@@ -53,3 +53,10 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 
 - Migration 0002 adds account_scores, mrr_monthly, churn_monthly; seven typed tools and `dispatchTool` in `packages/ai/src/tools`; `mrrAtRisk`/`expectedSavedRevenue` in shared/business.
 - Follow-up (a) closed: the guard rejects statements whose concat, `||` and string_agg pieces exceed a budget (`string_growth`), so a nested concat cannot build a huge cell; the executor cell cap stays as a backstop.
+
+### T14 ask loop, curated set, recorded fixtures (2026-11-29)
+
+- `runAsk` in `packages/ai/src/ask` implements the ADR-015 loop (3 calls per turn, 6 per request, forced final, one repair retry, errors fed back and counted, 20-row and 400-character result caps, refusal and guard rejections logged). Stream schema in `@churn/shared/stream`.
+- Curated set in `packages/ai/src/record/curated.json` (10 ask questions, the top 10 at-risk accounts, 3 segments). `pnpm record --target ask|evidence|playbook` ran on `claude-cli` (subscription, no API key) against a local seeded Postgres; fixtures and `queries.recorded.json` are committed. Search query vectors are stored rounded to float4 so replay retrieves exactly what recording did.
+- Integrity tests: fixture checksum, prompt version and keys always; replay of every curated input and live-retrieval citation checks when `SEEDED_DB=1`.
+- `record.ts` now registers the live providers, accepts only `claude-cli`, and passes the CLI env to targets.

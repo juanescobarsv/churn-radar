@@ -86,6 +86,16 @@ describe("hybridSearch on the mini dataset (churn_ro)", () => {
     expect(r).toEqual({ mode: "hybrid", belowFloor: true, results: [] });
   });
 
+  it("does not apply the relevance floor within one account", async () => {
+    const q = "zzzxqj nonsense";
+    const global = await hybridSearch(ro, fake, { query: q, mode: "hybrid" });
+    expect(global.belowFloor).toBe(true);
+    const scoped = await hybridSearch(ro, fake, { query: q, mode: "hybrid", accountId: 1 });
+    expect(scoped.belowFloor).toBe(false);
+    expect(scoped.results.length).toBeGreaterThan(0);
+    expect(scoped.results.every((r) => r.accountId === 1)).toBe(true);
+  });
+
   it("applies account and since filters", async () => {
     const q = "reported by the customer";
     const all = await hybridSearch(ro, fake, { query: q, mode: "fts" });

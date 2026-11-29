@@ -85,7 +85,15 @@ export async function hybridSearch(
     mode === "vector" && vector ? [] : (await pool.query<Row>(FTS_SQL, [query, ...filters])).rows;
 
   const bestCosine = vectorRows[0]?.cosine ?? null;
-  if (ftsRows.length === 0 && vector && (bestCosine === null || bestCosine < MIN_COSINE)) {
+  // The floor says "nothing in the corpus is relevant". Within one account it would drop every
+  // ticket of an account whose tickets are all off-topic for a generic query, so it is skipped.
+  const scoped = options.accountId != null;
+  if (
+    !scoped &&
+    ftsRows.length === 0 &&
+    vector &&
+    (bestCosine === null || bestCosine < MIN_COSINE)
+  ) {
     return { mode: effective, belowFloor: true, results: [] };
   }
 

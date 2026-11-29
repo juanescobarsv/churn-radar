@@ -77,7 +77,12 @@ export async function dispatchTool(
       ok: true,
       tool: name,
       data,
-      meta: { rowCount: rec.rowCount, durationMs: rec.durationMs, truncated: rec.truncated },
+      meta: {
+        rowCount: rec.rowCount,
+        durationMs: rec.durationMs,
+        truncated: rec.truncated,
+        ...(name === "run_select" ? { sql: rec.sqls.join(";\n") } : {}),
+      },
     } as ToolResult<ToolName>;
   } catch (e) {
     if (e instanceof ToolError) {

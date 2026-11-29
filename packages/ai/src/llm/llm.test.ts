@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { LLM_ERROR_CODES, LlmError } from "./errors.js";
-import { type FixtureFile, type FixtureMap, type FixtureSet, bundledFixtures } from "./fixtures.js";
+import {
+  FIXTURE_FILES,
+  type FixtureFile,
+  type FixtureMap,
+  type FixtureSet,
+  bundledFixtures,
+} from "./fixtures.js";
 import { createFakeProvider } from "./providers/fake.js";
 import { chunkText, createReplayProvider } from "./providers/replay.js";
 import { type FixtureStore, createRecorder, serializeFixtures } from "./recorder.js";
@@ -83,9 +89,13 @@ describe("replay key", () => {
 });
 
 describe("fixtures", () => {
-  it("bundled fixtures are empty objects", T, () => {
-    expect(bundledFixtures).toEqual({ ask: {}, playbook: {}, evidence: {} });
-  });
+  it(
+    "bundled fixtures expose one map per fixture file (contents: record/fixtures.test.ts)",
+    T,
+    () => {
+      expect(Object.keys(bundledFixtures).sort()).toEqual([...FIXTURE_FILES].sort());
+    },
+  );
 });
 
 describe("replay provider", () => {

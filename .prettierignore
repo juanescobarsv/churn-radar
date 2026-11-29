@@ -19,3 +19,6 @@ pnpm-lock.yaml
 docs/design.md
 apps/web/src/app/tokens.css
 packages/db/drizzle/meta
+
+# Machine-written single-line embedding file (pnpm record)
+packages/data/embeddings/queries.recorded.json
