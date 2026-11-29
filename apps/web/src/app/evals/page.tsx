@@ -1,15 +1,15 @@
-import { EmptyState, Panel } from "@/components/ui";
+import { EvalResults } from "@churn/shared/eval-results";
+import latest from "@/features/evals/latest.json";
+import { EvalsView } from "@/features/evals/EvalsView";
+
+export const metadata = { title: "Evals" };
 
 export default function EvalsPage() {
+  const results = EvalResults.parse(latest);
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-h2 font-semibold">Evals</h1>
-      <Panel title="Results">
-        <EmptyState
-          title="No eval results yet"
-          description="Committed eval scores, the ablation table and the per-case heatmap land with the evals task."
-        />
-      </Panel>
+      <EvalsView results={results} />
     </div>
   );
 }
