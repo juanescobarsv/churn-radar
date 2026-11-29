@@ -279,3 +279,28 @@ describe("guardSelect: output", () => {
     }
   });
 });
+
+describe("guardSelect: string growth", () => {
+  // Doubling tree: 2^depth leaves from a handful of characters of SQL.
+  const doubling = (depth: number): string =>
+    depth === 0 ? "name" : `concat(${doubling(depth - 1)}, ${doubling(depth - 1)})`;
+  const cases: [string, string][] = [
+    ["nested concat doubling", `SELECT ${doubling(5)} FROM analytics.accounts`],
+    ["long || chain", `SELECT ${Array(20).fill("name").join(" || ")} FROM analytics.accounts`],
+    [
+      "string_agg inside concat",
+      "SELECT concat(string_agg(name, ','), string_agg(name, ',')) FROM analytics.accounts",
+    ],
+  ];
+  it.each(cases)("rejects %s", (_n, sql) => {
+    const r = guardSelect(sql);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.code).toBe("string_growth");
+  });
+  it("allows ordinary concatenation and a single string_agg", () => {
+    expect(
+      guardSelect("SELECT name || ' (' || plan || ')' AS label FROM analytics.accounts").ok,
+    ).toBe(true);
+    expect(guardSelect("SELECT string_agg(name, ', ') FROM analytics.accounts").ok).toBe(true);
+  });
+});

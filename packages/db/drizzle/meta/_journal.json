@@ -15,6 +15,13 @@
       "when": 1795948551340,
       "tag": "0001_analytics_role",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795948555000,
+      "tag": "0002_analytics_aggregates",
+      "breakpoints": true
     }
   ]
 }

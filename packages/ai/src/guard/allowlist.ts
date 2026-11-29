@@ -129,14 +129,17 @@ export const ALLOWED_KEYWORDS = [
 export const MAX_SQL_LENGTH = 4000;
 /** Hard cap on AST nesting, so a hostile query cannot exhaust the stack. */
 export const MAX_AST_DEPTH = 40;
+/** Budget for pieces joined by `concat`, `||` and `string_agg` across one statement (sql-guard). */
+export const MAX_STRING_PIECES = 16;
+export const STRING_AGG_WEIGHT = 8;
 /** The wrapper fetches one row more than the cap so the executor can report truncation. */
 export const OUTER_LIMIT = 201;
 
 /**
- * Columns of the analytics views. A *qualified* reference `x.name` is only allowed when `name` is
+ * Columns of the analytics views (migrations 0001 and 0002; a database test checks this list equals the real view columns). A *qualified* reference `x.name` is only allowed when `name` is
  * here or is declared in the query itself (alias, CTE or derived column), because Postgres reads
  * `x.fn` as the function call `fn(x)` (attribute notation) and that would bypass the function
- * allowlist. Extend this list when a view gains columns (T11 adds the aggregate views).
+ * allowlist. Extend this list when a view gains columns.
  */
 export const ANALYTICS_COLUMNS = [
   // accounts
@@ -171,25 +174,24 @@ export const ANALYTICS_COLUMNS = [
   "due_date",
   "amount_cents",
   "attempts",
-  // account_scores, mrr_monthly, churn_monthly (architecture 5.2)
-  "score",
-  "band",
-  "risk",
-  "model_version",
-  "computed_at",
+  // account_scores (migration 0002)
+  "model_version_id",
+  "snapshot_date",
+  "p_churn",
+  "risk_band",
   "contributions",
+  "expected_loss_cents",
+  // mrr_monthly
   "month",
-  "mrr",
   "new_mrr_cents",
   "expansion_mrr_cents",
   "contraction_mrr_cents",
   "churned_mrr_cents",
-  "accounts_start",
-  "accounts_churned",
+  "accounts",
+  // churn_monthly
+  "accounts_at_start",
   "churned",
   "churn_rate",
-  "accounts",
-  "accounts_at_start",
 ] as const;
 
 /** Bare identifiers that Postgres evaluates as session-info functions or keywords. */

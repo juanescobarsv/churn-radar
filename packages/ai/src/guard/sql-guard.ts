@@ -16,7 +16,9 @@ import {
   ANALYTICS_VIEWS,
   MAX_AST_DEPTH,
   MAX_SQL_LENGTH,
+  MAX_STRING_PIECES,
   OUTER_LIMIT,
+  STRING_AGG_WEIGHT,
 } from "./allowlist.js";
 
 export const GUARD_CODES = [
@@ -33,6 +35,7 @@ export const GUARD_CODES = [
   "type_not_allowed",
   "unsupported_node",
   "too_deep",
+  "string_growth",
   "serialization_mismatch",
 ] as const;
 export type GuardCode = (typeof GUARD_CODES)[number];
@@ -478,6 +481,30 @@ function strip(ast: unknown): string {
   });
 }
 
+/**
+ * Bounds string growth: nested `concat`, `||` and `string_agg` can build a cell far larger than
+ * the executor's cap before it is applied. Every piece they join counts once across the whole
+ * statement (`string_agg` counts STRING_AGG_WEIGHT, as it joins many rows), so doubling tricks
+ * such as `concat(concat(a, a), concat(a, a))` nested a few levels deep are rejected.
+ */
+function stringPieces(node: unknown, depth = 0): number {
+  if (depth > MAX_AST_DEPTH * 4 || node === null || typeof node !== "object") return 0;
+  if (Array.isArray(node)) return node.reduce<number>((n, x) => n + stringPieces(x, depth + 1), 0);
+  const n = node as Node;
+  let total = 0;
+  if (n.type === "call" && isNode(n.function)) {
+    const fname = n.function.name;
+    if (fname === "concat") total += Array.isArray(n.args) ? n.args.length : 1;
+    else if (fname === "string_agg") total += STRING_AGG_WEIGHT;
+  } else if (n.type === "binary" && n.op === "||") {
+    total += 1;
+  }
+  for (const [k, v] of Object.entries(n)) {
+    if (k !== "_location") total += stringPieces(v, depth + 1);
+  }
+  return total;
+}
+
 function validateStatements(statements: Statement[]): { statement: Statement; ctx: Ctx } {
   if (statements.length === 0) reject("empty", "no statement");
   if (statements.length > 1) reject("multiple_statements", "exactly one statement is allowed");
@@ -485,6 +512,9 @@ function validateStatements(statements: Statement[]): { statement: Statement; ct
   if (!statement) reject("empty", "no statement");
   const ctx: Ctx = { relations: new Set(), declared: new Set(), qualified: new Set() };
   select(statement, new Set(), ctx, 0, false);
+  if (stringPieces(statement) > MAX_STRING_PIECES) {
+    reject("string_growth", "too many concatenated strings (concat, ||, string_agg) in one query");
+  }
   for (const name of ctx.qualified) {
     if (!COLUMNS.has(name) && !ctx.declared.has(name) && !/^column\d+$/.test(name)) {
       reject(
