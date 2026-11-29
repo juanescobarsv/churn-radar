@@ -10,3 +10,14 @@
 - Gates: typecheck, lint, unit tests (shared 7, web 5), build, Playwright smoke (1) and prettier all pass.
 - Fix: install failed once because @neondatabase/serverless 1.2.2 is missing on the npm mirror; pinned ^1.2.1 (ADR-003).
 - Models: orchestrator Opus; market-researcher and architect per .claude/agents.
+
+## 2026-11-29 Stage B: build (/build-project)
+
+### Phase 1 Plan
+- architect wrote docs/architecture.md, docs/plan.md (20 tasks, 6 waves; ADR-012 explains exceeding 18) and ADR-011..028. Self-critique applied. No human gate.
+- Orchestrator notes: local :5432 is taken by another project, so compose maps 5434; claude-cli is the live/eval provider (no API credits).
+
+### Branch ledger
+
+| Task | Branch | PR | Status |
+| ---- | ------ | -- | ------ |

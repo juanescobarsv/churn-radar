@@ -39,3 +39,75 @@ Vercel project `churn-radar` with `rootDirectory: apps/web` and `ssoProtection.d
 ## ADR-010 PRD assumptions accepted at scaffold, two overruled (2026-11-28)
 
 PRD assumptions A1-A7 stand except: A5 (architect proposed TypeScript 6.0.x) is replaced by ADR-002's 5.9.3 pin, and A7 keeps OpenTelemetry spans for AI calls in must-scope per the factory default stack (OpenAPI stays nice-to-have because the UI uses server actions). No app-level auth (A1) is a deliberate default-stack deviation: Vercel Deployment Protection is the gate for a private, single-viewer demo.
+
+## ADR-011 Packages and dependency direction (2026-11-29)
+
+Workspaces: `apps/web`, `packages/shared`, `packages/db` (Drizzle schema, migrations, pools), `packages/ai` (providers, guardrails, retrieval, tools, loop), `packages/data` (generator, model, seed) and `packages/evals`. Direction is `shared <- db <- ai <- data <- evals`, enforced by lint; `data` depends on `ai` only for embeddings at seed time. Packages are env-free libraries: `apps/web` is the composition root, keeps the single root `.env` loader (`src/lib/root-env.ts`) and hosts every CLI entrypoint in `scripts/`. Subpath exports replace barrels and T02 installs all dependencies once, so parallel worktrees do not collide on index files or the lockfile.
+
+## ADR-012 Plan has 20 tasks, not 12 to 18 (2026-11-29)
+
+The must-scope is estimated at about 8,400 hand-written lines of source and tests (banks, datasets, fixtures and generated files excluded). At 18 tasks several would land between 550 and 650 lines, including the one holding the SQL guard, so the plan uses the factory maximum of 20 and prints an estimate per task. The three sequential foundation tasks are above the ~400 budget on purpose because everything in them must exist before fan-out. Overruns are handled by trimming to the acceptance criteria and deferring test breadth to T19 and polish to T20, never by a second PR.
+
+## ADR-013 Local Postgres on host port 5434, per-package test databases (2026-11-29)
+
+Host port 5432 is used by another project, so Docker Compose maps `${CHURN_DB_PORT:-5434}:5432` and `.env.example` matches; worktrees pick their own port and compose project. Integration tests read only `DATABASE_URL_TEST` and `DATABASE_URL_TEST_READONLY` and get one database per package, because Turborepo runs package tests in parallel. The main checkout's `.env` points at Neon, so the seed refuses a non-local host unless `SEED_ALLOW_REMOTE=1`.
+
+## ADR-014 Read-only boundary is role privileges (2026-11-29)
+
+`DATABASE_URL_READONLY` is only ever the `churn_ro` role; the env schema and the pool factory reject any other user and nothing falls back to the owner URL. `churn_ro` has `SELECT` on `analytics` views and nothing else. `default_transaction_read_only` and `statement_timeout` are role defaults, but a session can change them, so tests prove writes fail on permissions alone and the SQL guard blocks `set_config`. Each tool query runs in an explicit read-only transaction with `SET LOCAL statement_timeout`, which also holds on Neon's pooled connections. The dashboard reads through the same typed queries as the chat; the owner connection stays for migrations, seed and the app's log tables, and a third least-privilege app role is out of scope (the PRD specifies two connection strings).
+
+## ADR-015 App-owned tool loop with a JSON step protocol (2026-11-29)
+
+`claude-cli` cannot run app-defined tools, so no provider does native tool calling: each model turn returns one JSON object, either `tool_calls` (up to 3 calls) or `final` (answer and refusal flag), validated with Zod with one repair retry. The loop allows 6 tool calls per request, feeds guard rejections and argument errors back as results, and caps what it sends to the model (20 rows, 400 characters per ticket). Several calls per turn keep live latency and the API-equivalent cost inside the PRD targets. Tool results and ticket text are wrapped in nonce-delimited data blocks.
+
+## ADR-016 claude-cli invocation (2026-11-29)
+
+The provider spawns `claude -p --model <alias> --output-format json` without a shell, with the prompt on stdin and a neutral temporary working directory so no project `CLAUDE.md` or settings load. Built-in tools are disabled with `--tools ""`, MCP with `--strict-mcp-config` and `--disallowedTools "mcp__*"`, the system prompt is replaced with `--system-prompt-file`, and the run is one turn with no session persistence; `--bare` is not used. A 60 s timeout kills the child. `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_API_KEY_DEMO` are removed from the child environment so a call always bills the subscription. Flags are verified against `claude --help` in T10, and live providers refuse to run in CI.
+
+## ADR-017 Replay fixtures keyed by session identity (2026-11-29)
+
+A fixture key is `sha256(feature | promptVersion | input | step)`, where input is the user-level input (question, account or segment, search query plus filters); tool results are not part of the key. Tools still run live in replay, so retrieval and SQL are real on Neon while generation is recorded (PRD A2). Fixtures are committed JSON, one file per record target, imported statically so they ship in the Vercel bundle. Each carries the dataset checksum and prompt version, and CI fails on a stale fixture or a curated input that does not replay. A miss is a typed error that carries the curated inputs.
+
+## ADR-018 SQL guard on pgsql-ast-parser, fail closed (2026-11-29)
+
+`run_select` parses model SQL with `pgsql-ast-parser` (pure TypeScript, typed AST and visitor, no native or WASM build to ship to Vercel). Anything it cannot parse is rejected, relations must be `analytics` views listed in `ANALYTICS_VIEWS`, and functions must be unqualified and allowlisted. The executed statement is the re-serialized AST wrapped in an outer `LIMIT`, never the model's string, which removes parser-differential tricks such as comment smuggling; `churn_ro` is the backstop. `libpg-query` (the real Postgres parser) is the fallback if the legitimate-query allow rate measures below 95%.
+
+## ADR-019 Hybrid retrieval: exact vector scan, full text, RRF in TypeScript (2026-11-29)
+
+At 8,000 tickets the vector search is an exact cosine scan with an id tie-break; there is no HNSW or IVFFlat index, because approximate indexes are not reproducible across machines and replay and CI need identical results. Full text uses `websearch_to_tsquery` on a generated `tsvector` with a GIN index. Each retriever returns 50, a pure `rrfFuse` (k = 60) keeps 20, and the fast model reranks to 5. Vectors are passed as text parameters cast to `vector`, so the `pgvector` npm helper planned in ADR-003 is not needed. Revisit the index above roughly 100,000 rows.
+
+## ADR-020 Committed int8 embedding cache and precomputed query vectors (2026-11-29)
+
+Ticket embeddings are computed once with the local model and committed as a content-addressed int8 cache (about 3 MB, re-normalized on load); the seed reads the cache and CI fails on a miss. This makes vectors identical locally, in CI and on Neon, lets CI gate real retrieval metrics without downloading a model, and keeps "run locally" offline. Any quantization loss is inside the published retrieval numbers. Query vectors for recorded and eval queries are committed per source and loaded into `query_embeddings`; the deployed demo uses the `precomputed` provider and a miss degrades to labelled full-text search. `@huggingface/transformers` is loaded by dynamic import only and excluded from the Vercel bundle.
+
+## ADR-021 Churn scoring runs at seed time in TypeScript (2026-11-29)
+
+Features, labels, the three models and the scores are computed in memory by the seed pipeline and written with the data (PRD A3, A4). Snapshots are monthly, the label is churn within 60 days, the split is by time with a 60-day gap, and ticket-theme features come from a text tagger, never from ground truth. Coefficients, standardization and metrics are stored in `model_versions`; the dashboard only reads. Because scoring is part of the seed, the dataset checksum covers it and recorded answers stay consistent with the tiles.
+
+## ADR-022 Streaming over NDJSON route handlers (2026-11-29)
+
+`/api/ask` and `/api/playbook` are same-origin POST route handlers that stream newline-delimited JSON events validated by a shared Zod schema; server actions cannot stream incrementally without extra machinery. Providers return whole responses, so streaming happens at the event level (tool calls, sections, answer chunks) and behaves the same for replay and live. Dashboard assumptions (top k, save rate) are URL parameters rendered on the server. The handlers sit behind Deployment Protection and are not a public API.
+
+## ADR-023 Hand-built primitives, Recharts 3, react-markdown (2026-11-29)
+
+The Precision Console primitives are written directly on the design tokens instead of shadcn/ui (a deviation from the default stack): the set is small and the system forbids the shadows and radii shadcn ships with. Charts use Recharts 3 (PRD) as lazy client islands with token colors, fixed heights and a text alternative. Model output renders through `react-markdown` without raw HTML, with images disallowed and only relative links kept; citations become links to `/tickets/[id]`.
+
+## ADR-024 Budget guard counts calls and estimated USD per bucket (2026-11-29)
+
+Refines ADR-007 to match the PRD: `daily_budget` is keyed by (day, bucket) and tracks live calls and API-equivalent cost. A live call is refused when calls reach `DAILY_LLM_CALL_LIMIT` (300; the `eval` bucket has its own limit) or cost reaches `DAILY_BUDGET_USD` (2). The reserve is one atomic statement before the call; replay is exempt and keeps working when the budget is exhausted. Actual spend is $0 because live calls run on the subscription.
+
+## ADR-025 Money figures in playbooks are computed by the server (2026-11-29)
+
+The model writes the diagnosis, actions and risks; MRR at risk and expected saved MRR are computed from the account's probability, MRR and the save-rate assumption and overwrite whatever the model produced. Evidence ticket ids must come from the retrieved set. This keeps every dollar value traceable to the seed, as the PRD's honesty rule requires, and removes a class of unsupported claims from the rubric.
+
+## ADR-026 Routes and scope trims (2026-11-29)
+
+Routes are `/`, `/accounts/[id]`, `/segments/[key]`, `/tickets/[id]`, `/ask` and `/evals`. There is no ticket search page: Ticket Q&A surfaces as the cited evidence summary on the account page, and free-text ticket search goes through `search_tickets` in `/ask`. Query log and AI usage are panels on `/ask` and in the shell rather than a separate ops page. Gradient boosting, nDCG, the MCP server, OpenAPI and the cohort heatmap stay nice-to-have and are not planned.
+
+## ADR-027 Eval design and gating (2026-11-29)
+
+A custom Vitest runner in `packages/evals` (PRD A6) with versioned datasets whose labels are selectors over the ground-truth tables, so they survive a regenerated seed. Deterministic suites (retrieval without rerank, SQL guard, role writes, citation validity, churn metrics) gate CI, together with a check that committed LLM-judged scores meet their targets. Judged suites run locally through `claude-cli` in the `eval` bucket and are committed with provider, model and date; the eval-engineer does not use the API key. Results render to `docs/evals.md` and `/evals`, always labelled synthetic.
+
+## ADR-028 One Postgres driver and a Vercel build that includes workspace packages (2026-11-29)
+
+The app uses `pg` for Docker, CI and Neon (pooled URL, Node runtime); `@neondatabase/serverless` is removed because nothing runs on the edge. Workspace packages compile to `dist`, so `apps/web/vercel.json` sets a build command that builds them before `next build`. `next.config.ts` keeps `pg`, `@huggingface/transformers` and `onnxruntime-node` server-external and excludes the latter two from file tracing.
