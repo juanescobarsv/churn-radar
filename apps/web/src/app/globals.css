@@ -1,26 +1,44 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Tailwind aliases for the Precision Console tokens (values live in tokens.css). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  /* Type scale from docs/design.md. */
+  --text-micro: 11px;
+  --text-label: 12px;
+  --text-base: 13px;
+  --text-h2: 15px;
+  --text-stat: 20px;
+  --text-budget: 28px;
+  --text-score: 40px;
+  /* Layout metrics. */
+  --spacing-row: 34px;
+  --spacing-head: 36px;
+  --spacing-sidebar: 208px;
+  --spacing-touch: 44px;
+  /* Data-viz series (CVD-safe order): Haiku/input, Sonnet/output, cache read. */
+  --color-series-input: #338ced;
+  --color-series-output: #e76624;
+  --color-series-cache: #00a888;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
 }

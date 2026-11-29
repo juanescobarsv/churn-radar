@@ -16,3 +16,5 @@ pnpm-lock.yaml
 .claude/
 **/test-results/
 **/playwright-report/
+docs/design.md
+apps/web/src/app/tokens.css

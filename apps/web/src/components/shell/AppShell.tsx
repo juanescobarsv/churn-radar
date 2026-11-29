@@ -1,0 +1,32 @@
+import type { ReactNode } from "react";
+import { Tag } from "@/components/ui";
+import { Breadcrumbs } from "./Breadcrumbs";
+import { Sidebar } from "./Sidebar";
+import { ThemeToggle } from "./ThemeToggle";
+import { providerModeLabel } from "./provider-mode";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const mode = providerModeLabel(process.env.AI_PROVIDER);
+  return (
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2 md:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <Breadcrumbs />
+            <Tag tone="warning" title="Every record in this app is generated and seeded">
+              Synthetic data
+            </Tag>
+          </div>
+          <div className="flex items-center gap-2">
+            <Tag tone="accent" title="AI provider mode">
+              {mode}
+            </Tag>
+            <ThemeToggle />
+          </div>
+        </header>
+        <main className="flex-1 px-4 py-6 md:px-6">{children}</main>
+      </div>
+    </div>
+  );
+}
