@@ -111,3 +111,7 @@ A custom Vitest runner in `packages/evals` (PRD A6) with versioned datasets whos
 ## ADR-028 One Postgres driver and a Vercel build that includes workspace packages (2026-11-29)
 
 The app uses `pg` for Docker, CI and Neon (pooled URL, Node runtime); `@neondatabase/serverless` is removed because nothing runs on the edge. Workspace packages compile to `dist`, so `apps/web/vercel.json` sets a build command that builds them before `next build`. `next.config.ts` keeps `pg`, `@huggingface/transformers` and `onnxruntime-node` server-external and excludes the latter two from file tracing.
+
+## ADR-029 Generator core: own PRNG, one signal per account, opening balances (2026-11-29)
+
+The generator uses a seeded mulberry32 PRNG with an independent stream per (seed, label) instead of `@faker-js/faker`: faker's seeding and reference-date handling are not guaranteed stable across versions, and per-account streams keep output stable when a draw is added elsewhere. `account_truth` has one row per account, so each account carries at most one planted signal and the four ticket themes are mutually exclusive (a limitation: no account has both a pricing objection and a competitor mention). Accounts that pre-date the history window get an opening-balance `new` movement dated at the window start month; the schema's `kind` has no `opening` value (frozen by T03), so dashboards must treat the first window month's `new` movements as opening balance, not new business.
