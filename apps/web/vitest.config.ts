@@ -2,7 +2,11 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
+const alias = {
+  "@": fileURLToPath(new URL("./src", import.meta.url)),
+  // The real package throws outside the Next server bundle; tests stub it.
+  "server-only": fileURLToPath(new URL("./vitest.server-only.ts", import.meta.url)),
+};
 
 export default defineConfig({
   plugins: [react()],

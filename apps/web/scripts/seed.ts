@@ -1,0 +1,5 @@
+// Placeholder (T09). CLI entrypoints load the repo-root .env before touching the environment.
+import { loadRootEnv } from "../src/lib/root-env";
+
+loadRootEnv();
+console.log("seed: not implemented (T09)");

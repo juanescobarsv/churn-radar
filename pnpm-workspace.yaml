@@ -5,3 +5,5 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   esbuild: true
+  onnxruntime-node: true
+  protobufjs: false

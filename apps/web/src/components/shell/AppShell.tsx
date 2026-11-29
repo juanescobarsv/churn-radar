@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Tag } from "@/components/ui";
+import { getEnv } from "@/server/env";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Sidebar } from "./Sidebar";
 import { ThemeToggle } from "./ThemeToggle";
 import { providerModeLabel } from "./provider-mode";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const mode = providerModeLabel(process.env.AI_PROVIDER);
+  const mode = providerModeLabel(getEnv().AI_PROVIDER);
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <Sidebar />

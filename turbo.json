@@ -1,24 +1,69 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": [".env", ".env.local"],
   "globalEnv": ["NODE_ENV"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["AI_PROVIDER", "DAILY_BUDGET_USD", "VERCEL_ENV"],
-      "passThroughEnv": ["DATABASE_URL", "DATABASE_URL_READONLY", "ANTHROPIC_API_KEY_DEMO"]
+      "env": [
+        "AI_PROVIDER",
+        "AI_MODEL_FAST",
+        "AI_MODEL_SMART",
+        "EMBEDDING_PROVIDER",
+        "DAILY_BUDGET_USD",
+        "DAILY_LLM_CALL_LIMIT",
+        "DAILY_LLM_CALL_LIMIT_EVAL",
+        "REPLAY_CHUNK_DELAY_MS",
+        "VERCEL_ENV"
+      ],
+      "passThroughEnv": [
+        "DATABASE_URL",
+        "DATABASE_URL_READONLY",
+        "ANTHROPIC_API_KEY_DEMO",
+        "CLAUDE_CLI_PATH",
+        "CLAUDE_CLI_TIMEOUT_MS",
+        "OTEL_EXPORTER_OTLP_ENDPOINT"
+      ]
     },
     "typecheck": { "dependsOn": ["^build"] },
     "lint": {},
     "test": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "passThroughEnv": ["CI", "DATABASE_URL", "DATABASE_URL_TEST", "DATABASE_URL_READONLY"]
+      "env": [
+        "AI_PROVIDER",
+        "EMBEDDING_PROVIDER",
+        "EMBEDDINGS_FROZEN",
+        "SEEDED_DB",
+        "REPLAY_CHUNK_DELAY_MS"
+      ],
+      "passThroughEnv": [
+        "CI",
+        "DATABASE_URL",
+        "DATABASE_URL_READONLY",
+        "DATABASE_URL_TEST",
+        "DATABASE_URL_TEST_READONLY"
+      ]
     },
     "test:e2e": {
       "dependsOn": ["build"],
       "cache": false,
-      "passThroughEnv": ["CI", "DATABASE_URL"]
+      "env": [
+        "AI_PROVIDER",
+        "EMBEDDING_PROVIDER",
+        "EMBEDDINGS_FROZEN",
+        "SEEDED_DB",
+        "REPLAY_CHUNK_DELAY_MS",
+        "E2E_PORT"
+      ],
+      "passThroughEnv": [
+        "CI",
+        "DATABASE_URL",
+        "DATABASE_URL_READONLY",
+        "DATABASE_URL_TEST",
+        "DATABASE_URL_TEST_READONLY"
+      ]
     },
     "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }
   }

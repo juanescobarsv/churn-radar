@@ -8,16 +8,48 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Throwaway per-run password derived from the run id; the service container and the URLs below
+      # share it, so no credential literal lives in this file.
+      PGPASSWORD: ci${{ github.run_id }}
+      AI_PROVIDER: replay
+      EMBEDDING_PROVIDER: precomputed
+      EMBEDDINGS_FROZEN: "1"
+      REPLAY_CHUNK_DELAY_MS: "0"
+      SEEDED_DB: "1"
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: churn
+          POSTGRES_PASSWORD: ci${{ github.run_id }}
+          POSTGRES_DB: churn
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U churn -d churn"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - name: Compose database URLs
+        run: |
+          {
+            echo "DATABASE_URL=postgres://churn:${PGPASSWORD}@localhost:5432/churn"
+            echo "DATABASE_URL_READONLY=postgres://churn_ro:${PGPASSWORD}@localhost:5432/churn"
+            echo "DATABASE_URL_TEST=postgres://churn:${PGPASSWORD}@localhost:5432/postgres"
+            echo "DATABASE_URL_TEST_READONLY=postgres://churn_ro:${PGPASSWORD}@localhost:5432/postgres"
+          } >> "$GITHUB_ENV"
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm db:setup
       - run: pnpm test
       - run: pnpm build
       - run: pnpm --filter @churn/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - run: pnpm evals:ci

@@ -13,7 +13,17 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "pnpm --filter @churn/web exec tsx scripts/db-setup.ts",
+    "db:seed": "pnpm --filter @churn/web exec tsx scripts/seed.ts",
+    "db:setup": "pnpm db:migrate && pnpm db:seed",
+    "embed": "pnpm --filter @churn/web exec tsx scripts/embed.ts",
+    "record": "pnpm --filter @churn/web exec tsx scripts/record.ts",
+    "evals": "pnpm --filter @churn/web exec tsx scripts/evals.ts",
+    "evals:ci": "pnpm --filter @churn/web exec tsx scripts/evals.ts --ci",
+    "evals:report": "pnpm --filter @churn/web exec tsx scripts/evals.ts --report",
+    "start": "pnpm --filter @churn/web start"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

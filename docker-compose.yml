@@ -1,4 +1,7 @@
 # Local Postgres with pgvector for development and integration tests.
+# Host port 5434 by default; other local projects own 5432 and 5433. Worktrees override
+# COMPOSE_PROJECT_NAME and CHURN_DB_PORT so their containers and volumes never collide.
+name: churn-radar
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -6,7 +9,7 @@ services:
       POSTGRES_USER: churn
       POSTGRES_PASSWORD: churn
       POSTGRES_DB: churn
-    ports: ["5432:5432"]
+    ports: ["${CHURN_DB_PORT:-5434}:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U churn -d churn"]
       interval: 3s

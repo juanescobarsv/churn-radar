@@ -19,4 +19,4 @@ Test hygiene (from pr-review-copilot retro):
 - Build secret-shaped literals (passwords, tokens, keys) at runtime; never commit them, even in test fixtures. GitGuardian flags them.
 - Never hard-code another task's registry or tool list in tests; derive it from the exported constant.
 - No tight wall-clock thresholds in unit tests: allow >= 1.5s per case and set an explicit test timeout.
-- Use a per-agent Postgres port (5433+N) or the shared instance read-only. Do not contend for the shared :5432 port.
+- Postgres: the main checkout uses `pnpm db:up` (host port 5434). In a worktree run `COMPOSE_PROJECT_NAME=churn-<task> CHURN_DB_PORT=<5440+N> docker compose up -d --wait db`, then `cp .env.example .env.local` and set that port. Never use :5432 or :5433 (other projects) and never copy the main checkout `.env` (Neon).

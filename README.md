@@ -10,9 +10,12 @@ Requirements: Node 22 (`.nvmrc`), pnpm 12, Docker.
 
 ```bash
 pnpm install
-cp .env.example .env          # set DATABASE_URL, e.g. postgres://churn:churn@localhost:5432/churn
-docker compose up -d db
-pnpm build && pnpm --filter @churn/web start   # http://localhost:3000
+cp .env.example .env     # local defaults already point at Docker on host port 5434
+pnpm db:up               # Postgres + pgvector (CHURN_DB_PORT, default 5434)
+pnpm db:setup            # migrate, then seed (lands in T03 and T09)
+pnpm build && pnpm start # http://localhost:3000
 ```
+
+The one `.env` at the repo root is read by `next dev`, `next build`, `next start` and every script (`apps/web/src/lib/root-env.ts`). Host port 5432 and 5433 are left alone for other projects; set `CHURN_DB_PORT` to move this one.
 
 Checks: `pnpm typecheck && pnpm lint && pnpm test && pnpm --filter @churn/web test:e2e`.
