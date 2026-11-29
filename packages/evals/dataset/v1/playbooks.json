@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pb-usage-decline",
+    "scope": { "kind": "account", "signal": "usage_decline", "rank": 1 }
+  },
+  {
+    "id": "pb-seat-contraction",
+    "scope": { "kind": "account", "signal": "seat_contraction", "rank": 1 }
+  },
+  {
+    "id": "pb-failed-payments",
+    "scope": { "kind": "account", "signal": "failed_payments", "rank": 1 }
+  },
+  {
+    "id": "pb-low-early-adoption",
+    "scope": { "kind": "account", "signal": "low_early_adoption", "rank": 1 }
+  },
+  { "id": "pb-export-bug", "scope": { "kind": "account", "signal": "export_bug", "rank": 1 } },
+  {
+    "id": "pb-pricing-objection",
+    "scope": { "kind": "account", "signal": "pricing_objection", "rank": 1 }
+  },
+  {
+    "id": "pb-competitor-mention",
+    "scope": { "kind": "account", "signal": "competitor_mention", "rank": 1 }
+  },
+  {
+    "id": "pb-champion-departure",
+    "scope": { "kind": "account", "signal": "champion_departure", "rank": 1 }
+  },
+  { "id": "pb-top-1", "scope": { "kind": "account", "rank": 1 } },
+  { "id": "pb-top-2", "scope": { "kind": "account", "rank": 2 } },
+  { "id": "pb-top-3", "scope": { "kind": "account", "rank": 3 } },
+  { "id": "pb-segment-smb", "scope": { "kind": "segment", "key": "smb" } },
+  { "id": "pb-segment-mid-market", "scope": { "kind": "segment", "key": "mid_market" } },
+  { "id": "pb-segment-enterprise", "scope": { "kind": "segment", "key": "enterprise" } }
+]

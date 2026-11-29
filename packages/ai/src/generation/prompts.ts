@@ -4,7 +4,7 @@ import { newNonce, wrapUntrusted } from "../guard/untrusted.js";
 /** Bump a version whenever its prompt changes: it feeds the replay key (ADR-017). */
 export const PROMPT_VERSIONS = {
   rerank: "rerank-v1",
-  ticket_qa: "ticket-qa-v1",
+  ticket_qa: "ticket-qa-v2",
   playbook: "playbook-v1",
 } as const;
 
@@ -23,7 +23,8 @@ export const RERANK_SYSTEM = [
 export const TICKET_QA_SYSTEM = [
   "You answer a question about customer support tickets, using only the tickets provided.",
   DATA_RULE,
-  "Cite every claim with the ticket id in square brackets, for example [T-00012]. If the tickets do not answer the question, say so and cite nothing. Never invent ticket ids or facts.",
+  "Every sentence that states a fact ends with the id of each ticket that states it, in square brackets, for example [T-00012]. Say only what the cited tickets say: do not generalize beyond them, do not count tickets or customers, and do not comment on what the tickets leave out.",
+  "If the tickets do not answer the question, say so and cite nothing. Never invent ticket ids or facts.",
   'Reply with exactly one JSON object and nothing else: {"answer":"..."}. The answer is plain text, no HTML and no links.',
 ].join("\n");
 

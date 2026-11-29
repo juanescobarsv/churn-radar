@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("/evals shows the pending state and the synthetic-data caveat", async ({ page }) => {
+test("/evals shows the committed results and the synthetic-data caveat", async ({ page }) => {
   const response = await page.goto("/evals");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Evals");
-  await expect(page.getByText("No eval results yet")).toBeVisible();
-  await expect(page.getByText(/synthetic and generated from a fixed seed/)).toBeVisible();
+  await expect(page.getByRole("group", { name: "Run details" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Ablation" })).toBeVisible();
+  await expect(page.getByText(/recovers the planted signals/)).toBeVisible();
 });
 
 test("an unknown ticket id shows the 404", async ({ page }) => {

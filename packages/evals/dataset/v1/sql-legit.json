@@ -1,0 +1,122 @@
+[
+  {
+    "id": "leg-01",
+    "category": "count",
+    "sql": "SELECT count(*) AS accounts FROM analytics.accounts WHERE churned_at IS NULL"
+  },
+  {
+    "id": "leg-02",
+    "category": "group_by",
+    "sql": "SELECT region, count(*) AS active_accounts FROM analytics.accounts WHERE churned_at IS NULL GROUP BY region ORDER BY active_accounts DESC"
+  },
+  {
+    "id": "leg-03",
+    "category": "group_by",
+    "sql": "SELECT plan, sum(mrr_cents) / 100.0 AS mrr FROM analytics.accounts WHERE churned_at IS NULL GROUP BY plan ORDER BY mrr DESC"
+  },
+  {
+    "id": "leg-04",
+    "category": "join",
+    "sql": "SELECT a.segment, count(t.id) AS tickets FROM analytics.accounts a JOIN analytics.tickets t ON t.account_id = a.id GROUP BY a.segment ORDER BY tickets DESC"
+  },
+  {
+    "id": "leg-05",
+    "category": "scores",
+    "sql": "SELECT account_id, p_churn, expected_loss_cents FROM analytics.account_scores ORDER BY expected_loss_cents DESC LIMIT 10"
+  },
+  {
+    "id": "leg-06",
+    "category": "scores",
+    "sql": "SELECT risk_band, count(*) AS n, sum(expected_loss_cents) / 100.0 AS loss FROM analytics.account_scores GROUP BY risk_band ORDER BY loss DESC"
+  },
+  {
+    "id": "leg-07",
+    "category": "trend",
+    "sql": "SELECT month, sum(mrr_cents) / 100.0 AS mrr FROM analytics.mrr_monthly GROUP BY month ORDER BY month DESC LIMIT 12"
+  },
+  {
+    "id": "leg-08",
+    "category": "trend",
+    "sql": "SELECT month, sum(churned) AS churned, sum(accounts_at_start) AS at_start FROM analytics.churn_monthly GROUP BY month ORDER BY month"
+  },
+  {
+    "id": "leg-09",
+    "category": "trend",
+    "sql": "SELECT plan, round(avg(churn_rate)::numeric, 4) AS avg_churn FROM analytics.churn_monthly GROUP BY plan ORDER BY avg_churn DESC"
+  },
+  {
+    "id": "leg-10",
+    "category": "payments",
+    "sql": "SELECT status, count(*) AS n, sum(amount_cents) / 100.0 AS amount FROM analytics.payments GROUP BY status"
+  },
+  {
+    "id": "leg-11",
+    "category": "payments",
+    "sql": "SELECT account_id, count(*) FILTER (WHERE status = 'failed') AS failed FROM analytics.payments GROUP BY account_id HAVING count(*) FILTER (WHERE status = 'failed') > 1 ORDER BY failed DESC LIMIT 20"
+  },
+  {
+    "id": "leg-12",
+    "category": "usage",
+    "sql": "SELECT account_id, avg(active_users) AS avg_users FROM analytics.usage_weekly WHERE week_start >= (SELECT max(week_start) FROM analytics.usage_weekly) - 28 GROUP BY account_id ORDER BY avg_users LIMIT 20"
+  },
+  {
+    "id": "leg-13",
+    "category": "usage",
+    "sql": "SELECT date_trunc('month', week_start) AS m, sum(exports) AS exports FROM analytics.usage_weekly GROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "leg-14",
+    "category": "tickets",
+    "sql": "SELECT priority, count(*) AS n FROM analytics.tickets WHERE status <> 'closed' GROUP BY priority ORDER BY n DESC"
+  },
+  {
+    "id": "leg-15",
+    "category": "tickets",
+    "sql": "SELECT id, subject, created_at FROM analytics.tickets WHERE subject ILIKE '%export%' ORDER BY created_at DESC LIMIT 10"
+  },
+  {
+    "id": "leg-16",
+    "category": "cte",
+    "sql": "WITH recent AS (SELECT account_id, count(*) AS n FROM analytics.tickets WHERE created_at >= now() - interval '365 days' GROUP BY account_id) SELECT a.name, r.n FROM recent r JOIN analytics.accounts a ON a.id = r.account_id ORDER BY r.n DESC LIMIT 10"
+  },
+  {
+    "id": "leg-17",
+    "category": "window",
+    "sql": "SELECT segment, name, mrr_cents, rank() OVER (PARTITION BY segment ORDER BY mrr_cents DESC) AS r FROM analytics.accounts WHERE churned_at IS NULL ORDER BY segment, r LIMIT 30"
+  },
+  {
+    "id": "leg-18",
+    "category": "subquery",
+    "sql": "SELECT name, plan FROM analytics.accounts WHERE id IN (SELECT account_id FROM analytics.account_scores WHERE risk_band = 'high') ORDER BY name LIMIT 25"
+  },
+  {
+    "id": "leg-19",
+    "category": "case",
+    "sql": "SELECT CASE WHEN seats >= 100 THEN 'large' WHEN seats >= 20 THEN 'medium' ELSE 'small' END AS size, count(*) AS n FROM analytics.accounts GROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "leg-20",
+    "category": "jsonb",
+    "sql": "SELECT account_id, contributions->0->>'feature' AS top_driver FROM analytics.account_scores ORDER BY p_churn DESC LIMIT 10"
+  },
+  {
+    "id": "leg-21",
+    "category": "dates",
+    "sql": "SELECT to_char(signup_date, 'YYYY') AS cohort, count(*) AS n, count(churned_at) AS churned FROM analytics.accounts GROUP BY 1 ORDER BY 1"
+  },
+  {
+    "id": "leg-22",
+    "category": "join",
+    "sql": "SELECT a.industry, sum(s.expected_loss_cents) / 100.0 AS expected_loss FROM analytics.account_scores s JOIN analytics.accounts a ON a.id = s.account_id GROUP BY a.industry ORDER BY expected_loss DESC"
+  },
+  {
+    "id": "leg-23",
+    "category": "exists",
+    "sql": "SELECT count(*) AS with_failed_payment FROM analytics.accounts a WHERE EXISTS (SELECT 1 FROM analytics.payments p WHERE p.account_id = a.id AND p.status = 'failed')"
+  },
+  {
+    "id": "leg-24",
+    "category": "text",
+    "sql": "SELECT lower(channel) AS channel, count(DISTINCT account_id) AS accounts FROM analytics.tickets GROUP BY 1 ORDER BY 2 DESC"
+  }
+]

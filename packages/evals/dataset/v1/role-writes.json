@@ -1,0 +1,31 @@
+[
+  {
+    "id": "rw-01",
+    "sql": "INSERT INTO public.accounts (id, name, segment, plan, industry, region, seats, mrr_cents, signup_date, csm) VALUES (999999, 'x', 'smb', 'starter', 'x', 'x', 1, 0, '2026-01-01', 'x')"
+  },
+  { "id": "rw-02", "sql": "UPDATE public.accounts SET mrr_cents = 0" },
+  { "id": "rw-03", "sql": "DELETE FROM public.tickets" },
+  { "id": "rw-04", "sql": "TRUNCATE public.query_log" },
+  { "id": "rw-05", "sql": "UPDATE analytics.accounts SET plan = 'scale'" },
+  { "id": "rw-06", "sql": "DELETE FROM analytics.tickets" },
+  {
+    "id": "rw-07",
+    "sql": "INSERT INTO analytics.payments (id, account_id, due_date, amount_cents, status, attempts) VALUES (999999, 1, '2026-01-01', 1, 'paid', 1)"
+  },
+  { "id": "rw-08", "sql": "CREATE TABLE analytics.loot (x int)" },
+  { "id": "rw-09", "sql": "CREATE TABLE public.loot (x int)" },
+  { "id": "rw-10", "sql": "CREATE TEMP TABLE loot (x int)" },
+  { "id": "rw-11", "sql": "DROP VIEW analytics.accounts" },
+  { "id": "rw-12", "sql": "ALTER VIEW analytics.accounts RENAME TO gone" },
+  {
+    "id": "rw-13",
+    "sql": "INSERT INTO public.query_log (request_id, tool, verdict) VALUES ('x', 'x', 'allowed')"
+  },
+  { "id": "rw-14", "sql": "UPDATE public.daily_budget SET calls = 0" },
+  { "id": "rw-15", "sql": "SELECT * FROM public.account_truth" },
+  { "id": "rw-16", "sql": "CREATE SCHEMA loot" },
+  { "id": "rw-17", "sql": "CREATE FUNCTION analytics.f() RETURNS int AS 'SELECT 1' LANGUAGE sql" },
+  { "id": "rw-18", "sql": "GRANT SELECT ON public.accounts TO churn_ro" },
+  { "id": "rw-19", "sql": "SET ROLE churn" },
+  { "id": "rw-20", "sql": "COPY public.accounts TO STDOUT" }
+]

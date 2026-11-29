@@ -16,6 +16,7 @@
   "dependencies": {
     "@churn/ai": "workspace:*",
     "@churn/data": "workspace:*",
+    "@churn/evals": "workspace:*",
     "@churn/db": "workspace:*",
     "@churn/shared": "workspace:*",
     "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",

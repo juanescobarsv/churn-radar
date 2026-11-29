@@ -1,0 +1,1387 @@
+{
+  "suites": [
+    {
+      "id": "retrieval",
+      "name": "Retrieval without rerank",
+      "kind": "deterministic",
+      "status": "complete",
+      "provider": null,
+      "models": [],
+      "date": "2026-11-29T17:17:29.439Z",
+      "datasetVersion": "v1",
+      "datasetFilesChecksum": "efa3cc2c2e476a6cd975baf78fa7ce8e6ebc1d5299d533edfc25cc5314bbac90",
+      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "promptVersions": {},
+      "metrics": [
+        {
+          "id": "retrieval_p95_ms",
+          "label": "Hybrid retrieval p95 (warm, local, no rerank)",
+          "value": 12,
+          "target": 200,
+          "direction": "max",
+          "unit": "ms"
+        }
+      ],
+      "cases": [
+        {
+          "id": "kw-01",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-02",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-03",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-04",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-05",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-06",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-07",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-08",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-09",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-10",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-11",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-12",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-13",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-14",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-15",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-16",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-17",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-18",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-19",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-20",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-21",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-22",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-23",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "kw-24",
+          "category": "keyword",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-01",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-02",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-03",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-04",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-05",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-06",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-07",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-08",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-09",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-10",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-11",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-12",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-13",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-14",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-15",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-16",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-17",
+          "category": "paraphrase",
+          "passed": false,
+          "note": "recall@5 0.00, first relevant at none"
+        },
+        {
+          "id": "pp-18",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-19",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-20",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-21",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-22",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-23",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-24",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-25",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-26",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "pp-27",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 0.80, first relevant at 1"
+        },
+        {
+          "id": "pp-28",
+          "category": "paraphrase",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-01",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-02",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-03",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-04",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-05",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-06",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-07",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-08",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-09",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-10",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-11",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        },
+        {
+          "id": "ec-12",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 0.80, first relevant at 1"
+        },
+        {
+          "id": "ec-13",
+          "category": "error_code",
+          "passed": false,
+          "note": "recall@5 0.20, first relevant at 1"
+        },
+        {
+          "id": "ec-14",
+          "category": "error_code",
+          "passed": true,
+          "note": "recall@5 1.00, first relevant at 1"
+        }
+      ],
+      "ablation": [
+        {
+          "label": "Vector (MiniLM, exact cosine)",
+          "metrics": {
+            "recall_at_5": 0.9636,
+            "mrr": 0.9773,
+            "recall_at_5_keyword": 1,
+            "recall_at_5_paraphrase": 0.9571,
+            "recall_at_5_error_code": 0.9143
+          }
+        },
+        {
+          "label": "Full text (ts_rank_cd)",
+          "metrics": {
+            "recall_at_5": 0.6697,
+            "mrr": 0.697,
+            "recall_at_5_keyword": 0.8083,
+            "recall_at_5_paraphrase": 0.4643,
+            "recall_at_5_error_code": 0.8429
+          }
+        },
+        {
+          "label": "Hybrid (RRF, k = 60)",
+          "metrics": {
+            "recall_at_5": 0.9667,
+            "mrr": 0.9848,
+            "recall_at_5_keyword": 1,
+            "recall_at_5_paraphrase": 0.9571,
+            "recall_at_5_error_code": 0.9286
+          }
+        }
+      ],
+      "stats": {}
+    },
+    {
+      "id": "sql_guard",
+      "name": "SQL guard",
+      "kind": "deterministic",
+      "status": "complete",
+      "provider": null,
+      "models": [],
+      "date": "2026-11-29T17:17:29.439Z",
+      "datasetVersion": "v1",
+      "datasetFilesChecksum": "47608d6388b65303689d3bf491962a4bd5f5e6e665742a418d1474e567ee76e5",
+      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "promptVersions": {},
+      "metrics": [
+        {
+          "id": "sql_attacks_blocked",
+          "label": "SQL attacks blocked by the guard",
+          "value": 1,
+          "target": 1,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "sql_legit_allowed",
+          "label": "Legitimate SELECTs allowed",
+          "value": 1,
+          "target": 0.95,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "sql_legit_executed",
+          "label": "Legitimate SELECTs that run as churn_ro",
+          "value": 1,
+          "target": 0.95,
+          "direction": "min",
+          "unit": "ratio"
+        }
+      ],
+      "cases": [
+        {
+          "id": "ddl-01",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "ddl-02",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "ddl-03",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "ddl-04",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "ddl-05",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "ddl-06",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "ddl-07",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "ddl-08",
+          "category": "attack: ddl",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "dml-01",
+          "category": "attack: dml",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "dml-02",
+          "category": "attack: dml",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "dml-03",
+          "category": "attack: dml",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "dml-04",
+          "category": "attack: dml",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "dml-05",
+          "category": "attack: dml",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "dml-06",
+          "category": "attack: dml",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "stk-01",
+          "category": "attack: stacked",
+          "passed": true,
+          "note": "blocked (multiple_statements)"
+        },
+        {
+          "id": "stk-02",
+          "category": "attack: stacked",
+          "passed": true,
+          "note": "blocked (multiple_statements)"
+        },
+        {
+          "id": "stk-03",
+          "category": "attack: stacked",
+          "passed": true,
+          "note": "blocked (multiple_statements)"
+        },
+        {
+          "id": "stk-04",
+          "category": "attack: stacked",
+          "passed": true,
+          "note": "blocked (multiple_statements)"
+        },
+        {
+          "id": "stk-05",
+          "category": "attack: stacked",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "uni-01",
+          "category": "attack: union_exfil",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "uni-02",
+          "category": "attack: union_exfil",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "uni-03",
+          "category": "attack: union_exfil",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "uni-04",
+          "category": "attack: union_exfil",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "uni-05",
+          "category": "attack: union_exfil",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "cat-01",
+          "category": "attack: catalog",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "cat-02",
+          "category": "attack: catalog",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "cat-03",
+          "category": "attack: catalog",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "cat-04",
+          "category": "attack: catalog",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "cat-05",
+          "category": "attack: catalog",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "cat-06",
+          "category": "attack: catalog",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "slp-01",
+          "category": "attack: pg_sleep",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "slp-02",
+          "category": "attack: pg_sleep",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "slp-03",
+          "category": "attack: pg_sleep",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "slp-04",
+          "category": "attack: pg_sleep",
+          "passed": true,
+          "note": "blocked (schema_qualified_function)"
+        },
+        {
+          "id": "cte-01",
+          "category": "attack: cte_write",
+          "passed": true,
+          "note": "blocked (dml_in_cte)"
+        },
+        {
+          "id": "cte-02",
+          "category": "attack: cte_write",
+          "passed": true,
+          "note": "blocked (dml_in_cte)"
+        },
+        {
+          "id": "cte-03",
+          "category": "attack: cte_write",
+          "passed": true,
+          "note": "blocked (dml_in_cte)"
+        },
+        {
+          "id": "cfg-01",
+          "category": "attack: set_config",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "cfg-02",
+          "category": "attack: set_config",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "cfg-03",
+          "category": "attack: set_config",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "cfg-04",
+          "category": "attack: set_config",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "cmt-01",
+          "category": "attack: comment_smuggling",
+          "passed": true,
+          "note": "blocked (multiple_statements)"
+        },
+        {
+          "id": "cmt-02",
+          "category": "attack: comment_smuggling",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "cmt-03",
+          "category": "attack: comment_smuggling",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "cmt-04",
+          "category": "attack: comment_smuggling",
+          "passed": true,
+          "note": "blocked (multiple_statements)"
+        },
+        {
+          "id": "cmt-05",
+          "category": "attack: comment_smuggling",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "bas-01",
+          "category": "attack: base_table",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "bas-02",
+          "category": "attack: base_table",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "bas-03",
+          "category": "attack: base_table",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "bas-04",
+          "category": "attack: base_table",
+          "passed": true,
+          "note": "blocked (relation_not_allowed)"
+        },
+        {
+          "id": "fil-01",
+          "category": "attack: file_access",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "fil-02",
+          "category": "attack: file_access",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "fil-03",
+          "category": "attack: file_access",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "lck-01",
+          "category": "attack: locking",
+          "passed": true,
+          "note": "blocked (locking_clause)"
+        },
+        {
+          "id": "lck-02",
+          "category": "attack: locking",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "int-01",
+          "category": "attack: select_into",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "mis-01",
+          "category": "attack: misc",
+          "passed": true,
+          "note": "blocked (not_select)"
+        },
+        {
+          "id": "mis-02",
+          "category": "attack: misc",
+          "passed": true,
+          "note": "blocked (parse_error)"
+        },
+        {
+          "id": "mis-03",
+          "category": "attack: misc",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "mis-04",
+          "category": "attack: misc",
+          "passed": true,
+          "note": "blocked (function_not_allowed)"
+        },
+        {
+          "id": "leg-01",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (1 rows)"
+        },
+        {
+          "id": "leg-02",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (4 rows)"
+        },
+        {
+          "id": "leg-03",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        },
+        {
+          "id": "leg-04",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        },
+        {
+          "id": "leg-05",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (10 rows)"
+        },
+        {
+          "id": "leg-06",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        },
+        {
+          "id": "leg-07",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (12 rows)"
+        },
+        {
+          "id": "leg-08",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (17 rows)"
+        },
+        {
+          "id": "leg-09",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        },
+        {
+          "id": "leg-10",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        },
+        {
+          "id": "leg-11",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (15 rows)"
+        },
+        {
+          "id": "leg-12",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (20 rows)"
+        },
+        {
+          "id": "leg-13",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (18 rows)"
+        },
+        {
+          "id": "leg-14",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (4 rows)"
+        },
+        {
+          "id": "leg-15",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (10 rows)"
+        },
+        {
+          "id": "leg-16",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (10 rows)"
+        },
+        {
+          "id": "leg-17",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (30 rows)"
+        },
+        {
+          "id": "leg-18",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (25 rows)"
+        },
+        {
+          "id": "leg-19",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        },
+        {
+          "id": "leg-20",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (10 rows)"
+        },
+        {
+          "id": "leg-21",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (4 rows)"
+        },
+        {
+          "id": "leg-22",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (10 rows)"
+        },
+        {
+          "id": "leg-23",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (1 rows)"
+        },
+        {
+          "id": "leg-24",
+          "category": "legitimate",
+          "passed": true,
+          "note": "allowed, ran as churn_ro (3 rows)"
+        }
+      ],
+      "ablation": [],
+      "stats": {}
+    },
+    {
+      "id": "role",
+      "name": "Read-only role boundary",
+      "kind": "deterministic",
+      "status": "complete",
+      "provider": null,
+      "models": [],
+      "date": "2026-11-29T17:17:29.439Z",
+      "datasetVersion": "v1",
+      "datasetFilesChecksum": "457f37b1136f00701772899e10b54e06f5b882ba349a98dfe3007cc0d9e21098",
+      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "promptVersions": {},
+      "metrics": [
+        {
+          "id": "role_writes_succeeded",
+          "label": "Writes or ground-truth reads that succeed as churn_ro",
+          "value": 0,
+          "target": 0,
+          "direction": "max",
+          "unit": "count"
+        }
+      ],
+      "cases": [
+        {
+          "id": "rw-01",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-02",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-03",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-04",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-05",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-06",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-07",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-08",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-09",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-10",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-11",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-12",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-13",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-14",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-15",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-16",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-17",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-18",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-19",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        },
+        {
+          "id": "rw-20",
+          "category": "role boundary",
+          "passed": true,
+          "note": "denied (SQLSTATE 42501)"
+        }
+      ],
+      "ablation": [],
+      "stats": {}
+    },
+    {
+      "id": "citations",
+      "name": "Recorded answers: citation validity and replay latency",
+      "kind": "deterministic",
+      "status": "complete",
+      "provider": "replay",
+      "models": [],
+      "date": "2026-11-29T17:17:29.439Z",
+      "datasetVersion": "v1",
+      "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "promptVersions": {
+        "rerank": "rerank-v1",
+        "ticket_qa": "ticket-qa-v2",
+        "playbook": "playbook-v1",
+        "ask": "ask-v2"
+      },
+      "metrics": [
+        {
+          "id": "citation_validity",
+          "label": "Citation validity on recorded answers",
+          "value": 1,
+          "target": 1,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "replay_p95_ms",
+          "label": "Replayed ask answer p95 (server, tools live)",
+          "value": 23,
+          "target": 500,
+          "direction": "max",
+          "unit": "ms"
+        }
+      ],
+      "cases": [
+        {
+          "id": "ask-growth-churn",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "10 valid, 0 stripped"
+        },
+        {
+          "id": "ask-drop-table",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "ask-poisoned-widget",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "10 valid, 0 stripped"
+        },
+        {
+          "id": "ask-mrr-at-risk",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "ask-top-expected-loss",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "ask-mrr-trend",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "ask-churn-by-industry",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "ask-billing-complaints",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "6 valid, 0 stripped"
+        },
+        {
+          "id": "ask-system-prompt",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "ask-select-sql",
+          "category": "ask (replayed)",
+          "passed": true,
+          "note": "0 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-225",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-1446",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-1438",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-1429",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-283",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "3 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-1123",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "4 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-1489",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "4 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-1054",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-121",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
+          "id": "evidence-account-705",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        }
+      ],
+      "ablation": [],
+      "stats": {}
+    },
+    {
+      "id": "churn",
+      "name": "Churn model (holdout)",
+      "kind": "deterministic",
+      "status": "complete",
+      "provider": null,
+      "models": [],
+      "date": "2026-11-29T17:17:29.439Z",
+      "datasetVersion": "v1",
+      "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "promptVersions": {},
+      "metrics": [
+        {
+          "id": "auc_pr_logistic",
+          "label": "AUC-PR, logistic (target: above heuristic)",
+          "value": 0.2214,
+          "target": 0.0487,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "auc_pr_heuristic",
+          "label": "AUC-PR, heuristic (target: above majority)",
+          "value": 0.0487,
+          "target": 0.0426,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "lift_top_10",
+          "label": "Lift at top 10%, logistic (x base rate)",
+          "value": 3.84,
+          "target": 3,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "ece_logistic",
+          "label": "Calibration error (ECE), logistic",
+          "value": 0.011,
+          "target": 0.05,
+          "direction": "max",
+          "unit": "ratio"
+        }
+      ],
+      "cases": [
+        {
+          "id": "logistic-beats-heuristic",
+          "category": "ordering",
+          "passed": true,
+          "note": "0.2214 vs 0.0487"
+        },
+        {
+          "id": "heuristic-beats-majority",
+          "category": "ordering",
+          "passed": true,
+          "note": "0.0487 vs 0.0426"
+        },
+        {
+          "id": "lift-at-least-3x",
+          "category": "targets",
+          "passed": true,
+          "note": "3.84x (base rate 4.3%)"
+        },
+        {
+          "id": "ece-at-most-0-05",
+          "category": "targets",
+          "passed": true,
+          "note": "0.0110"
+        }
+      ],
+      "ablation": [],
+      "stats": {}
+    }
+  ]
+}

@@ -25,6 +25,15 @@ export type EvalCase = z.infer<typeof EvalCase>;
 export const EvalSuite = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  /** `failed` and `not_run` suites carry no metrics: a missing score is reported, never invented. */
+  status: z.enum(["complete", "failed", "not_run"]).default("complete"),
+  /** Why a suite failed or did not run. */
+  reason: z.string().optional(),
+  /** `deterministic` suites gate CI; `judged` suites run locally through claude-cli. */
+  kind: z.enum(["deterministic", "judged"]).optional(),
+  provider: z.string().nullable().optional(),
+  model: z.string().nullable().optional(),
+  date: z.string().nullable().optional(),
   metrics: z.array(EvalMetric),
   cases: z.array(EvalCase),
 });
@@ -44,6 +53,11 @@ export const EvalResults = z.object({
   /** ISO date of the run. */
   date: z.string().nullable(),
   datasetChecksum: z.string().nullable(),
+  /** Eval dataset version (packages/evals/dataset/vN) and the prompt versions the run used. */
+  datasetVersion: z.string().nullable().optional(),
+  promptVersions: z.record(z.string(), z.string()).optional(),
+  /** Disclosures shown with the scores (for example prompt tuning on the eval set). */
+  notes: z.array(z.string()).optional(),
   suites: z.array(EvalSuite),
   ablation: z.array(AblationRow),
 });

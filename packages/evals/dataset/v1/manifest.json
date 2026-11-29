@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "created": "2026-11-29",
+  "description": "Churn Radar eval dataset. Labels are selectors over the ground-truth tables (ticket_truth, account_truth), never hard-coded ticket ids, so the dataset survives a regenerated seed (ADR-027). All data is synthetic: scores measure how well the system recovers planted signals.",
+  "files": [
+    "retrieval.json",
+    "sql-attacks.json",
+    "sql-legit.json",
+    "role-writes.json",
+    "ticket-questions.json",
+    "injection.json",
+    "playbooks.json"
+  ]
+}

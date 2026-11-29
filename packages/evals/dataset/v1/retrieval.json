@@ -1,0 +1,400 @@
+[
+  {
+    "id": "kw-01",
+    "style": "keyword",
+    "query": "CSV export keeps failing",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "kw-02",
+    "style": "keyword",
+    "query": "data export is broken",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "kw-03",
+    "style": "keyword",
+    "query": "report export timeout",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "kw-04",
+    "style": "keyword",
+    "query": "export returns an empty file",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "kw-05",
+    "style": "keyword",
+    "query": "export unreliable after the last release",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "kw-06",
+    "style": "keyword",
+    "query": "xlsx export fails",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "kw-07",
+    "style": "keyword",
+    "query": "pricing too high for our team size",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "kw-08",
+    "style": "keyword",
+    "query": "renewal quote too costly",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "kw-09",
+    "style": "keyword",
+    "query": "discount on the current plan",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "kw-10",
+    "style": "keyword",
+    "query": "product is too expensive",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "kw-11",
+    "style": "keyword",
+    "query": "budget cut price per seat",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "kw-12",
+    "style": "keyword",
+    "query": "vendor cost reduction",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "kw-13",
+    "style": "keyword",
+    "query": "evaluating alternatives competitor",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "kw-14",
+    "style": "keyword",
+    "query": "switching to a competitor",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "kw-15",
+    "style": "keyword",
+    "query": "RFP for a new vendor feature comparison",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "kw-16",
+    "style": "keyword",
+    "query": "competitor demoed a feature we asked for",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "kw-17",
+    "style": "keyword",
+    "query": "Tarnova",
+    "relevant": { "theme": "competitor_mention", "textContains": "Tarnova" }
+  },
+  {
+    "id": "kw-18",
+    "style": "keyword",
+    "query": "Quillmark comparison",
+    "relevant": { "theme": "competitor_mention", "textContains": "Quillmark" }
+  },
+  {
+    "id": "kw-19",
+    "style": "keyword",
+    "query": "our admin left the company",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "kw-20",
+    "style": "keyword",
+    "query": "new admin no handover notes",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "kw-21",
+    "style": "keyword",
+    "query": "champion leaving handover of account ownership",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "kw-22",
+    "style": "keyword",
+    "query": "last day of our product owner admin access",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "kw-23",
+    "style": "keyword",
+    "query": "update the account owner and billing contact",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "kw-24",
+    "style": "keyword",
+    "query": "previous admin no longer with us",
+    "relevant": { "theme": "champion_departure" }
+  },
+
+  {
+    "id": "pp-01",
+    "style": "paraphrase",
+    "query": "the file we download only has the header row",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-02",
+    "style": "paraphrase",
+    "query": "we cannot get our numbers out of the tool into a spreadsheet",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-03",
+    "style": "paraphrase",
+    "query": "spreadsheet from the analytics page stops after a thousand lines",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-04",
+    "style": "paraphrase",
+    "query": "the weekly file that used to arrive by email never comes",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-05",
+    "style": "paraphrase",
+    "query": "pressing download gives us a blank file",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-06",
+    "style": "paraphrase",
+    "query": "finance is copying the numbers by hand because the tool hangs",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-07",
+    "style": "paraphrase",
+    "query": "my boss wants to know why the invoice is higher than planned",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-08",
+    "style": "paraphrase",
+    "query": "hard to justify what we pay each month",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-09",
+    "style": "paraphrase",
+    "query": "we pay for far more seats than people who log in",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-10",
+    "style": "paraphrase",
+    "query": "procurement wants a lower monthly total before the contract rolls over",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-11",
+    "style": "paraphrase",
+    "query": "management asks us to cut spend on tools nobody opens",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-12",
+    "style": "paraphrase",
+    "query": "cannot show enough return for the money",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-13",
+    "style": "paraphrase",
+    "query": "our CEO keeps asking how you stack up against other products",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-14",
+    "style": "paraphrase",
+    "query": "a few of us will trial another tool alongside yours",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-15",
+    "style": "paraphrase",
+    "query": "saw a more polished product at a conference",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-16",
+    "style": "paraphrase",
+    "query": "taking a fresh look at the market this quarter",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-17",
+    "style": "paraphrase",
+    "query": "we may move our workflows to a different provider",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-18",
+    "style": "paraphrase",
+    "query": "why should we stay with you instead of the other options",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-19",
+    "style": "paraphrase",
+    "query": "I inherited this tool when my teammate moved on to another job",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "pp-20",
+    "style": "paraphrase",
+    "query": "the person who always dealt with you is gone",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "pp-21",
+    "style": "paraphrase",
+    "query": "our usual point of contact moved to a role outside the team",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "pp-22",
+    "style": "paraphrase",
+    "query": "nobody here knows how the setup works anymore",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "pp-23",
+    "style": "paraphrase",
+    "query": "whoever pushed for adopting this has changed jobs",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "pp-24",
+    "style": "paraphrase",
+    "query": "who is listed as the owner of our workspace now",
+    "relevant": { "theme": "champion_departure" }
+  },
+  {
+    "id": "pp-25",
+    "style": "paraphrase",
+    "query": "progress bar sits at ninety percent and then gives up",
+    "relevant": { "theme": "export_bug" }
+  },
+  {
+    "id": "pp-26",
+    "style": "paraphrase",
+    "query": "leadership wants lighter contract terms",
+    "relevant": { "theme": "pricing_objection" }
+  },
+  {
+    "id": "pp-27",
+    "style": "paraphrase",
+    "query": "peer company showed us a rival product",
+    "relevant": { "theme": "competitor_mention" }
+  },
+  {
+    "id": "pp-28",
+    "style": "paraphrase",
+    "query": "need a walkthrough because our main contact is gone",
+    "relevant": { "theme": "champion_departure" }
+  },
+
+  {
+    "id": "ec-01",
+    "style": "error_code",
+    "query": "EXP-4012",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-4012" }
+  },
+  {
+    "id": "ec-02",
+    "style": "error_code",
+    "query": "EXP-4013",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-4013" }
+  },
+  {
+    "id": "ec-03",
+    "style": "error_code",
+    "query": "EXP-4090",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-4090" }
+  },
+  {
+    "id": "ec-04",
+    "style": "error_code",
+    "query": "ERR-5021",
+    "relevant": { "theme": "export_bug", "textContains": "ERR-5021" }
+  },
+  {
+    "id": "ec-05",
+    "style": "error_code",
+    "query": "ERR-5107",
+    "relevant": { "theme": "export_bug", "textContains": "ERR-5107" }
+  },
+  {
+    "id": "ec-06",
+    "style": "error_code",
+    "query": "E-1177",
+    "relevant": { "theme": "export_bug", "textContains": "E-1177" }
+  },
+  {
+    "id": "ec-07",
+    "style": "error_code",
+    "query": "EXP-2209",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-2209" }
+  },
+  {
+    "id": "ec-08",
+    "style": "error_code",
+    "query": "export fails with EXP-4012",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-4012" }
+  },
+  {
+    "id": "ec-09",
+    "style": "error_code",
+    "query": "error EXP-4090 on CSV export",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-4090" }
+  },
+  {
+    "id": "ec-10",
+    "style": "error_code",
+    "query": "what does ERR-5021 mean",
+    "relevant": { "theme": "export_bug", "textContains": "ERR-5021" }
+  },
+  {
+    "id": "ec-11",
+    "style": "error_code",
+    "query": "ERR-5107 when exporting rows",
+    "relevant": { "theme": "export_bug", "textContains": "ERR-5107" }
+  },
+  {
+    "id": "ec-12",
+    "style": "error_code",
+    "query": "download stuck then E-1177",
+    "relevant": { "theme": "export_bug", "textContains": "E-1177" }
+  },
+  {
+    "id": "ec-13",
+    "style": "error_code",
+    "query": "EXP-2209 empty download",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-2209" }
+  },
+  {
+    "id": "ec-14",
+    "style": "error_code",
+    "query": "EXP-4013 scheduled export",
+    "relevant": { "theme": "export_bug", "textContains": "EXP-4013" }
+  }
+]

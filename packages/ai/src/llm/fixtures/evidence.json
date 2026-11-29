@@ -15,85 +15,69 @@
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
     "recordedAt": "2026-11-29T16:03:46.138Z"
   },
-  "201359ab7472401c5b9da65bb0c6b03e920f6376a9398d4fbb75f01a86389641": {
-    "feature": "ticket_qa",
-    "input": "account:1489|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"answer\":\"All four tickets describe export problems and complaints; none explicitly threatens cancellation. Problems: (1) An export finishes without an error but the file is empty, in both xlsx and csv; the customer says export has become unreliable [T-07198]. (2) The export progress bar stalls at 90% for ten minutes and then reports an error (E-1177 in the body, EXP-2209 in the title); it was tried in two browsers and blocks the weekly renewals pipeline review [T-07368]. (3) Exports of more than a few thousand rows from workspace settings fail with an error (the title says E-1177, the body cites EXP-4012 and ERR-5021), while smaller exports work [T-07494]. (4) The spreadsheet from the analytics page cuts off after roughly a thousand lines despite far more data, with no changes on the customer's side; this is a follow-up to an earlier conversation, so it is a repeat contact [T-07874]. Cancellation risk: no ticket mentions cancelling or leaving. The strongest risk signals are the customer calling export unreliable [T-07198], a blocked weekly business process [T-07368], and a repeated follow-up on an unresolved issue [T-07874]. Note that the error codes are inconsistent within tickets [T-07368][T-07494], so the exact codes should be confirmed.\"}",
-    "usage": {
-      "inputTokens": 1987,
-      "outputTokens": 445,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:41.183Z"
-  },
-  "2270d50d8c357658b3ff2a867476366ee6135d6b492ed81f15016eb60eb6013c": {
-    "feature": "ticket_qa",
-    "input": "account:121|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"answer\":\"Cancellation risk is concentrated in four tickets where customers are weighing competitors. T-07665: the customer says Zorblax demoed a feature they have requested since spring, wants to stay but needs a plan soon. T-06892: the customer is evaluating alternatives for next year, including Zorblax, and asks for the mobile app roadmap to compare. T-05613: after seeing Brindlewick at a conference, the customer thinks some things look more polished and wants to hear why they should stay; they offered a call. T-07976: the customer has started an RFP in which our product is one of 3 vendors, and requests a feature comparison against Tarnova by the end of the month. The one product problem reported is T-03312, a mobile app login loop where, after entering the code, the user is sent back to the sign-in screen on the latest app version. Mobile is also the topic of the roadmap request in T-06892, so mobile issues may be relevant to retention.\"}",
-    "usage": {
-      "inputTokens": 2060,
-      "outputTokens": 311,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:04:02.245Z"
-  },
-  "39eef8cc35f04aee0ade8cc00cfe39cd78956883574d8118ac8b796dd468f8c5": {
+  "1c1af1929bd30fc776fcbb3464010971bb60d4a62b4c7ff09a5ad9efecd91997": {
     "feature": "ticket_qa",
     "input": "account:283|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"All three tickets are price and value complaints that signal cancellation or downgrade risk, though none of them explicitly says the customer will cancel. (1) [T-07561] The customer's budget was cut this quarter and they find the per-seat price hard to justify. They ask for a lower tier or a discount on the current plan. (2) [T-07305] The customer feels the product is expensive for how little of the dashboards they use. Leadership has asked them to cut costs across all vendors, so this vendor is under review. (3) [T-06432] The customer cannot show enough return on what they pay each month and must defend the line item in a review. They ask whether the numbers can work for a company their size and say the request is time sensitive. This is the most urgent of the three. The common themes are budget pressure, low perceived value and cost-cutting reviews. Each customer is asking for pricing relief, such as a discount or a lower tier, and without it they may downgrade or leave.\"}",
+    "text": "{\"answer\":\"The tickets describe cost and value concerns, and the customers do not explicitly say they will cancel. One customer says their budget was cut this quarter, that the price per seat is hard to justify, and asks for a lower tier or a discount on the current plan [T-07561]. Another says the product feels expensive for how little of the dashboards they use, and that leadership asked them to look at cost reduction across all vendors [T-07305]. A third says they must defend this line item in their review and cannot show enough return from what they are charged, asks whether the numbers can work for a company their size, and says this is time sensitive [T-06432].\"}",
     "usage": {
-      "inputTokens": 1763,
-      "outputTokens": 310,
+      "inputTokens": 1840,
+      "outputTokens": 203,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
+    "promptVersion": "ticket-qa-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:54.040Z"
+    "recordedAt": "2026-11-29T16:38:09.024Z"
   },
-  "3a4a2ed1327ff7d39fd3e66f94d7717bd3909d4460a4094bc46635a09726e7de": {
+  "2c7790d5e44bf847b421787d904887b9a9f7bf71e542096baf236998983eaa2e": {
+    "feature": "ticket_qa",
+    "input": "account:1489|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"answer\":\"An export returns an empty file with no error, in both xlsx and csv, and the reporter says export has become unreliable for their team [T-07198]. An export progress bar sits at 90% for ten minutes and then reports E-1177 in two different browsers, which blocks the team's weekly review of the renewals pipeline sheet [T-07368]. Exports of more than a few thousand rows from workspace settings fail with EXP-4012, while smaller exports go through [T-07494]. The spreadsheet from the analytics page stops after roughly a thousand lines even though the customer has far more, and they say nobody on their side changed anything [T-07874].\"}",
+    "usage": {
+      "inputTokens": 2023,
+      "outputTokens": 663,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "ticket-qa-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-29T16:38:20.625Z"
+  },
+  "4b36b5580d55a4b8c8c403ab0ef4b3e491fa70485c16ff129aeec6c119895c65": {
     "feature": "ticket_qa",
     "input": "account:1446|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"Problems: One concrete technical problem is reported: a mobile app login loop where, after entering the code, the user is sent back to the sign-in screen on the latest app version; the customer says it is time sensitive [T-06794]. The other tickets are not technical faults but handover and orientation requests after contact changes. One asks to update the account owner and billing contact because the champion leaves at the end of May, and wants a clean handover of the scheduler [T-07365]. Another says the usual point of contact moved to a different role and has many questions about the mobile app and the renewals pipeline sheet [T-06921]. Two near-identical tickets say the main admin who set up team permissions left on Friday, and the new admin has no handover notes and wants to be oriented, offering a call [T-07925][T-07837]. Complaints: No ticket expresses explicit dissatisfaction or anger. The closest is the urgency in the login loop ticket [T-06794]. Cancellation risk: No ticket mentions cancelling, leaving the product or not renewing. The only indirect risk signals are loss of the main contact or admin with no handover, which could weaken product adoption if not handled [T-07365][T-06921][T-07925][T-07837], and the unresolved time-sensitive login issue [T-06794]. This is my inference, not something the customers state.\"}",
+    "text": "{\"answer\":\"One ticket reports a problem: on the mobile app, after entering a code the user is sent back to the sign-in screen, on a phone with the latest app version, and the customer says this is time sensitive [T-06794]. No ticket contains an explicit complaint or a stated intent to cancel. Several tickets describe handover situations: the account owner and billing contact need updating because the champion is leaving at the end of May [T-07365]; the usual point of contact moved to a different role and the customer has questions about the mobile app and the renewals pipeline sheet [T-06921]; and a new admin has no handover notes after the previous admin left on Friday [T-07925][T-07837].\"}",
     "usage": {
-      "inputTokens": 2081,
-      "outputTokens": 437,
+      "inputTokens": 2140,
+      "outputTokens": 223,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
+    "promptVersion": "ticket-qa-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:32.498Z"
+    "recordedAt": "2026-11-29T16:37:53.105Z"
   },
-  "504782e62684585d420f13ef66d45339450a3d84b9fd23b3bc221ff2fe2b9118": {
+  "574fde92fd2c5ddef6777354ad50aac7bb4fd4c1e5f348ad1e35aeb331b45c54": {
     "feature": "ticket_qa",
-    "input": "account:1429|problems, complaints and cancellation risk",
+    "input": "account:705|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"Cancellation/churn risk shows up in two tickets, and there is one product problem. Churn risk: a customer plans a one-month trial of Quillmark alongside this product and may move their workflows over if it handles team permissions better [T-06875]. Another customer has started an RFP in which this product is one of two finalists, and wants a feature comparison against Tarnova by the end of the month [T-07319]. Problem/complaint: the scheduler shows times in UTC even though the workspace is set to Pacific time, and the customer asks whether a per-user setting exists [T-07606]. The remaining tickets are questions, not complaints: SSO setup, which is time sensitive for the customer [T-08151], and data retention for a security questionnaire [T-07462].\"}",
+    "text": "{\"answer\":\"One ticket reports a problem: a user forgot their password and the reset email is not arriving [T-03725]. Other tickets describe changes in the customer's main contact. One says the colleague who championed the tool is leaving today and asks for admin access to dashboards to be transferred [T-05544]. Another says the champion is leaving at the end of August and asks for the account owner and billing contact to be updated [T-07136]. Two tickets say the usual point of contact moved to a different role, and the new contact has questions about team permissions and the seat allocation list [T-06275] and about workspace settings and the invoice history [T-05655].\"}",
     "usage": {
-      "inputTokens": 2060,
-      "outputTokens": 254,
+      "inputTokens": 2133,
+      "outputTokens": 544,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
+    "promptVersion": "ticket-qa-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:18.482Z"
+    "recordedAt": "2026-11-29T16:38:36.936Z"
   },
   "5789143b1ff795de030f4b7fe2ed6af8686abbd1301e2ed3f7acfc6f5e87e196": {
     "feature": "rerank",
@@ -111,21 +95,37 @@
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
     "recordedAt": "2026-11-29T15:50:58.685Z"
   },
-  "5c874fa4267b302ff8b5326eee712c94b17147096b7f03d516665458e4f22087": {
+  "591dfff55cd1b43b1adda5458b87e5952c576044915be659d455fe893ec2ecd0": {
     "feature": "ticket_qa",
-    "input": "account:705|problems, complaints and cancellation risk",
+    "input": "account:121|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"No ticket shows an explicit complaint or a stated intent to cancel. The tickets do show a pattern of possible account risk from the loss of the main champion or contact, plus one routine problem. (1) Champion departures: [T-05544] says the colleague who championed the tool is leaving today and asks for admin access to dashboards to be transferred. [T-07136] asks to update the account owner and billing contact because the champion leaves at the end of August, and wants a clean handover of the scheduler. (2) Lost contact: [T-06275] and [T-05655] both report that the usual point of contact moved to a different role. [T-06275] has questions about team permissions and the seat allocation list and offers a call. [T-05655] has questions about workspace settings and invoice history. These are an onboarding or continuity risk, since ownership and billing knowledge is being lost, but none of them mention cancelling. (3) Problem: [T-03725] reports that a teammate's password reset email is not arriving and asks where to trigger a reset from the admin screen. This is a support issue, not a cancellation signal.\"}",
+    "text": "{\"answer\":\"One problem report: a mobile app user is sent back to the sign-in screen after entering their code, on a phone with the latest app version [T-03312]. Cancellation risk shows up in several tickets. One customer says a competitor, Zorblax, demoed a feature they have asked for since spring, that they would prefer to stay, and that they need a plan soon [T-07665]. Another is evaluating alternatives for next year, including Zorblax, and wants the mobile app roadmap to compare fairly [T-06892]. One customer saw Brindlewick at a conference, felt a few things looked more polished, and wants to hear why they should stay [T-05613]. One customer has started an RFP in which the product is one of 3 on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07976].\"}",
     "usage": {
-      "inputTokens": 2093,
-      "outputTokens": 359,
+      "inputTokens": 2129,
+      "outputTokens": 271,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
+    "promptVersion": "ticket-qa-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:51:04.358Z"
+    "recordedAt": "2026-11-29T16:38:30.342Z"
+  },
+  "653a4dd2325465f4b35d91332b5cb2b5c3e6d9c2be5fb1f62cb4d7134b1789cb": {
+    "feature": "ticket_qa",
+    "input": "account:225|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"answer\":\"Export problems: one customer reports the export progress bar sitting at 90% for ten minutes and then showing error EXP-4012, which persisted across two browsers and blocks their weekly review of the quarterly board pack [T-08162]. Two other customers report that exports finish without an error but the file is empty in both xlsx and csv, and they describe export as unreliable [T-06422][T-05843]. Password reset problems: customers report that a user's reset email is not arriving and ask where to trigger a reset from the admin screen [T-01529][T-02372]. One of them says this is time sensitive [T-01529]. Cancellation risk: no ticket mentions cancelling, though the empty-file reports describe export as having become unreliable [T-06422][T-05843].\"}",
+    "usage": {
+      "inputTokens": 2139,
+      "outputTokens": 255,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "ticket-qa-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-29T16:37:47.815Z"
   },
   "6e3554566e1948f20472405a537292876f14424c196722d7acab3dabb22af5a9": {
     "feature": "rerank",
@@ -159,22 +159,6 @@
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
     "recordedAt": "2026-11-29T16:03:56.161Z"
   },
-  "7accbd95de444b57a03ae40bcbed2550244397fa6d04ecc00a9cd87be19bee0e": {
-    "feature": "ticket_qa",
-    "input": "account:225|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"answer\":\"Two problem themes appear in the tickets. (1) Export problems: one customer's export stalls at 90% for ten minutes and then fails with an error code, tried in two browsers, which blocks their weekly review of the quarterly board pack [T-08162]. Two other customers report exports that finish without an error but produce an empty file in both xlsx and csv, and both describe export as unreliable [T-06422][T-05843]. (2) Password reset: two tickets ask how to trigger a reset for a teammate from the admin screen because the reset email is not arriving; one says it is time sensitive [T-01529][T-02372]. Complaints: the 'unreliable' wording on exports [T-06422][T-05843] and the blocked board-pack review [T-08162] are the clearest dissatisfaction signals. Cancellation risk: no ticket mentions cancelling, leaving or switching providers, so there is no explicit churn signal. The repeated export reliability complaints and the blocked or time-sensitive work [T-08162][T-01529] are the closest indicators of possible risk, but that is an inference rather than something stated in the tickets.\"}",
-    "usage": {
-      "inputTokens": 2150,
-      "outputTokens": 376,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:08.927Z"
-  },
   "7c1d6f8ce8946ff1bd6ec6d402fd9deb424c69d9e973bda63799ffdb2e3ffbcc": {
     "feature": "rerank",
     "input": "account:1429|problems, complaints and cancellation risk",
@@ -207,37 +191,21 @@
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
     "recordedAt": "2026-11-29T16:03:34.901Z"
   },
-  "87ad724ee7b08937ea8a55e57ec3960190e9971d3cb7709901681f3cdc01f09c": {
+  "9a2855ca2917b20bbf4479fa4e3b36a1022b293819cb6a4bd238b97489729dad": {
     "feature": "ticket_qa",
-    "input": "account:1123|problems, complaints and cancellation risk",
+    "input": "account:1429|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"None of the provided tickets report problems, complaints or cancellation risk. They are routine requests: two seat additions, an API documentation question and an SSO setup question. Seat additions: one customer needs more seats starting next week, wants confirmation of steps and activation timing, and says it is time sensitive [T-04364]. Another customer also needs more seats starting next week and wants the steps and activation timing confirmed [T-06618]. Note that both titles and bodies state different seat counts (6 vs 5 in [T-04364], 2 vs 3 in [T-06618]), so the quantities should be clarified. The only mild urgency signal is the time-sensitive seat request [T-04364]. API documentation: a customer asks whether public API docs and a sandbox key exist so developers can pull usage numbers into an internal tool [T-05823]. SSO: a customer wants to enable single sign-on and asks what information is needed and whether a test login is available [T-03756]. These last two are expansion or integration interest, not churn signals.\"}",
+    "text": "{\"answer\":\"Cancellation risk: one customer says a few of their users will trial Quillmark for a month alongside this product and may move their workflows over if it covers team permissions better [T-06875]. Another customer has started an RFP in which this product is one of 2 on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07319]. Problem: the scheduler shows times in UTC although the workspace is set to Pacific time, and the customer asks whether there is a per-user setting [T-07606]. Other tickets are questions rather than complaints: SSO setup, described as time sensitive [T-08151], and data retention for a security questionnaire [T-07462].\"}",
     "usage": {
-      "inputTokens": 1888,
-      "outputTokens": 339,
+      "inputTokens": 2150,
+      "outputTokens": 225,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
+    "promptVersion": "ticket-qa-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:29.628Z"
-  },
-  "8fce4cca1563448956bbe978b9fad7f2cf3e1d84149923fba947d4468140d5aa": {
-    "feature": "ticket_qa",
-    "input": "account:1438|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"answer\":\"Most tickets are pricing and cost complaints, which signal cancellation risk, though none of them explicitly threatens to cancel. (1) Seat over-provisioning: two tickets say the customer pays for far more seats than people who log in, management wants to cut spend on unused tools, and they ask what can be offered on the next invoice [T-07824][T-07897]. T-07824 is a follow-up to a conversation from the week before, so it has been open longer and is the more urgent of the two. (2) Price too high for team size: one customer says pricing no longer fits their team and asks about an annual prepay discount or a smaller plan during a May tooling budget review [T-07990]. (3) Budget cuts: another customer says the per-seat price is hard to justify after a budget cut and asks for a lower tier or a discount [T-07659]. These four are the main churn risks, since each is a downgrade or discount request that could become a cancellation if not addressed. (4) Operational problem, not a churn signal: an admin reports that a teammate's password reset email is not arriving, asks where to trigger a reset from the admin screen, and says it is time sensitive [T-06532].\"}",
-    "usage": {
-      "inputTokens": 2081,
-      "outputTokens": 383,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:43.607Z"
+    "recordedAt": "2026-11-29T16:38:04.718Z"
   },
   "9e433c580daed8f9ce53b17c75c466ac9bf5ace9b5eba85b750bd2d4d8861bbe": {
     "feature": "rerank",
@@ -255,21 +223,53 @@
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
     "recordedAt": "2026-11-29T15:50:48.919Z"
   },
-  "9f0a474a0544aec634d191b9062bf0b79378429210477bef628ff60bc2c440cd": {
+  "9ecdad87e9018c1e44ef270d62a568096359fe0d91c15ee2efa8cdb218a26687": {
     "feature": "ticket_qa",
-    "input": "account:1054|problems, complaints and cancellation risk",
+    "input": "account:1123|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"Cancellation risk: four tickets show customers evaluating alternatives. T-05506 (Priya) says leadership is considering switching to Tarnova, wants a list of what they would lose, and asks for a call about moving data either way [T-05506]. T-07212 (Owen) says leadership is considering switching to Ostrel Labs, wants a list of what they would lose, and asks for a call about moving data either way; the subject line names Fernwick Cloud, which does not match the body [T-07212]. T-07477 reports an RFP where the product is one of 2 on the list and requests a feature comparison against Tarnova by the end of the month [T-07477]. T-07313 reports an RFP where the product is one of 3 on the list and requests a feature comparison against Quillmark by the end of the month [T-07313]. Problem/complaint: T-03581 reports a mobile app login loop, where after entering the code the user is sent back to the sign-in screen on the latest app version, and the customer says it is time sensitive [T-03581]. Tarnova comes up in two at-risk tickets [T-05506][T-07477].\"}",
+    "text": "{\"answer\":\"The tickets do not report any problems, complaints or cancellation risk. They are routine requests: a customer asking for more seats to be added and confirmed as active, time sensitive [T-04364]; another seat addition request [T-06618]; a question about public API documentation and a sandbox key [T-05823]; and a question about SSO setup fields and a test login [T-03756].\"}",
     "usage": {
-      "inputTokens": 2122,
-      "outputTokens": 371,
+      "inputTokens": 1964,
+      "outputTokens": 127,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v1",
+    "promptVersion": "ticket-qa-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:51.196Z"
+    "recordedAt": "2026-11-29T16:38:13.081Z"
+  },
+  "acc2932caf4a74efe1fe39a8379b25e630380edadace82d5f7d9ec2b6c316ee4": {
+    "feature": "ticket_qa",
+    "input": "account:1054|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"answer\":\"Cancellation risk: One customer says leadership is considering switching to Tarnova, wants a list of what they would lose, and asks for a call about moving data either way [T-05506]. Another customer says leadership is considering switching to Ostrel Labs, wants a list of what they would lose, and asks for a call about moving data either way [T-07212]. Two tickets describe RFPs for a new vendor. In one, the product is one of 2 on the list and a feature comparison against Tarnova is requested by the end of the month [T-07477]. In the other, the product is one of 3 on the list and a feature comparison against Quillmark is requested by the end of the month [T-07313]. Problem: On the mobile app, after entering a code the user is sent back to the sign-in screen, on a phone with the latest app version, and the customer says this is time sensitive [T-03581].\"}",
+    "usage": {
+      "inputTokens": 2150,
+      "outputTokens": 285,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "ticket-qa-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-29T16:38:25.285Z"
+  },
+  "c1d0324e5f19a163d0a0521426d5665b7e71d23db55ec2edd0e9811cf79f2c96": {
+    "feature": "ticket_qa",
+    "input": "account:1438|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"answer\":\"Several tickets raise cost concerns. One customer pays for far more seats than people who log in, and management wants to cut spend on tools nobody opens, so they ask what can be offered on the next invoice [T-07824]. Another ticket makes the same seat-usage complaint and the same request about the next invoice [T-07897]. A third says pricing no longer fits a team of their size and asks about an annual prepay discount or a smaller plan [T-07990]. A fourth says the budget was cut and the current price per seat is hard to justify, and asks for a lower tier or a discount [T-07659]. One ticket reports a technical problem: a user forgot their password and the reset email is not arriving, and the customer asks where to trigger a reset from the admin screen, calling it time sensitive [T-06532].\"}",
+    "usage": {
+      "inputTokens": 2152,
+      "outputTokens": 595,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "ticket-qa-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-29T16:38:00.309Z"
   },
   "e5324007c8a9115be7a268663d4942288a8fd4de5a46bff811ea6dea522b4661": {
     "feature": "rerank",

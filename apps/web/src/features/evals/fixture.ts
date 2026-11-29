@@ -11,6 +11,7 @@ export const sampleResults: EvalResults = {
     {
       id: "retrieval",
       name: "Retrieval",
+      status: "complete",
       metrics: [
         {
           id: "recall",

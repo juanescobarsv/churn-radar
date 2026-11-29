@@ -206,6 +206,9 @@ importers:
       '@churn/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@churn/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@churn/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -402,6 +405,46 @@ importers:
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(vitest@5.1.2)
+      eslint:
+        specifier: ^9.39.5
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      typescript-eslint:
+        specifier: ^8.74.0
+        version: 8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  packages/evals:
+    dependencies:
+      '@churn/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@churn/data':
+        specifier: workspace:*
+        version: link:../data
+      '@churn/db':
+        specifier: workspace:*
+        version: link:../db
+      '@churn/shared':
+        specifier: workspace:*
+        version: link:../shared
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(vitest@5.1.2)

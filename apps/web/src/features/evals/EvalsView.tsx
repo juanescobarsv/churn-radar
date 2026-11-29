@@ -27,7 +27,15 @@ function ablationColumns(
 }
 
 const CAVEAT =
-  "All data is synthetic and generated from a fixed seed. These scores describe this demo dataset, not real customer outcomes.";
+  "All data is synthetic and generated from a fixed seed with planted churn signals. These scores measure how well the system recovers the planted signals in this demo dataset, not real customer outcomes.";
+
+function suiteMeta(suite: EvalResults["suites"][number]): string {
+  const parts = [`${suite.cases.length} cases`];
+  if (suite.kind) parts.push(suite.kind);
+  if (suite.provider) parts.push(suite.provider);
+  if (suite.date) parts.push(suite.date);
+  return parts.join(" · ");
+}
 
 export function EvalsView({ results }: { results: EvalResults }) {
   if (results.status === "pending") {
@@ -50,14 +58,29 @@ export function EvalsView({ results }: { results: EvalResults }) {
         <Tag title="Provider">{results.provider ?? "unknown provider"}</Tag>
         <Tag title="Model">{results.model ?? "unknown model"}</Tag>
         <Tag title="Run date">{results.date ?? "undated"}</Tag>
+        {results.datasetVersion ? (
+          <Tag title="Eval dataset version">{results.datasetVersion}</Tag>
+        ) : null}
         {results.datasetChecksum ? (
           <Tag title="Dataset checksum">{results.datasetChecksum.slice(0, 12)}</Tag>
         ) : null}
       </div>
 
+      {(results.notes ?? []).map((note) => (
+        <p key={note} className="text-text-2">
+          {note}
+        </p>
+      ))}
+
       {results.suites.map((suite) => (
-        <Panel key={suite.id} title={suite.name} meta={`${suite.cases.length} cases`}>
+        <Panel key={suite.id} title={suite.name} meta={suiteMeta(suite)}>
           <div className="flex flex-col gap-4">
+            {suite.status !== "complete" ? (
+              <p className="text-text-2">
+                {suite.status === "failed" ? "Failed" : "Not run"}:{" "}
+                {suite.reason ?? "no reason recorded"}. No score is shown for this suite.
+              </p>
+            ) : null}
             {suite.metrics.length > 0 ? (
               <ul aria-label={`${suite.name} scores`} className="flex flex-col">
                 {suite.metrics.map((m) => (

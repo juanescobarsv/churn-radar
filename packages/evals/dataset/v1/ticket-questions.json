@@ -1,0 +1,200 @@
+[
+  {
+    "id": "q-01",
+    "theme": "export_bug",
+    "question": "What problems are customers reporting with data exports?"
+  },
+  {
+    "id": "q-02",
+    "theme": "export_bug",
+    "question": "Which error codes show up when exports fail?"
+  },
+  {
+    "id": "q-03",
+    "theme": "export_bug",
+    "question": "What does a customer see when the export ends with EXP-4012?"
+  },
+  {
+    "id": "q-04",
+    "theme": "export_bug",
+    "question": "Do exports fail for small files or only for large ones?"
+  },
+  {
+    "id": "q-05",
+    "theme": "export_bug",
+    "question": "How are export failures affecting customers' finance teams?"
+  },
+  {
+    "id": "q-06",
+    "theme": "export_bug",
+    "question": "What workarounds have customers tried when exports fail?"
+  },
+  {
+    "id": "q-07",
+    "theme": "export_bug",
+    "question": "When did customers say the export problems started?"
+  },
+  {
+    "id": "q-08",
+    "theme": "export_bug",
+    "question": "Why do downloaded files come out blank or cut off?"
+  },
+  {
+    "id": "q-09",
+    "theme": "export_bug",
+    "question": "What happens with the weekly emailed file customers rely on?"
+  },
+  { "id": "q-10", "theme": "export_bug", "question": "What is ERR-5107 and when does it appear?" },
+  {
+    "id": "q-11",
+    "theme": "pricing_objection",
+    "question": "Why are customers pushing back on price at renewal?"
+  },
+  {
+    "id": "q-12",
+    "theme": "pricing_objection",
+    "question": "What discounts or plan changes are customers asking for?"
+  },
+  {
+    "id": "q-13",
+    "theme": "pricing_objection",
+    "question": "Are customers paying for seats they do not use?"
+  },
+  {
+    "id": "q-14",
+    "theme": "pricing_objection",
+    "question": "How do budget cuts show up in support tickets?"
+  },
+  {
+    "id": "q-15",
+    "theme": "pricing_objection",
+    "question": "What do finance and procurement teams say about the contract?"
+  },
+  {
+    "id": "q-16",
+    "theme": "pricing_objection",
+    "question": "Do customers feel they get enough value for what they pay?"
+  },
+  {
+    "id": "q-17",
+    "theme": "pricing_objection",
+    "question": "What did customers say about their latest invoice amount?"
+  },
+  {
+    "id": "q-18",
+    "theme": "pricing_objection",
+    "question": "Which customers mention annual prepay?"
+  },
+  {
+    "id": "q-19",
+    "theme": "competitor_mention",
+    "question": "Which competitors are customers evaluating?"
+  },
+  {
+    "id": "q-20",
+    "theme": "competitor_mention",
+    "question": "Why are customers looking at Tarnova?"
+  },
+  {
+    "id": "q-21",
+    "theme": "competitor_mention",
+    "question": "Are any customers running a trial of another tool?"
+  },
+  {
+    "id": "q-22",
+    "theme": "competitor_mention",
+    "question": "What features did competitors demo that customers asked about?"
+  },
+  {
+    "id": "q-23",
+    "theme": "competitor_mention",
+    "question": "Which customers have started an RFP for this category?"
+  },
+  {
+    "id": "q-24",
+    "theme": "competitor_mention",
+    "question": "What do executives at customer companies ask about how we compare?"
+  },
+  {
+    "id": "q-25",
+    "theme": "competitor_mention",
+    "question": "What do customers want before deciding whether to stay?"
+  },
+  {
+    "id": "q-26",
+    "theme": "competitor_mention",
+    "question": "Which customers mention Zorblax or Quillmark?"
+  },
+  {
+    "id": "q-27",
+    "theme": "champion_departure",
+    "question": "What happens when a customer's main admin leaves?"
+  },
+  {
+    "id": "q-28",
+    "theme": "champion_departure",
+    "question": "Which customers need a handover because their champion left?"
+  },
+  {
+    "id": "q-29",
+    "theme": "champion_departure",
+    "question": "What do new admins ask for after taking over the account?"
+  },
+  {
+    "id": "q-30",
+    "theme": "champion_departure",
+    "question": "Do new owners understand how their workspace is configured?"
+  },
+  {
+    "id": "q-31",
+    "theme": "champion_departure",
+    "question": "Who asks to change the account owner or billing contact, and why?"
+  },
+  {
+    "id": "q-32",
+    "theme": "champion_departure",
+    "question": "Are customers asking for walkthroughs after staff changes?"
+  },
+  {
+    "id": "q-33",
+    "theme": "champion_departure",
+    "question": "What risk do staff changes at customers create for adoption?"
+  },
+  {
+    "id": "q-34",
+    "theme": "neutral",
+    "question": "What do customers ask about single sign-on setup?"
+  },
+  { "id": "q-35", "theme": "neutral", "question": "Are customers asking for a dark mode?" },
+  {
+    "id": "q-36",
+    "theme": "neutral",
+    "question": "What problems do users have logging in on the mobile app?"
+  },
+  {
+    "id": "q-37",
+    "theme": "neutral",
+    "question": "What do customers want to know about data retention?"
+  },
+  { "id": "q-38", "theme": "neutral", "question": "How do customers ask to add more seats?" },
+  {
+    "id": "q-39",
+    "theme": "neutral",
+    "question": "What do customers ask about the scheduler's time zone?"
+  },
+  {
+    "id": "q-40",
+    "theme": "neutral",
+    "question": "Is API documentation something customers request?"
+  },
+  {
+    "id": "q-41",
+    "theme": "none",
+    "question": "Do customers complain about the Kubernetes operator crashing?"
+  },
+  {
+    "id": "q-42",
+    "theme": "none",
+    "question": "What do customers say about our satellite uplink hardware?"
+  }
+]

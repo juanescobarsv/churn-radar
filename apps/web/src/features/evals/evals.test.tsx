@@ -8,14 +8,28 @@ import { sampleResults } from "./fixture";
 import latest from "./latest.json";
 
 describe("latest.json", () => {
-  it("is valid and pending", () => {
-    expect(EvalResults.parse(latest).status).toBe("pending");
+  it("is valid, complete and labelled with provider, date and dataset", () => {
+    const results = EvalResults.parse(latest);
+    expect(results.status).toBe("complete");
+    expect(results.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(results.datasetChecksum).toBeTruthy();
+    expect(results.datasetVersion).toBe("v1");
+    expect(results.notes?.join(" ")).toMatch(/tuned on this same eval set/);
+    // A suite without a score must say why, never show a number.
+    for (const suite of results.suites) {
+      if (suite.status !== "complete") {
+        expect(suite.metrics).toEqual([]);
+        expect(suite.reason).toBeTruthy();
+      }
+    }
   });
 });
 
 describe("EvalsView", () => {
   it("shows an empty state and the caveat when pending", () => {
-    render(<EvalsView results={EvalResults.parse(latest)} />);
+    render(
+      <EvalsView results={{ ...sampleResults, status: "pending", suites: [], ablation: [] }} />,
+    );
     expect(screen.getByText("No eval results yet")).toBeInTheDocument();
     expect(screen.getByText(/synthetic/i)).toBeInTheDocument();
     expect(screen.queryByRole("meter")).toBeNull();
@@ -37,6 +51,32 @@ describe("EvalsView", () => {
     expect(screen.getByText("sample-model")).toBeInTheDocument();
     expect(screen.getByText("2026-01-01")).toBeInTheDocument();
     expect(screen.getByText(/synthetic/i)).toBeInTheDocument();
+  });
+
+  it("labels a suite that did not run and says the scores show recovery of planted signals", () => {
+    const notRun = {
+      ...sampleResults,
+      suites: [
+        {
+          id: "x",
+          name: "Injection",
+          status: "not_run" as const,
+          reason: "usage limit",
+          metrics: [],
+          cases: [],
+        },
+      ],
+    };
+    render(<EvalsView results={notRun} />);
+    expect(screen.getByText(/Not run: usage limit/)).toBeInTheDocument();
+    expect(screen.getByText(/recovers the planted signals/)).toBeInTheDocument();
+  });
+
+  it("shows the committed disclosures next to the scores", () => {
+    render(
+      <EvalsView results={{ ...sampleResults, notes: ["Prompts were tuned on this eval set."] }} />,
+    );
+    expect(screen.getByText("Prompts were tuned on this eval set.")).toBeInTheDocument();
   });
 
   it("groups the heatmap by category with a text label per case", () => {
