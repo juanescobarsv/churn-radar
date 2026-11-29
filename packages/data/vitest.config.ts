@@ -25,6 +25,14 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts", "src/index.ts"],
+      thresholds: {
+        // The package as a whole needs the database project (always on in CI).
+        ...(hasTestDb ? { lines: 80, statements: 80, functions: 80, branches: 80 } : {}),
+        // Core logic named in docs/plan.md T19: generator, tickets, features, models and metrics.
+        "src/generator/**": { lines: 80, branches: 80 },
+        "src/tickets/**": { lines: 80, branches: 80 },
+        "src/model/**": { lines: 80, branches: 80 },
+      },
     },
     projects: [
       {

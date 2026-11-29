@@ -7,7 +7,14 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts", "src/index.ts"],
-      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+      thresholds: {
+        lines: 80,
+        statements: 80,
+        functions: 80,
+        branches: 80,
+        // Core logic named in docs/plan.md T19: the citation validator.
+        "src/citations.ts": { lines: 80, branches: 80 },
+      },
     },
   },
 });

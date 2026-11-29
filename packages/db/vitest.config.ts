@@ -25,6 +25,11 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts", "src/index.ts"],
+      // Most of this package is exercised through the database project, so the gate only applies
+      // when a test database is configured (always the case in CI, which fails without one).
+      ...(hasTestDb
+        ? { thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 } }
+        : {}),
     },
     projects: [
       {

@@ -25,6 +25,24 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts", "src/index.ts"],
+      thresholds: {
+        // Core logic named in docs/plan.md T19; covered by the unit project alone.
+        "src/guard/sql-guard.ts": { lines: 80, branches: 80 },
+        "src/retrieval/rrf.ts": { lines: 80, branches: 80 },
+        "src/llm/replay-key.ts": { lines: 80, branches: 80 },
+        "src/llm/providers/replay.ts": { lines: 80, branches: 80 },
+        "src/ask/protocol.ts": { lines: 80, branches: 80 },
+        // The ask loop and the package as a whole need the database project (always on in CI).
+        ...(hasTestDb
+          ? {
+              "src/ask/run.ts": { lines: 80, branches: 80 },
+              lines: 80,
+              statements: 80,
+              functions: 80,
+              branches: 80,
+            }
+          : {}),
+      },
     },
     projects: [
       {
