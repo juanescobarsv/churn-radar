@@ -1,0 +1,172 @@
+// Read-only executor (architecture 5.3, ADR-014). Runs one query on the `churn_ro` pool inside
+// `BEGIN TRANSACTION READ ONLY` with `SET LOCAL statement_timeout`, always rolls back, and maps
+// timeout and permission errors to typed verdicts. The pool is structural so this package does not
+// need the `pg` types; `pg.Pool` satisfies it.
+
+export interface QueryConfigLike {
+  text: string;
+  values?: unknown[];
+  queryMode?: "extended" | "simple";
+}
+export interface PoolClientLike {
+  query(q: string | QueryConfigLike): Promise<{ rows: unknown[] }>;
+  release(err?: Error | boolean): void;
+}
+export interface ReadonlyPoolLike {
+  connect(): Promise<PoolClientLike>;
+}
+
+export interface RunOptions {
+  timeoutMs?: number;
+  rowCap?: number;
+}
+
+export type RunResult =
+  | { ok: true; rows: Record<string, unknown>[]; truncated: boolean; durationMs: number }
+  | {
+      ok: false;
+      verdict: "timeout" | "permission_denied" | "error";
+      message: string;
+      durationMs: number;
+    };
+
+import { MAX_CELL_CHARS, MAX_RESULT_BYTES } from "./allowlist.js";
+
+/** The only role this executor will run as (ADR-014). */
+export const EXPECTED_ROLE = "churn_ro";
+
+export const DEFAULT_TIMEOUT_MS = 2000;
+export const DEFAULT_ROW_CAP = 200;
+
+const SQLSTATE_QUERY_CANCELED = "57014"; // statement_timeout (and lock_timeout is 55P03)
+const SQLSTATE_INSUFFICIENT_PRIVILEGE = "42501";
+
+function sqlState(e: unknown): string | undefined {
+  return typeof e === "object" && e !== null && "code" in e
+    ? String((e as { code: unknown }).code)
+    : undefined;
+}
+
+function classify(e: unknown): "timeout" | "permission_denied" | "error" {
+  const code = sqlState(e);
+  if (code === SQLSTATE_QUERY_CANCELED || code === "55P03") return "timeout";
+  if (code === SQLSTATE_INSUFFICIENT_PRIVILEGE) return "permission_denied";
+  return "error";
+}
+
+const KNOWN_ERRORS: Record<string, string> = {
+  "42601": "syntax error",
+  "42703": "column does not exist",
+  "42883": "function or operator does not exist for these argument types",
+  "42804": "datatype mismatch",
+  "42702": "ambiguous column reference",
+  "42P01": "relation does not exist",
+  "22012": "division by zero",
+  "22P02": "invalid input syntax for type",
+  "22007": "invalid date or time value",
+  "25006": "the transaction is read only",
+};
+
+/**
+ * Fixed, code-derived text: raw driver or server messages can echo connection strings, hosts or
+ * data, so they never reach the model or the log.
+ */
+function messageOf(e: unknown, verdict: "timeout" | "permission_denied" | "error"): string {
+  if (verdict === "timeout") return "the query exceeded the time limit";
+  if (verdict === "permission_denied") return "permission denied";
+  const code = sqlState(e);
+  const known = code ? KNOWN_ERRORS[code] : undefined;
+  return known
+    ? `${known} (SQLSTATE ${code})`
+    : `the query failed${code ? ` (SQLSTATE ${code})` : ""}`;
+}
+
+/** Truncates oversized cells and stops at the byte budget. */
+function bound(rows: Record<string, unknown>[], rowCap: number) {
+  const out: Record<string, unknown>[] = [];
+  let bytes = 0;
+  let truncated = rows.length > rowCap;
+  for (const row of rows.slice(0, rowCap)) {
+    const copy: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(row)) {
+      if (typeof v === "string" && v.length > MAX_CELL_CHARS) {
+        copy[k] = `${v.slice(0, MAX_CELL_CHARS)}...`;
+        truncated = true;
+      } else {
+        copy[k] = v;
+      }
+    }
+    let size: number;
+    try {
+      size = JSON.stringify(copy).length;
+    } catch {
+      size = MAX_RESULT_BYTES; // not serializable (for example a BigInt): treat as over budget
+    }
+    if (bytes + size > MAX_RESULT_BYTES) {
+      truncated = true;
+      break;
+    }
+    bytes += size;
+    out.push(copy);
+  }
+  return { rows: out, truncated };
+}
+
+/**
+ * `query` is either SQL text (already passed through `guardSelect` for model-written SQL) or a
+ * typed tool's parameterized statement. At most `rowCap` rows come back; `truncated` is true when
+ * the query returned more (the guard's wrapper fetches `rowCap + 1`).
+ */
+export async function runReadonly(
+  pool: ReadonlyPoolLike,
+  query: string | { text: string; values?: unknown[] },
+  options: RunOptions = {},
+): Promise<RunResult> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const rowCap = options.rowCap ?? DEFAULT_ROW_CAP;
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+    throw new RangeError("timeoutMs must be an integer between 1 and 60000");
+  }
+  if (!Number.isInteger(rowCap) || rowCap < 1) throw new RangeError("rowCap must be >= 1");
+  const { text, values } = typeof query === "string" ? { text: query, values: undefined } : query;
+
+  const started = performance.now();
+  const elapsed = () => Math.round(performance.now() - started);
+  let client: PoolClientLike;
+  try {
+    client = await pool.connect();
+  } catch (e) {
+    return { ok: false, verdict: "error", message: messageOf(e, "error"), durationMs: elapsed() };
+  }
+  let destroy = false;
+  try {
+    await client.query("BEGIN TRANSACTION READ ONLY");
+    // SET cannot take parameters; the value is a validated integer.
+    await client.query(`SET LOCAL statement_timeout = ${timeoutMs}`);
+    const who = await client.query("SELECT current_user AS u");
+    if ((who.rows[0] as { u?: unknown } | undefined)?.u !== EXPECTED_ROLE) {
+      await client.query("ROLLBACK");
+      return {
+        ok: false,
+        verdict: "error",
+        message: `the pool is not connected as ${EXPECTED_ROLE}; refusing to run`,
+        durationMs: elapsed(),
+      };
+    }
+    // Extended protocol: the server refuses multi-statement text outright.
+    const res = await client.query({ text, values: values ?? [], queryMode: "extended" });
+    await client.query("ROLLBACK");
+    const { rows, truncated } = bound(res.rows as Record<string, unknown>[], rowCap);
+    return { ok: true, rows, truncated, durationMs: elapsed() };
+  } catch (e) {
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      destroy = true; // the connection state is unknown: do not return it to the pool
+    }
+    const verdict = classify(e);
+    return { ok: false, verdict, message: messageOf(e, verdict), durationMs: elapsed() };
+  } finally {
+    client.release(destroy);
+  }
+}
