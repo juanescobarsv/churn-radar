@@ -36,8 +36,8 @@
 | T12      | task/T12-generation       | #12 | merged (1 loop: replay-key collision per account, ADR-025 amount redaction)                 |
 | T13      | task/T13-ai-ui-kit        | #13 | merged (1 loop: ndjson deadline must close before iterator.return)                          |
 | T11      | task/T11-analytics-tools  | #14 | merged (approved first pass; resumed from WIP; string_growth guard budget)                  |
-| T15      | task/T15-exec-dashboard   | -   | in progress                                                                                 |
-| T14      | task/T14-ask-loop         | -   | in progress                                                                                 |
+| T15      | task/T15-exec-dashboard   | #15 | merged (approved first pass; e2e PASS 16/16; nits carried to T20)                           |
+| T14      | task/T14-ask-loop         | #16 | open (1 loop: forged citation via run_select, executed SQL, empty evidence)                 |
 
 ### T01 design system and shell
 
