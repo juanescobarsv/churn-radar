@@ -4,7 +4,7 @@ const PAGES = [
   { path: "/", heading: "Dashboard" },
   { path: "/ask", heading: "Ask your data" },
   { path: "/evals", heading: "Evals" },
-  { path: "/accounts/acct_demo", heading: "Account acct_demo" },
+  { path: "/segments/smb", heading: "SMB" },
 ];
 
 for (const { path, heading } of PAGES) {

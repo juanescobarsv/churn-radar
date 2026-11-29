@@ -1,18 +1,17 @@
-import { EmptyState, Panel } from "@/components/ui";
+import { AccountView } from "@/features/accounts/AccountView";
+import { RECORDED_ACCOUNTS, loadAccountPage } from "@/features/accounts/server";
+import { notFound } from "next/navigation";
+
+export const dynamic = "force-dynamic";
+
+const MAX_INT4 = 2_147_483_647;
 
 export default async function AccountPage({ params }: PageProps<"/accounts/[id]">) {
-  const { id } = await params;
-  return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-h2 font-semibold">
-        Account <span className="font-mono">{id}</span>
-      </h1>
-      <Panel title="Churn risk">
-        <EmptyState
-          title="The account view is not built yet"
-          description="Score, feature contributions, ticket evidence and the playbook land with the account task."
-        />
-      </Panel>
-    </div>
-  );
+  const { id: raw } = await params;
+  if (!/^\d{1,10}$/.test(raw)) notFound();
+  const id = Number(raw);
+  if (id < 1 || id > MAX_INT4) notFound();
+  const data = await loadAccountPage(id);
+  if (!data) notFound();
+  return <AccountView data={data} recordedAccounts={RECORDED_ACCOUNTS} />;
 }

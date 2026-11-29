@@ -43,11 +43,7 @@ const columns: Column<AtRiskRow>[] = [
     key: "segment",
     header: "Segment",
     render: (r) => (
-      <Link
-        href={`/segments/${r.segment}`}
-        prefetch={false}
-        className="text-text-2 hover:underline"
-      >
+      <Link href={`/segments/${r.segment}`} className="text-text-2 hover:underline">
         {segmentLabel(r.segment)}
       </Link>
     ),
