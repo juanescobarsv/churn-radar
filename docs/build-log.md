@@ -22,7 +22,27 @@
 
 | Task | Branch | PR  | Status |
 | ---- | ------ | --- | ------ |
+| T00 plan | docs/plan | #1 | merged |
+| T01 | task/T01-design-shell | #2 | merged (1 review loop: verbatim tokens, light AA contrast, e2e console errors) |
+| T02 | task/T02-workspace-wiring | #3 | merged (1 loop: URL TypeError leaking password, ?user= bypass, turbo env cache) |
+| T03 | task/T03-db-schema | #4 | merged (1 loop: pre-existing churn_ro fail-open guard, escapeLiteral, resetDb target check) |
+| T08 | task/T08-retrieval | #5 | merged (nits: dtype pin, vector validation) |
+| T05 | task/T05-features-models | #6 | merged (1 loop: contribution formula test) |
+| T06 | task/T06-llm-core | #7 | merged (1 loop: CI guard default, JSON replay key) |
+| T04 | task/T04-generator-core | #8 | merged (1 loop: pre-window onset clamp, ADR-029) |
+| T07 | task/T07-guardrails | #9 | merged (2 security rounds: citation fixpoint, query_log NUL, ANY/ALL, byte caps) |
+| T10 | task/T10-live-providers | #10 | merged (1 loop: process-group kill, output cap, env allowlist, fail-closed accounting) |
+| T09 | task/T09-tickets-seed | #11 | merged (1 loop) |
+| T12 | task/T12-generation | #12 | open (CI green, gates pending) |
+| T13 | task/T13-ai-ui-kit | #13 | open (CI green, gates pending) |
+| T11 | task/T11-analytics-tools | - | WIP pushed (attempt 1 cut off before PR) |
 
 ### T01 design system and shell
 
 - Copied Precision Console doc and tokens verbatim; Geist and Geist Mono via next/font/google (self-hosted at build); no-flash theme script; shell, 11 primitives, stub pages, CI baseline. Screenshots in docs/screenshots.
+
+Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the executor cap (T11/T20: cap string-function nesting); (b) attribute notation allowed when the name is declared anywhere in the query (low impact); (c) render sanitization must run AFTER validateCitations (NFKC folding can produce markup) — T13/T17.
+
+### Resume attempt 2 (2026-11-29)
+
+- Rebuilt state from ledger and `gh pr list`. T11 worktree had uncommitted work and no remote branch; committed and pushed as WIP. Gating #12 and #13.
