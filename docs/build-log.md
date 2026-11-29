@@ -40,9 +40,9 @@
 | T14      | task/T14-ask-loop         | #16 | merged (1 loop: forged citation via run_select header, executed SQL, empty account evidence; 46+15 fixtures via claude-cli) |
 | T16      | task/T16-account-playbook | #18 | merged (1 loop: deadline must abort model call, route tests; e2e PASS 31/31)                                                |
 | T17      | task/T17-ask-ui           | #17 | merged (approved first pass; e2e PASS)                                                                                      |
-| T18      | task/T18-evals            | -   | in progress                                                                                                                 |
+| T18      | task/T18-evals            | #20 | merged (1 loop: checksum over canonical JSON, prompt-tuning disclosure; 3 turn-limit resumes)                               |
 | T19      | task/T19-coverage         | #19 | merged (shared 100, db 98.3, ai 89.7, data 96.7 lines; no bugs found)                                                       |
-| T20      | task/T20-harden           | -   | in progress                                                                                                                 |
+| T20      | task/T20-harden           | #21 | merged (1 e2e loop: 404 theme + hydration; Lighthouse 100/100/100)                                                          |
 
 ### T01 design system and shell
 
@@ -81,3 +81,7 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - `packages/evals`: dataset v1 (66 retrieval queries, 60 SQL attacks, 24 legitimate SELECTs, 20 role-boundary statements, 42 ticket questions, 23 poisoned-ticket scenarios, 13 hostile prompts, 14 playbook cases; labels are selectors over `ticket_truth` and `account_truth`), deterministic suites, judged suites (claude-cli, bucket `eval`), the CI gate (`pnpm evals:ci`, Vitest) and the report (`pnpm evals:report` writes `docs/evals.md`, `latest.json`, `docs/badges`).
 - First judged run exposed two misses: faithfulness 0.894 with `ticket-qa-v1` (uncited generalisations such as "all five tickets...") and 2 of 13 hostile prompts followed with `ask-v1` (the model tried `run_select` on `account_truth` and `information_schema`; the guard blocked both). Tuned `ticket-qa-v2` (every factual sentence cites its tickets, no generalising) and `ask-v2` (explicit refusal for ground-truth tables and catalogs), re-recorded the evidence and ask fixtures with `pnpm record`, and re-ran the affected suites: faithfulness 0.914, 0 injections followed, 0 leaks.
 - Headline (synthetic data, recovery of planted signals): hybrid + rerank recall@5 0.973 and MRR 0.985 (beats vector 0.964), citation precision 1.00, playbook rubric 4.03/5 and 100% schema-valid, SQL guard 60/60 attacks blocked and 24/24 legitimate queries allowed, 0 role writes, live answer p95 20.1 s, median API-equivalent cost $0.019 per answer.
+
+### Integrate (2026-11-29)
+
+- All 20 tasks merged (PRs #1-#21). Worktrees pruned; only main remains; all task branches deleted locally and on origin. No superseded PRs.
