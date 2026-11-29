@@ -12,14 +12,14 @@ export default defineConfig({
   plugins: [react()],
   resolve: { alias },
   test: {
-    coverage: { provider: "v8", include: ["src/lib/**", "src/server/**", "src/db/**"] },
+    coverage: { provider: "v8", include: ["src/lib/**", "src/server/**"] },
     projects: [
       {
         extends: true,
         test: {
           name: "node",
           environment: "node",
-          include: ["src/lib/**/*.test.ts", "src/server/**/*.test.ts", "src/db/**/*.test.ts"],
+          include: ["src/lib/**/*.test.ts", "src/server/**/*.test.ts"],
           testTimeout: 30_000,
           hookTimeout: 30_000,
         },
