@@ -20,24 +20,28 @@
 
 ### Branch ledger
 
-| Task     | Branch                    | PR  | Status                                                                                      |
-| -------- | ------------------------- | --- | ------------------------------------------------------------------------------------------- |
-| T00 plan | docs/plan                 | #1  | merged                                                                                      |
-| T01      | task/T01-design-shell     | #2  | merged (1 review loop: verbatim tokens, light AA contrast, e2e console errors)              |
-| T02      | task/T02-workspace-wiring | #3  | merged (1 loop: URL TypeError leaking password, ?user= bypass, turbo env cache)             |
-| T03      | task/T03-db-schema        | #4  | merged (1 loop: pre-existing churn_ro fail-open guard, escapeLiteral, resetDb target check) |
-| T08      | task/T08-retrieval        | #5  | merged (nits: dtype pin, vector validation)                                                 |
-| T05      | task/T05-features-models  | #6  | merged (1 loop: contribution formula test)                                                  |
-| T06      | task/T06-llm-core         | #7  | merged (1 loop: CI guard default, JSON replay key)                                          |
-| T04      | task/T04-generator-core   | #8  | merged (1 loop: pre-window onset clamp, ADR-029)                                            |
-| T07      | task/T07-guardrails       | #9  | merged (2 security rounds: citation fixpoint, query_log NUL, ANY/ALL, byte caps)            |
-| T10      | task/T10-live-providers   | #10 | merged (1 loop: process-group kill, output cap, env allowlist, fail-closed accounting)      |
-| T09      | task/T09-tickets-seed     | #11 | merged (1 loop)                                                                             |
-| T12      | task/T12-generation       | #12 | merged (1 loop: replay-key collision per account, ADR-025 amount redaction)                 |
-| T13      | task/T13-ai-ui-kit        | #13 | merged (1 loop: ndjson deadline must close before iterator.return)                          |
-| T11      | task/T11-analytics-tools  | #14 | merged (approved first pass; resumed from WIP; string_growth guard budget)                  |
-| T15      | task/T15-exec-dashboard   | #15 | merged (approved first pass; e2e PASS 16/16; nits carried to T20)                           |
-| T14      | task/T14-ask-loop         | #16 | open (1 loop: forged citation via run_select, executed SQL, empty evidence)                 |
+| Task     | Branch                    | PR  | Status                                                                                                                      |
+| -------- | ------------------------- | --- | --------------------------------------------------------------------------------------------------------------------------- |
+| T00 plan | docs/plan                 | #1  | merged                                                                                                                      |
+| T01      | task/T01-design-shell     | #2  | merged (1 review loop: verbatim tokens, light AA contrast, e2e console errors)                                              |
+| T02      | task/T02-workspace-wiring | #3  | merged (1 loop: URL TypeError leaking password, ?user= bypass, turbo env cache)                                             |
+| T03      | task/T03-db-schema        | #4  | merged (1 loop: pre-existing churn_ro fail-open guard, escapeLiteral, resetDb target check)                                 |
+| T08      | task/T08-retrieval        | #5  | merged (nits: dtype pin, vector validation)                                                                                 |
+| T05      | task/T05-features-models  | #6  | merged (1 loop: contribution formula test)                                                                                  |
+| T06      | task/T06-llm-core         | #7  | merged (1 loop: CI guard default, JSON replay key)                                                                          |
+| T04      | task/T04-generator-core   | #8  | merged (1 loop: pre-window onset clamp, ADR-029)                                                                            |
+| T07      | task/T07-guardrails       | #9  | merged (2 security rounds: citation fixpoint, query_log NUL, ANY/ALL, byte caps)                                            |
+| T10      | task/T10-live-providers   | #10 | merged (1 loop: process-group kill, output cap, env allowlist, fail-closed accounting)                                      |
+| T09      | task/T09-tickets-seed     | #11 | merged (1 loop)                                                                                                             |
+| T12      | task/T12-generation       | #12 | merged (1 loop: replay-key collision per account, ADR-025 amount redaction)                                                 |
+| T13      | task/T13-ai-ui-kit        | #13 | merged (1 loop: ndjson deadline must close before iterator.return)                                                          |
+| T11      | task/T11-analytics-tools  | #14 | merged (approved first pass; resumed from WIP; string_growth guard budget)                                                  |
+| T15      | task/T15-exec-dashboard   | #15 | merged (approved first pass; e2e PASS 16/16; nits carried to T20)                                                           |
+| T14      | task/T14-ask-loop         | #16 | merged (1 loop: forged citation via run_select header, executed SQL, empty account evidence; 46+15 fixtures via claude-cli) |
+| T16      | task/T16-account-playbook | -   | in progress                                                                                                                 |
+| T17      | task/T17-ask-ui           | -   | in progress                                                                                                                 |
+| T18      | task/T18-evals            | -   | in progress                                                                                                                 |
+| T19      | task/T19-coverage         | -   | in progress                                                                                                                 |
 
 ### T01 design system and shell
 
