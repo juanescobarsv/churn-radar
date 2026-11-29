@@ -38,10 +38,11 @@
 | T11      | task/T11-analytics-tools  | #14 | merged (approved first pass; resumed from WIP; string_growth guard budget)                                                  |
 | T15      | task/T15-exec-dashboard   | #15 | merged (approved first pass; e2e PASS 16/16; nits carried to T20)                                                           |
 | T14      | task/T14-ask-loop         | #16 | merged (1 loop: forged citation via run_select header, executed SQL, empty account evidence; 46+15 fixtures via claude-cli) |
-| T16      | task/T16-account-playbook | -   | in progress                                                                                                                 |
-| T17      | task/T17-ask-ui           | -   | in progress                                                                                                                 |
+| T16      | task/T16-account-playbook | #18 | merged (1 loop: deadline must abort model call, route tests; e2e PASS 31/31)                                                |
+| T17      | task/T17-ask-ui           | #17 | merged (approved first pass; e2e PASS)                                                                                      |
 | T18      | task/T18-evals            | -   | in progress                                                                                                                 |
-| T19      | task/T19-coverage         | -   | in progress                                                                                                                 |
+| T19      | task/T19-coverage         | #19 | merged (shared 100, db 98.3, ai 89.7, data 96.7 lines; no bugs found)                                                       |
+| T20      | task/T20-harden           | -   | in progress                                                                                                                 |
 
 ### T01 design system and shell
 
