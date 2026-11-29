@@ -25,10 +25,12 @@
     "@churn/shared": "workspace:*",
     "@huggingface/transformers": "^4.3.2",
     "@opentelemetry/api": "^1.10.0",
-    "pgsql-ast-parser": "^12.0.2"
+    "pgsql-ast-parser": "^12.0.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "typescript": "5.9.3",
