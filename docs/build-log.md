@@ -97,3 +97,8 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 
 - README quick start in a clean clone (`/tmp`, `docs/release`): `pnpm db:setup` failed because workspace packages had no `dist/` (`Cannot find module @churn/db/dist/migrate.js`). Fixed by adding `build:packages` (turbo build of `@churn/web^...`) in front of the db, record and eval scripts. After the fix the quick start worked: all routes returned the expected status and title, `/api/ask` streamed a cited answer in replay, and `X-Robots-Tag` was present.
 - cmux browser click-through, light and dark, every route: themes applied correctly on all routes including 404. BLOCKED on "pane VISIBLE": the macOS screen was locked (`CGSSessionScreenIsLocked`), so `visibilityState` stayed `hidden`, `requestAnimationFrame` never fired and React's Suspense reveals stayed on skeletons. Server HTML had the full content. Playwright (visible headless Chromium) passed light and dark on every route (e2e 59/59). Logged in registry/interventions.md for a human re-check.
+
+### Registry update (2026-11-29)
+
+- Factory registry updated: projects.json churn-radar entry set to shipped, version 1.0.0, release v1.0.0 (private), metrics and agent stats from docs/evals.md and this log; PORTFOLIO.md project entry, coverage matrix, gaps (RAG covered) and changelog; ideas.md follow-ups.
+- Left unchanged: live_url and the infra protection fields.
