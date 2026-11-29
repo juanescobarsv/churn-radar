@@ -36,7 +36,7 @@ describe("generateCore determinism", () => {
 
   it("pins the default-seed checksum", { timeout: T }, () => {
     expect(checksum(data())).toMatchInlineSnapshot(
-      `"0b1284128550c21eae12a072b187766165662ba2e2aae54377f00d9737851b3c"`,
+      `"8ab961a2ff00b8c7211504c10f696dd804da179a684c3073725b9905778099ca"`,
     );
   });
 

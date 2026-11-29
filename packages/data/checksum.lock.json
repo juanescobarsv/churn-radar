@@ -1,0 +1,8 @@
+{
+  "seed": 20260930,
+  "referenceDate": "2026-09-30",
+  "accountCount": null,
+  "generatorVersion": "core-1+tickets-1+seed-1",
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+  "checksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735"
+}

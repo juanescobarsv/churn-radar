@@ -22,8 +22,7 @@
   "dependencies": {
     "@churn/ai": "workspace:*",
     "@churn/db": "workspace:*",
-    "@churn/shared": "workspace:*",
-    "@faker-js/faker": "^10.6.0"
+    "@churn/shared": "workspace:*"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

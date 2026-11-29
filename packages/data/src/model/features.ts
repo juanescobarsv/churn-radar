@@ -85,6 +85,8 @@ export function buildSnapshots(dataset: ModelDataset, snapshotDates: string[]): 
       const seatsNow = seatsAt(snap);
       const seatsBefore = seatsAt(snap - 90) ?? seatsNow;
 
+      // A payment that is not "paid" had a failed first attempt on its due date, which is known at
+      // the snapshot. The final status (failed vs recovered, possibly after it) is never used.
       const failed = (pays.get(acct.id) ?? []).filter((p) => {
         const d = dayNum(p.dueDate);
         return p.status !== "paid" && d <= snap && d > snap - 90;
