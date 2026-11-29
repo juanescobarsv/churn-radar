@@ -85,3 +85,15 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 ### Integrate (2026-11-29)
 
 - All 20 tasks merged (PRs #1-#21). Worktrees pruned; only main remains; all task branches deleted locally and on origin. No superseded PRs.
+
+### Ship (2026-11-29)
+
+- Neon production DB migrated and seeded (`pnpm db:setup`, SEED_ALLOW_REMOTE=1, EMBEDDING_PROVIDER=precomputed, EMBEDDINGS_FROZEN=1; 74 query embeddings loaded). `DATABASE_URL_READONLY` logs in as `churn_ro` only (generated password, set in `.env` and Vercel only).
+- Vercel production env set: AI_PROVIDER=replay, EMBEDDING_PROVIDER=precomputed, EMBEDDINGS_FROZEN=1, DATABASE_URL, DATABASE_URL_READONLY, DAILY_LLM_CALL_LIMIT=300, DAILY_BUDGET_USD=2. No Anthropic key.
+- Production URL: https://churn-radar-sigma.vercel.app; deployment: https://churn-radar-nijps74ii-juanescobarsvs-projects.vercel.app. Both PASS `verify-private.sh` (redirect to Vercel login); Deployment Protection ON.
+- Authenticated smoke (`vercel curl`): `/`, `/accounts/225`, `/segments/smb`, `/segments/enterprise`, `/ask`, `/evals`, `/tickets/2033` all 200; unknown URL 404; `X-Robots-Tag: noindex, nofollow` present; `/api/ask` curated question streams an answer with citations and `done`; `/api/playbook` (recorded, account 225) returns sections and `done`.
+
+### Pre-ship verification (orchestrator)
+
+- README quick start in a clean clone (`/tmp`, `docs/release`): `pnpm db:setup` failed because workspace packages had no `dist/` (`Cannot find module @churn/db/dist/migrate.js`). Fixed by adding `build:packages` (turbo build of `@churn/web^...`) in front of the db, record and eval scripts. After the fix the quick start worked: all routes returned the expected status and title, `/api/ask` streamed a cited answer in replay, and `X-Robots-Tag` was present.
+- cmux browser click-through, light and dark, every route: themes applied correctly on all routes including 404. BLOCKED on "pane VISIBLE": the macOS screen was locked (`CGSSessionScreenIsLocked`), so `visibilityState` stayed `hidden`, `requestAnimationFrame` never fired and React's Suspense reveals stayed on skeletons. Server HTML had the full content. Playwright (visible headless Chromium) passed light and dark on every route (e2e 59/59). Logged in registry/interventions.md for a human re-check.
