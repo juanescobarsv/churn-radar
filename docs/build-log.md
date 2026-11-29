@@ -33,9 +33,11 @@
 | T07      | task/T07-guardrails       | #9  | merged (2 security rounds: citation fixpoint, query_log NUL, ANY/ALL, byte caps)            |
 | T10      | task/T10-live-providers   | #10 | merged (1 loop: process-group kill, output cap, env allowlist, fail-closed accounting)      |
 | T09      | task/T09-tickets-seed     | #11 | merged (1 loop)                                                                             |
-| T12      | task/T12-generation       | #12 | open (CI green, gates pending)                                                              |
-| T13      | task/T13-ai-ui-kit        | #13 | open (CI green, gates pending)                                                              |
-| T11      | task/T11-analytics-tools  | -   | WIP pushed (attempt 1 cut off before PR)                                                    |
+| T12      | task/T12-generation       | #12 | merged (1 loop: replay-key collision per account, ADR-025 amount redaction)                 |
+| T13      | task/T13-ai-ui-kit        | #13 | merged (1 loop: ndjson deadline must close before iterator.return)                          |
+| T11      | task/T11-analytics-tools  | #14 | merged (approved first pass; resumed from WIP; string_growth guard budget)                  |
+| T15      | task/T15-exec-dashboard   | -   | in progress                                                                                 |
+| T14      | task/T14-ask-loop         | -   | in progress                                                                                 |
 
 ### T01 design system and shell
 
