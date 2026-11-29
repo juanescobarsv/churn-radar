@@ -1,6 +1,7 @@
 import "server-only";
 import { accounts, tickets } from "@churn/db";
 import { eq } from "drizzle-orm";
+import { cache } from "react";
 import { getDb } from "@/server/db";
 import type { TicketRecord } from "./TicketView";
 
@@ -13,7 +14,7 @@ export function parseTicketId(raw: string): number | null {
   return n >= 1 && n <= MAX_INT4 ? n : null;
 }
 
-export async function getTicket(id: number): Promise<TicketRecord | null> {
+export const getTicket = cache(async (id: number): Promise<TicketRecord | null> => {
   const rows = await getDb()
     .select({
       id: tickets.id,
@@ -31,4 +32,4 @@ export async function getTicket(id: number): Promise<TicketRecord | null> {
     .where(eq(tickets.id, id))
     .limit(1);
   return rows[0] ?? null;
-}
+});

@@ -176,8 +176,11 @@ export function DashboardView({ load, params }: { load: DashboardLoad; params: D
           <p className="text-label text-text-2" data-testid="assumptions">
             Assumes the team contacts the top <span className="font-mono">{contacted}</span>{" "}
             accounts by expected loss and saves{" "}
-            <span className="font-mono">{formatPercent(params.save / 100, 0)}</span> of the expected
-            loss from those contacts. Inputs are synthetic, not real customer outcomes.
+            <span className="font-mono">
+              {formatPercent(params.save / 100, Number.isInteger(params.save) ? 0 : 1)}
+            </span>{" "}
+            of the expected loss from those contacts. Inputs are synthetic, not real customer
+            outcomes.
           </p>
         </div>
       </Panel>

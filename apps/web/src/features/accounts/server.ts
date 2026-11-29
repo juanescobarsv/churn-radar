@@ -1,8 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { getAccountEvidence, type AccountEvidence } from "@churn/ai/generation/evidence";
-import { createPrecomputedEmbeddingProvider } from "@churn/ai/embeddings/precomputed";
-import type { EmbeddingProvider } from "@churn/ai/embeddings/types";
 import { generatePlaybook } from "@churn/ai/generation/playbook";
 import { LlmError } from "@churn/ai/llm/errors";
 import type { LlmProvider } from "@churn/ai/llm/types";
@@ -16,8 +14,7 @@ import type { StreamErrorCode, StreamEvent } from "@churn/shared/stream";
 import type { ToolOutput } from "@churn/shared/tools";
 import { z } from "zod";
 import { getEmbeddings, getLlm } from "@/server/ai";
-import { getEnv } from "@/server/env";
-import { getOwnerPool, getReadonlyPool } from "@/server/db";
+import { getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
 import type { EvidenceTicket, PlaybookRequest } from "./schema";
 
 // All server wiring for the account and segment pages lives here: providers, pools, mapping of
@@ -37,27 +34,13 @@ const NO_MODEL: LlmProvider = {
   },
 };
 
-/**
- * `query_embeddings` is a base table that `churn_ro` cannot read, so the precomputed provider
- * needs the owner pool (server/ai.ts hands it the read-only one, which fails with 42501).
- */
-function embeddings(): EmbeddingProvider {
-  return getEnv().EMBEDDING_PROVIDER === "precomputed"
-    ? createPrecomputedEmbeddingProvider(getOwnerPool())
-    : getEmbeddings();
-}
-
 async function baseCtx(): Promise<BaseCtx | null> {
-  // churn_ro has no grant on dataset_meta, so the owner pool reads the reference date.
-  const res = await getOwnerPool().query<{ d: string }>(
-    "select to_char(reference_date, 'YYYY-MM-DD') as d from dataset_meta where id = 1",
-  );
-  const referenceDate = res.rows[0]?.d;
+  const referenceDate = await getReferenceDate();
   if (!referenceDate) return null;
   return {
     ro: getReadonlyPool(),
     log: getOwnerPool(),
-    embeddings: embeddings(),
+    embeddings: getEmbeddings(),
     referenceDate,
   };
 }
@@ -91,6 +74,15 @@ async function withAllContributions(
   return parsed.success
     ? { ...detail, score: { ...detail.score, contributions: parsed.data } }
     : detail;
+}
+
+/**
+ * A cheap existence check the route layout runs before any streaming starts, so an unknown account
+ * still answers 404 even though the page itself streams behind a loading skeleton.
+ */
+export async function accountExists(id: number): Promise<boolean> {
+  const res = await getOwnerPool().query("select 1 from accounts where id = $1", [id]);
+  return res.rows.length > 0;
 }
 
 export type AccountPageData = {
@@ -192,7 +184,7 @@ export async function* playbookEvents(
       const ev = await getAccountEvidence(
         { pool: base.ro, embeddings: base.embeddings, llm },
         req.accountId,
-        { summarize: true },
+        { summarize: true, signal },
       );
       if (ev.rerankSkipped) {
         yield { type: "notice", code: "rerank_skipped", message: "Reranking was skipped." };

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { NdjsonParseError, ndjsonResponse, readNdjson } from "./ndjson";
 
@@ -110,4 +110,31 @@ describe("ndjson", () => {
     const res = ndjsonResponse(boom(), { deadlineMs: 10_000 });
     await expect(collect(readNdjson(res.body, Event))).rejects.toThrow();
   }, 15_000);
+
+  describe("deadline timer", () => {
+    afterEach(() => vi.useRealTimers());
+
+    it("is not armed when the stream is never read", () => {
+      vi.useFakeTimers();
+      ndjsonResponse(numbers(3), { deadlineMs: 10_000 });
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("is cleared when the stream is cancelled", async () => {
+      vi.useFakeTimers();
+      const res = ndjsonResponse(numbers(3), { deadlineMs: 10_000 });
+      const reader = res.body!.getReader();
+      await reader.read();
+      expect(vi.getTimerCount()).toBe(1);
+      await reader.cancel();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("is cleared when the stream finishes", async () => {
+      vi.useFakeTimers();
+      const res = ndjsonResponse(numbers(2), { deadlineMs: 10_000 });
+      await collect(readNdjson(res.body, Event));
+      expect(vi.getTimerCount()).toBe(0);
+    });
+  });
 });

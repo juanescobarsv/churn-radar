@@ -22,10 +22,14 @@ export function ndjsonResponse<T>(
       ? (events as AsyncIterable<T>)[Symbol.asyncIterator]()
       : (events as Iterable<T>)[Symbol.iterator]();
 
+  // The deadline timer starts at the first read, so a stream nobody reads never arms one, and
+  // `stop` (cancel or deadline) always clears it.
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<typeof DEADLINE>((resolve) => {
-    timer = setTimeout(() => resolve(DEADLINE), deadlineMs);
-  });
+  let deadline: Promise<typeof DEADLINE> | undefined;
+  const armDeadline = () =>
+    (deadline ??= new Promise<typeof DEADLINE>((resolve) => {
+      timer = setTimeout(() => resolve(DEADLINE), deadlineMs);
+    }));
 
   // Never await return(): an async generator queues it behind a pending next(), so a hung source
   // would keep the stream open. Fire and forget, swallowing any rejection.
@@ -36,26 +40,30 @@ export function ndjsonResponse<T>(
       .catch(() => undefined);
   };
 
-  const stream = new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      try {
-        const next = await Promise.race([Promise.resolve(iterator.next()), deadline]);
-        if (next === DEADLINE) {
-          controller.close();
-          stop();
-        } else if (next.done) {
+  const stream = new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        try {
+          const next = await Promise.race([Promise.resolve(iterator.next()), armDeadline()]);
+          if (next === DEADLINE) {
+            controller.close();
+            stop();
+          } else if (next.done) {
+            if (timer) clearTimeout(timer);
+            controller.close();
+          } else {
+            controller.enqueue(encoder.encode(`${JSON.stringify(next.value)}\n`));
+          }
+        } catch (err) {
           if (timer) clearTimeout(timer);
-          controller.close();
-        } else {
-          controller.enqueue(encoder.encode(`${JSON.stringify(next.value)}\n`));
+          controller.error(err);
         }
-      } catch (err) {
-        if (timer) clearTimeout(timer);
-        controller.error(err);
-      }
+      },
+      cancel: stop,
     },
-    cancel: stop,
-  });
+    // Pull only on demand: with the default queue size the stream would read the source eagerly.
+    { highWaterMark: 0 },
+  );
 
   const headers = new Headers(init.headers);
   headers.set("content-type", "application/x-ndjson; charset=utf-8");

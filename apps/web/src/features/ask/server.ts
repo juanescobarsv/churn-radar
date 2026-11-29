@@ -1,14 +1,12 @@
 import "server-only";
 import { runAsk } from "@churn/ai/ask/run";
-import { createPrecomputedEmbeddingProvider } from "@churn/ai/embeddings/precomputed";
-import type { EmbeddingProvider } from "@churn/ai/embeddings/types";
 import type { LlmProvider } from "@churn/ai/llm/types";
 import type { StreamEvent } from "@churn/shared/stream";
 import { z } from "zod";
 import { getEmbeddings, getLlm } from "@/server/ai";
-import { getOwnerPool, getReadonlyPool } from "@/server/db";
-import { getEnv } from "@/server/env";
+import { getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
 import { MAX_QUESTION_LENGTH } from "./limits";
+import type { QueryLogRow } from "./types";
 
 /** Whole-request deadline; the route's `maxDuration` is a little higher. */
 export const ASK_DEADLINE_MS = 55_000;
@@ -18,39 +16,6 @@ export const AskBody = z.object({
 });
 
 export const LogQuery = z.object({ requestId: z.uuid() });
-
-export type QueryLogRow = {
-  id: number;
-  tool: string;
-  verdict: string;
-  reason: string | null;
-  rowCount: number | null;
-  durationMs: number | null;
-  sql: string | null;
-};
-
-/**
- * `query_embeddings` is not an analytics view, so `churn_ro` has no grant on it and the shared
- * `getEmbeddings()` (which reads it through the read-only pool) fails every search. The lookup holds
- * only public query vectors, so the precomputed provider reads it through the owner pool here.
- */
-function embeddings(): EmbeddingProvider {
-  return getEnv().EMBEDDING_PROVIDER === "precomputed"
-    ? createPrecomputedEmbeddingProvider(getOwnerPool())
-    : getEmbeddings();
-}
-
-async function readReferenceDate(): Promise<string | null> {
-  try {
-    const res = await getOwnerPool().query<{ reference_date: string }>(
-      "select to_char(reference_date, 'YYYY-MM-DD') as reference_date from dataset_meta where id = 1",
-    );
-    return res.rows[0]?.reference_date ?? null;
-  } catch (e) {
-    if ((e as { code?: string }).code === "42P01") return null;
-    throw e;
-  }
-}
 
 /**
  * The Ask event stream for one question, or null when the database is not seeded. The provider is
@@ -62,7 +27,7 @@ export async function askEvents(
   signal: AbortSignal,
   opts: { llm?: LlmProvider; deadlineMs?: number } = {},
 ): Promise<AsyncGenerator<StreamEvent> | null> {
-  const referenceDate = await readReferenceDate();
+  const referenceDate = await getReferenceDate();
   if (!referenceDate) return null;
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -83,7 +48,7 @@ export async function askEvents(
         tools: {
           ro: getReadonlyPool(),
           log: getOwnerPool(),
-          embeddings: embeddings(),
+          embeddings: getEmbeddings(),
           referenceDate,
         },
       },

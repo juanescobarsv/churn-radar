@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/shell/AppShell";
+import { ThemeSync } from "@/components/shell/ThemeSync";
 import { themeInitScript } from "@/components/shell/theme";
 import "./globals.css";
 
@@ -14,8 +15,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Only resolves the OG image URL; private deployments are never indexed (X-Robots-Tag).
+const origin = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Churn Radar",
+  metadataBase: new URL(origin),
+  title: { default: "Churn Radar", template: "%s | Churn Radar" },
   description: "Churn risk, ticket RAG and retention playbooks for a subscription business",
 };
 
@@ -31,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
+        <ThemeSync />
         <AppShell>{children}</AppShell>
       </body>
     </html>

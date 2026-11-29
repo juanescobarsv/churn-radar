@@ -15,21 +15,34 @@ import {
 } from "recharts";
 import { CHART_HEIGHT, type ChartPoint, type ChartProps, SERIES_COLOR } from "./types";
 
+// Compact labels ("1.2M") keep the widest tick inside the axis gutter instead of clipping at the edge.
+const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const AXIS = { fontSize: 11, fill: "var(--color-text-3)" } as const;
 
 function Body({ data, kind, color }: Pick<ChartProps, "data" | "kind" | "color">) {
   const stroke = SERIES_COLOR[color];
-  const common = { data: data as ChartPoint[], margin: { top: 8, right: 8, bottom: 0, left: 0 } };
+  // accessibilityLayer adds a focusable svg inside the aria-hidden wrapper; the data table is the
+  // accessible alternative.
+  const common = {
+    accessibilityLayer: false,
+    data: data as ChartPoint[],
+    margin: { top: 8, right: 8, bottom: 0, left: 0 },
+  };
   const axes = (
     <>
       <CartesianGrid stroke="var(--color-border)" vertical={false} />
-      <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+      <XAxis
+        dataKey="label"
+        tick={AXIS}
+        tickLine={false}
+        axisLine={{ stroke: "var(--color-border)" }}
+      />
       <YAxis
-        width={44}
+        width={52}
         tick={AXIS}
         tickLine={false}
         axisLine={false}
-        tickFormatter={(v: number) => String(Math.round(v))}
+        tickFormatter={(v: number) => COMPACT.format(v)}
       />
       <Tooltip
         cursor={{ stroke: "var(--color-border-strong)" }}

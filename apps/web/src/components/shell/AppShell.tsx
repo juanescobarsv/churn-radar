@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Tag } from "@/components/ui";
 import { getEnv } from "@/server/env";
+import { AiUsage } from "./AiUsage";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { Sidebar } from "./Sidebar";
 import { ThemeToggle } from "./ThemeToggle";
@@ -19,10 +20,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               Synthetic data
             </Tag>
           </div>
-          <div className="flex items-center gap-2">
-            <Tag tone="accent" title="AI provider mode">
-              {mode}
-            </Tag>
+          <div className="flex flex-wrap items-center gap-2">
+            <AiUsage initialMode={mode} />
             <ThemeToggle />
           </div>
         </header>

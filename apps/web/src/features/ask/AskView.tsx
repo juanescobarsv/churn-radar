@@ -2,16 +2,7 @@ import { ToolCallWaterfall } from "@/components/ai";
 import { Badge, Panel, Tag } from "@/components/ui";
 import type { Tone } from "@/components/ui";
 import { toTraces, type AskCall, type NoticeCode } from "./state";
-
-export type QueryLogRow = {
-  id: number;
-  tool: string;
-  verdict: string;
-  reason: string | null;
-  rowCount: number | null;
-  durationMs: number | null;
-  sql: string | null;
-};
+import type { QueryLogRow } from "./types";
 
 const NOTICE_LABEL: Record<Exclude<NoticeCode, "replay">, string> = {
   fts_only: "Full text only (no query vector)",

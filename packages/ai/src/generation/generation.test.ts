@@ -323,6 +323,34 @@ describe("getAccountEvidence", () => {
   );
 
   it(
+    "passes the caller's abort signal to every model call",
+    async () => {
+      const controller = new AbortController();
+      const seenSignals: (AbortSignal | undefined)[] = [];
+      const inner = createFakeProvider([
+        json({ ranking: [{ id: "T-00002", score: 0.9 }] }),
+        json({ answer: "Billing trouble [T-00002]." }),
+      ]);
+      const llm = {
+        name: inner.name,
+        complete: (req: Parameters<typeof inner.complete>[0], signal?: AbortSignal) => {
+          seenSignals.push(signal);
+          return inner.complete(req, signal);
+        },
+      };
+      await getAccountEvidence(
+        { pool, embeddings, llm, search: () => Promise.resolve(result) },
+        42,
+        { summarize: true, signal: controller.signal },
+      );
+      expect(seenSignals).toHaveLength(2);
+      controller.abort();
+      for (const sig of seenSignals) expect(sig?.aborted).toBe(true);
+    },
+    T,
+  );
+
+  it(
     "says so when nothing is relevant",
     async () => {
       const llm = createFakeProvider([]);

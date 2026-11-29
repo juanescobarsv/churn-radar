@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getEmbeddings, getLlm } from "./ai";
+import { budgetLimits, getAiUsage, getEmbeddings, getLlm } from "./ai";
 import { resetEnvCache } from "./env";
 
 describe("server/ai", () => {
@@ -39,5 +39,26 @@ describe("server/ai", () => {
   it("builds the fake embedding provider from the env", () => {
     vi.stubEnv("EMBEDDING_PROVIDER", "fake");
     expect(getEmbeddings().name).toBe("fake");
+  });
+
+  it("hands the precomputed provider the owner pool, never the read-only one", () => {
+    vi.stubEnv("EMBEDDING_PROVIDER", "precomputed");
+    vi.stubEnv("DATABASE_URL", "postgres://u:p@localhost:5432/db");
+    vi.stubEnv("DATABASE_URL_READONLY", "");
+    resetEnvCache();
+    // Throws "DATABASE_URL_READONLY is not set" if it still reaches for the read-only pool.
+    expect(getEmbeddings().name).toBe("precomputed");
+  });
+
+  it("maps the daily limits from the env", () => {
+    vi.stubEnv("DAILY_LLM_CALL_LIMIT", "11");
+    vi.stubEnv("DAILY_LLM_CALL_LIMIT_EVAL", "22");
+    vi.stubEnv("DAILY_BUDGET_USD", "0.5");
+    resetEnvCache();
+    expect(budgetLimits()).toEqual({ callLimit: { app: 11, eval: 22 }, budgetUsd: 0.5 });
+  });
+
+  it("reports no usage without a database", async () => {
+    expect(await getAiUsage()).toBeNull();
   });
 });

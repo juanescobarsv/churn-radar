@@ -7,7 +7,8 @@ import { SafeMarkdown } from "@/components/ai";
 import { Button, ErrorState, Panel } from "@/components/ui";
 import { NdjsonParseError, readNdjson } from "@/lib/ndjson";
 import { MAX_QUESTION_LENGTH } from "./limits";
-import { AskTranscript, QueryLogPanel, type QueryLogRow } from "./AskView";
+import { AskTranscript, QueryLogPanel } from "./AskView";
+import type { QueryLogRow } from "./types";
 import { initialAskState, reduceAsk, type AskState } from "./state";
 
 const LogResponse = z.object({
@@ -142,7 +143,7 @@ export function AskClient({ questions }: { questions: readonly string[] }) {
                     type="button"
                     disabled={running}
                     onClick={() => void ask(q)}
-                    className="min-h-touch rounded-control border border-border-strong bg-raised px-3 py-1 text-left text-label text-text hover:border-text-3 disabled:opacity-50 md:min-h-7"
+                    className="min-h-touch rounded-control border border-border-strong bg-raised px-3 py-1 text-left text-label text-text hover:border-accent disabled:opacity-50 md:min-h-7"
                   >
                     {q}
                   </button>
@@ -190,7 +191,7 @@ export function AskClient({ questions }: { questions: readonly string[] }) {
                       <button
                         type="button"
                         onClick={() => void ask(q)}
-                        className="min-h-touch rounded-control border border-border-strong bg-raised px-3 py-1 text-left text-label text-text hover:border-text-3 md:min-h-7"
+                        className="min-h-touch rounded-control border border-border-strong bg-raised px-3 py-1 text-left text-label text-text hover:border-accent md:min-h-7"
                       >
                         {q}
                       </button>

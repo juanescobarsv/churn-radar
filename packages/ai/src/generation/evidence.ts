@@ -34,7 +34,7 @@ export interface AccountEvidence {
 export async function getAccountEvidence(
   deps: EvidenceDeps,
   accountId: number,
-  options: { summarize?: boolean; query?: string } = {},
+  options: { summarize?: boolean; query?: string; signal?: AbortSignal } = {},
 ): Promise<AccountEvidence> {
   const query = options.query ?? DEFAULT_EVIDENCE_QUERY;
   const search = deps.search ?? hybridSearch;
@@ -42,8 +42,14 @@ export async function getAccountEvidence(
   if (!options.summarize) return { tickets: found.results, belowFloor: found.belowFloor };
 
   const replayInput = `account:${accountId}|${query}`;
-  const ranked = await rerank(deps.llm, query, found.results, { replayInput });
+  const ranked = await rerank(deps.llm, query, found.results, {
+    replayInput,
+    signal: options.signal,
+  });
   const tickets = ranked.results.map((r) => r.ticket);
-  const summary = await answerFromTickets(deps.llm, query, tickets, { replayInput });
+  const summary = await answerFromTickets(deps.llm, query, tickets, {
+    replayInput,
+    signal: options.signal,
+  });
   return { tickets, belowFloor: found.belowFloor, rerankSkipped: ranked.rerankSkipped, summary };
 }

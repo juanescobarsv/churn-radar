@@ -68,9 +68,9 @@ export function withAccounting(provider: LlmProvider, deps: AccountingDeps): Llm
   return {
     name: provider.name,
     async complete(req: LlmRequest, signal?: AbortSignal) {
-      if (LIVE.includes(provider.name)) {
-        await budget.reserve({ bucket: req.bucket, provider: provider.name, feature: req.feature });
-      }
+      const live = LIVE.includes(provider.name);
+      const reserveCtx = { bucket: req.bucket, provider: provider.name, feature: req.feature };
+      if (live) await budget.reserve(reserveCtx);
       const span = tracer.startSpan("ai.call");
       const started = Date.now();
       let res: LlmResponse | undefined;
@@ -102,6 +102,17 @@ export function withAccounting(provider: LlmProvider, deps: AccountingDeps): Llm
           "ai.price_table_date": PRICE_TABLE_DATE,
           "ai.status": failure ? "error" : "ok",
         };
+        if (live && cost > 0) {
+          try {
+            await budget.settle?.(reserveCtx, cost);
+          } catch (settleErr) {
+            try {
+              deps.onLogError?.(settleErr);
+            } catch {
+              // never let a logging hook fail the request
+            }
+          }
+        }
         span.setAttributes(attrs);
         if (failure) {
           span.setAttribute("ai.error_code", errorCode ?? "unknown");

@@ -22,8 +22,9 @@ type ChartPanelProps = ChartProps & {
 };
 
 /**
- * A chart plus its text alternative. Screen readers get a real table (the chart is aria-hidden);
- * sighted users can open it from the details toggle.
+ * A chart plus its text alternative. The chart is aria-hidden; the values live in a real table
+ * inside a collapsed `details` (keyboard and screen-reader users can expand it, it is not always
+ * announced), so the role="img" label points to it.
  */
 export function ChartPanel({ title, valueHeader, labelHeader, ...chart }: ChartPanelProps) {
   return (

@@ -7,10 +7,35 @@ import { buildChildEnv } from "@churn/ai/llm/providers/claude-cli";
 import { registerLiveProviders } from "@churn/ai/llm/factory";
 import { createProvider } from "@churn/ai/llm/registry";
 import type { LlmProvider } from "@churn/ai/llm/types";
-import { allowAllBudget } from "@churn/ai/ops/budget";
+import {
+  type BudgetLimits,
+  type BudgetUsage,
+  createPostgresBudget,
+  readBudgetUsage,
+} from "@churn/ai/ops/budget";
 import { createDbSink, withAccounting } from "@churn/ai/ops/accounting";
-import { getDb, getReadonlyPool } from "./db";
+import { getDb, getOwnerPool } from "./db";
 import { getEnv } from "./env";
+
+/** Daily limits from the validated env (calls per bucket, estimated USD). */
+export function budgetLimits(): BudgetLimits {
+  const env = getEnv();
+  return {
+    callLimit: { app: env.DAILY_LLM_CALL_LIMIT, eval: env.DAILY_LLM_CALL_LIMIT_EVAL },
+    budgetUsd: env.DAILY_BUDGET_USD,
+  };
+}
+
+/** Today's live calls and estimated cost; null when there is no database to count in. */
+export async function getAiUsage(): Promise<BudgetUsage | null> {
+  if (!getEnv().DATABASE_URL) return null;
+  try {
+    return await readBudgetUsage(getOwnerPool(), budgetLimits());
+  } catch (e) {
+    if ((e as { code?: string }).code === "42P01") return null; // not migrated yet
+    throw e;
+  }
+}
 
 export interface GetLlmOptions {
   /** Can only move from live to replay; it never enables a live provider. */
@@ -41,12 +66,16 @@ export function getLlm(options: GetLlmOptions = {}): LlmProvider {
   if (!live) return provider;
   return withAccounting(provider, {
     sink: createDbSink(getDb()),
-    budget: allowAllBudget, // T20 swaps in the Postgres guard
+    budget: createPostgresBudget(getOwnerPool(), budgetLimits()),
     onLogError: (err) => console.error("ai_calls insert failed", err),
   });
 }
 
-/** Embeddings from the validated env; `precomputed` reads stored query vectors (ADR-006). */
+/**
+ * Embeddings from the validated env; `precomputed` reads stored query vectors (ADR-006).
+ * `query_embeddings` is a base table that `churn_ro` cannot read (ADR-014), so the precomputed
+ * lookup (one fixed parameterized SELECT) runs on the owner pool (ADR-032).
+ */
 export function getEmbeddings(): EmbeddingProvider {
   switch (getEnv().EMBEDDING_PROVIDER) {
     case "fake":
@@ -54,6 +83,6 @@ export function getEmbeddings(): EmbeddingProvider {
     case "local":
       return createLocalEmbeddingProvider();
     case "precomputed":
-      return createPrecomputedEmbeddingProvider(getReadonlyPool());
+      return createPrecomputedEmbeddingProvider(getOwnerPool());
   }
 }

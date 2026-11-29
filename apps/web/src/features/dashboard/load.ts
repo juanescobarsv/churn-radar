@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { ToolContext } from "@churn/ai/tools/context";
 import { churnBySegment, getKpis, mrrTrend, topAtRisk } from "@churn/ai/tools/dispatch";
 import type { ToolName, ToolOutput, ToolResult } from "@churn/shared/tools";
-import { getOwnerPool, getReadonlyPool } from "@/server/db";
+import { getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
 
 export type DashboardData = {
   referenceDate: string;
@@ -19,22 +19,6 @@ export type DashboardLoad =
   | { status: "error"; message: string }
   | { status: "ok"; data: DashboardData };
 
-const POSTGRES_UNDEFINED_TABLE = "42P01";
-
-/** The reference date, or null when the database is unmigrated or unseeded. Query 1 of 5. */
-async function readReferenceDate(): Promise<string | null> {
-  try {
-    // churn_ro has no grant on dataset_meta (it is not an analytics view), so the owner pool reads it.
-    const res = await getOwnerPool().query<{ reference_date: string }>(
-      "select to_char(reference_date, 'YYYY-MM-DD') as reference_date from dataset_meta where id = 1",
-    );
-    return res.rows[0]?.reference_date ?? null;
-  } catch (e) {
-    if ((e as { code?: string }).code === POSTGRES_UNDEFINED_TABLE) return null;
-    throw e;
-  }
-}
-
 function unwrap<N extends ToolName>(r: ToolResult<N>): ToolOutput<N> {
   if (!r.ok) throw new Error(`${r.tool}: ${r.code}`);
   return r.data;
@@ -46,7 +30,7 @@ function unwrap<N extends ToolName>(r: ToolResult<N>): ToolOutput<N> {
  */
 export async function loadDashboard(): Promise<DashboardLoad> {
   try {
-    const referenceDate = await readReferenceDate();
+    const referenceDate = await getReferenceDate();
     if (!referenceDate) return { status: "empty" };
     const ctx: ToolContext = {
       ro: getReadonlyPool(),

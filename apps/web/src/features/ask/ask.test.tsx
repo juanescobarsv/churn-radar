@@ -23,6 +23,7 @@ vi.mock("@/server/db", () => ({
     query: async () => ({ rows: [{ reference_date: "2026-01-01" }] }),
   }),
   getReadonlyPool: () => ({}),
+  getReferenceDate: async () => "2026-01-01",
 }));
 
 import { AskTranscript, QueryLogPanel } from "./AskView";

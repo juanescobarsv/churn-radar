@@ -1,17 +1,31 @@
-import { AccountView } from "@/features/accounts/AccountView";
-import { RECORDED_ACCOUNTS, loadAccountPage } from "@/features/accounts/server";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { DetailSkeleton } from "@/components/shell/PageSkeletons";
+import { parseAccountId } from "@/features/accounts/account-id";
+import { AccountView } from "@/features/accounts/AccountView";
+import { RECORDED_ACCOUNTS, accountExists, loadAccountPage } from "@/features/accounts/server";
 
 export const dynamic = "force-dynamic";
 
-const MAX_INT4 = 2_147_483_647;
+export async function generateMetadata({ params }: PageProps<"/accounts/[id]">) {
+  const { id } = await params;
+  return { title: parseAccountId(id) === null ? "Account" : `Account #${id}` };
+}
 
-export default async function AccountPage({ params }: PageProps<"/accounts/[id]">) {
-  const { id: raw } = await params;
-  if (!/^\d{1,10}$/.test(raw)) notFound();
-  const id = Number(raw);
-  if (id < 1 || id > MAX_INT4) notFound();
+async function AccountContent({ id }: { id: number }) {
   const data = await loadAccountPage(id);
   if (!data) notFound();
   return <AccountView data={data} recordedAccounts={RECORDED_ACCOUNTS} />;
+}
+
+// The cheap checks run before the first Suspense boundary, so an unknown account still answers
+// 404 (a streamed response is always 200); the heavy load streams behind the skeleton.
+export default async function AccountPage({ params }: PageProps<"/accounts/[id]">) {
+  const id = parseAccountId((await params).id);
+  if (id === null || !(await accountExists(id))) notFound();
+  return (
+    <Suspense fallback={<DetailSkeleton label="Loading the account" />}>
+      <AccountContent id={id} />
+    </Suspense>
+  );
 }

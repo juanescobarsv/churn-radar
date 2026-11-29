@@ -8,6 +8,20 @@ export type Theme = "light" | "dark";
  */
 export const themeInitScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
 
+/** Same decision as the inline script, for documents the server did not render (see ThemeSync). */
+export function applyStoredTheme(): void {
+  let t: string | null = null;
+  try {
+    t = localStorage.getItem(THEME_KEY);
+  } catch {
+    // Storage can be blocked; fall back to the OS preference.
+  }
+  if (t !== "light" && t !== "dark") {
+    t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+}
+
 const listeners = new Set<() => void>();
 
 export function subscribeTheme(onChange: () => void): () => void {
