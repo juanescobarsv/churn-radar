@@ -40,6 +40,9 @@ export const DETERMINISTIC_GATES: { suite: string; metric: string }[] = [
   { suite: "churn", metric: "auc_pr_heuristic" },
   { suite: "churn", metric: "lift_top_10" },
   { suite: "churn", metric: "ece_logistic" },
+  { suite: "action_policy", metric: "action_policy_cases_passed" },
+  { suite: "action_policy", metric: "action_policy_off_policy_admitted" },
+  { suite: "action_policy", metric: "action_recorded_within_policy" },
 ];
 
 export function deterministicChecks(

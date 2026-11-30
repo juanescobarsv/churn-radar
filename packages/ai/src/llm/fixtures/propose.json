@@ -1,146 +1,146 @@
 {
-  "495dfff7d021c9fc7e39543eb81f904e1d22fdc45eb22db260e1af338b1bfe95": {
+  "0098df1fdfbb8720155f280e7adc6a33babd839460146cdfe489f60b27be7354": {
     "feature": "propose",
-    "input": "draft_retention_email:account:1446",
+    "input": "draft_retention_email:account:1438",
     "step": 0,
-    "text": "{\"subject\":\"Let's get your team oriented after the recent handover\",\"body\":\"Hello,\\n\\nThank you for your recent messages. We understand that your team has gone through some changes, with your main point of contact and admin moving on, and that you're now picking things up without handover notes. That's a tough position, and we'd like to make it easier.\\n\\nWe'd like to offer a guided onboarding session for you and anyone else on your team who is taking over. In it we can:\\n\\n- Walk through your team permissions and how they were set up\\n- Update the account owner and billing contact so the handover is clean\\n- Cover the mobile app and the renewals pipeline sheet\\n- Show how to route chat integration alerts to different teams from workspace settings\\n\\nIf you're open to it, reply with a couple of times that suit you and who should join, and we'll set it up around your schedule. If it's easier to start with one topic, tell us which one matters most and we'll begin there.\\n\\nWe want your team to feel confident using the product, and we're glad to help.\\n\\nWarm regards,\\nThe Customer Success Team\"}",
+    "text": "{\"subject\":\"Options to right-size your plan and the next invoice\",\"body\":\"Hello,\\n\\nThank you for your recent messages about seat usage and budget. We understand that paying for seats your team doesn't use, and keeping tooling spend in line with a tighter budget, are fair concerns.\\n\\nWe would like to help in two ways:\\n\\n1. Seat right-sizing: we can review how many seats are actively used and adjust your plan so you only pay for what your team needs.\\n2. Pricing options: we can look at a lower tier, annual prepay, or a time-limited discount on your current plan, so the cost fits your size before the next invoice.\\n\\nTo put the best option together, please reply with the number of people who log in regularly and whether you prefer to stay on your current plan or move to a smaller one.\\n\\nWe also saw your question about a read-only role for external contractors that cannot see billing. A member of our team will follow up with the steps for setting that up in the mobile app, since it is time sensitive for you.\\n\\nThank you for your patience and for being a long-standing customer.\\n\\nBest regards,\\nThe Customer Success Team\"}",
     "usage": {
-      "inputTokens": 2174,
-      "outputTokens": 355,
+      "inputTokens": 2313,
+      "outputTokens": 641,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "propose-v1",
+    "promptVersion": "propose-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:27.766Z"
+    "recordedAt": "2026-11-30T16:44:51.017Z"
   },
-  "5577f9fbe9d7116b4570bf9da629600b656b86afd103cdbafc4431acdb3b2328": {
+  "0c2c1dc8a65910030757448775474675e5dc7b0a503d7bab8c46e8bfa7aa297f": {
     "feature": "propose",
-    "input": "propose_discount:account:1438",
+    "input": "draft_retention_email:account:225",
     "step": 0,
-    "text": "{\"percent\":20,\"months\":6,\"code_prefix\":\"RETAIN\"}",
+    "text": "{\"subject\":\"Getting your exports working again, and help for your team\",\"body\":\"Hello,\\n\\nThank you for your patience while you have worked with our support team over the last few weeks. We can see that exports have been giving you trouble: one stalling near the end and returning an error code, and another finishing with an empty file in both xlsx and csv. We know this affects your weekly board pack review, and we are sorry for the disruption.\\n\\nWe would like to set up a direct conversation between your team and one of our engineers so the export problems get resolved properly, rather than handled one ticket at a time. If you can share a good time window this week, we will arrange it.\\n\\nWe also noticed two other open questions and want to make sure they are covered:\\n- Password resets: if the reset email is not arriving for a teammate, our support team can walk you through triggering a reset from the admin screen and checking why the email is not being delivered.\\n- Training for your new hires: we would be glad to arrange a live walkthrough of workspace settings for a small group. Let us know the dates that work for you.\\n\\nThank you for being a long-standing customer. We want to make sure the product works reliably for your team.\\n\\nBest regards,\\nYour Customer Success Team\"}",
     "usage": {
-      "inputTokens": 2210,
-      "outputTokens": 29,
+      "inputTokens": 2261,
+      "outputTokens": 391,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "propose-v1",
+    "promptVersion": "propose-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:41.548Z"
+    "recordedAt": "2026-11-30T16:44:24.745Z"
   },
-  "563d2c6db27e48e9b0a0df958adb02b16ab5d1429b7519cbc06d38398eb53856": {
-    "feature": "propose",
-    "input": "draft_account_manager_alert:account:1438",
-    "step": 0,
-    "text": "{\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale-plan account with 0.99 churn probability. Four of five recent tickets, plus 2 pricing objections in 90 days, cite seat underuse, budget cuts and price. One failed payment in 90 days. Customer is asking for a lower tier, discount or annual prepay options. A CSM should reach out now with a right-sizing and plan review.\",\"severity\":\"high\"}",
-    "usage": {
-      "inputTokens": 2228,
-      "outputTokens": 146,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "propose-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:45.111Z"
-  },
-  "67f30fabd6e0d48d2b2fddd02177c229d45c65af37107905cdd3226f7b11278f": {
-    "feature": "propose",
-    "input": "propose_discount:account:225",
-    "step": 0,
-    "text": "{\"percent\":20,\"months\":3,\"code_prefix\":\"RETAIN\"}",
-    "usage": {
-      "inputTokens": 2160,
-      "outputTokens": 29,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "propose-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:18.696Z"
-  },
-  "a8f5f673fa23e2ea30c04872c7f725ef71870ca0d418f4eff220054c4a855df4": {
-    "feature": "propose",
-    "input": "draft_account_manager_alert:account:1446",
-    "step": 0,
-    "text": "{\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale-plan account 1446 (57 days tenure, churn probability 1.00) has lost its champion/admin: 3 champion-departure tickets in 90 days. New admin has no handover notes and requests an ownership/billing contact update, a walkthrough, and a call. Arrange an onboarding call and handover now.\",\"severity\":\"high\"}",
-    "usage": {
-      "inputTokens": 2212,
-      "outputTokens": 135,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "propose-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:33.474Z"
-  },
-  "afeb4312563a291ce1d822a30e58f3efe4eb87351d65e6c8c461a601f3e4a57f": {
+  "106a4cdca2210d21cd5beb0471890c30177d00b273faf6bd807a3a666f0a7f89": {
     "feature": "propose",
     "input": "propose_discount:account:1446",
     "step": 0,
-    "text": "{\"percent\":20,\"months\":3,\"code_prefix\":\"HANDOVER\"}",
+    "text": "{\"percent\":5,\"months\":3,\"code_prefix\":\"HANDOVER\"}",
     "usage": {
-      "inputTokens": 2202,
+      "inputTokens": 2335,
       "outputTokens": 30,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "propose-v1",
+    "promptVersion": "propose-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:30.120Z"
+    "recordedAt": "2026-11-30T16:44:40.395Z"
   },
-  "bd9c02e1b442591e3cb9eff0d5de84cfbee371aeac6faa5fb0f6595847e07a60": {
+  "136867d078d472527a871296927721017423c48fd7e6c68a270f0e5249d717d4": {
     "feature": "propose",
     "input": "draft_account_manager_alert:account:225",
     "step": 0,
-    "text": "{\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale-plan account (964 days tenure, churn probability 0.96) has 3 export bug tickets in 90 days: stuck at 90% with an error, and empty files in xlsx and csv. The export blocks their weekly board-pack review, and they call it unreliable. Please assign engineering follow-up and reach out proactively.\",\"severity\":\"high\"}",
+    "text": "{\"channel\":\"csm-escalations\",\"summary\":\"Enterprise Scale account (964 days tenure, churn prob 0.96) has 3 export bug tickets in 90d: export stalls at 90% with an error, and returns empty files. It blocks their weekly board-pack review, and the customer calls export unreliable. Needs engineering escalation and CSM outreach now.\",\"severity\":\"high\"}",
     "usage": {
-      "inputTokens": 2237,
-      "outputTokens": 138,
+      "inputTokens": 2310,
+      "outputTokens": 131,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "propose-v1",
+    "promptVersion": "propose-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:21.933Z"
+    "recordedAt": "2026-11-30T16:44:31.226Z"
   },
-  "dd01c744c7d9bba9188b322cbd9379ef8f5f0684b62391246e99df94c3cec2c9": {
+  "3fa61deab10081cd9addbbd18e8837761df63c1006a89e3e38c8da1a9c2e2c53": {
     "feature": "propose",
-    "input": "draft_retention_email:account:1438",
+    "input": "draft_account_manager_alert:account:1446",
     "step": 0,
-    "text": "{\"subject\":\"Right-sizing your plan to fit how your team actually works\",\"body\":\"Hello,\\n\\nThank you for reaching out, and for your patience while we followed up. We understand that your team is reviewing its tooling budget and that you are paying for more seats than people who actively log in. That is a fair concern, and we would like to help you get the right fit.\\n\\nHere is what we would like to propose: a short call with your account team to review actual seat usage and look at options, such as adjusting your seat count, moving to a smaller plan, or discussing an annual prepay arrangement. Any pricing changes would be confirmed in writing after that review, so you can take them to your management with clear numbers.\\n\\nTo make the call productive, it would help to know roughly how many people actively use the product today and when your next invoice is due.\\n\\nAlso, on your question about a read-only role for external contractors that cannot see billing: we will have a specialist follow up separately with the steps for configuring it in the mobile app, since we know that one is time sensitive.\\n\\nPlease reply with a couple of times that work for you, and we will set it up.\\n\\nBest regards,\\nYour Customer Success Team\"}",
+    "text": "{\"channel\":\"csm-escalations\",\"summary\":\"Enterprise account 1446 (scale plan, 57 days tenure, churn probability 1.00) has lost its champion/admin across 3 tickets in 90 days. New admins have no handover notes and need onboarding, owner/billing updates, and a walkthrough. No price objection, so no discount. Arrange a call.\",\"severity\":\"high\"}",
     "usage": {
-      "inputTokens": 2218,
-      "outputTokens": 378,
+      "inputTokens": 2364,
+      "outputTokens": 131,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "propose-v1",
+    "promptVersion": "propose-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:39.049Z"
+    "recordedAt": "2026-11-30T16:44:43.696Z"
   },
-  "f6edf3b0d92ddb7e386f7af82816134516e9bcdb718d847b0e06d1e722675f0a": {
+  "468897f2287d76f93655a1514c40c18c0f075cec7f2369f314ad3d2ce3b485da": {
     "feature": "propose",
-    "input": "draft_retention_email:account:225",
+    "input": "draft_retention_email:account:1446",
     "step": 0,
-    "text": "{\"subject\":\"Getting your exports working reliably again\",\"body\":\"Hello,\\n\\nThank you for your patience over the past few months. We can see your team has run into several problems with the export feature, including exports that stall near the end, an error code after a long wait, and files that finish but come back empty. We understand this is getting in the way of your weekly review of the quarterly board pack, and that is not the experience we want you to have after nearly three years with us.\\n\\nWe would like to set up a direct session with one of our support specialists to go through your recent export tickets together, find the root cause, and agree on a clear plan and timeline for a fix. We can also use that time to cover the other items your team raised, including the password reset emails that are not arriving for a teammate and the live walkthrough of workspace settings for your new hires.\\n\\nIf you share a couple of times that suit you and the best contact on your team, we will arrange it promptly. In the meantime, if there is a specific export you need urgently, tell us which one and we will prioritize getting it to you.\\n\\nBest regards,\\nYour Customer Success Team\"}",
+    "text": "{\"subject\":\"Getting your team set up after the admin transition\",\"body\":\"Hello,\\n\\nWe're sorry to hear your main admin and point of contact have moved on. Losing the person who knew your setup is hard, especially without handover notes, so we'd like to make this easy for you.\\n\\nWe'd like to offer a guided walkthrough call with our team, built around what you've asked about:\\n\\n- Team permissions and admin roles, so you can see how things are set up today\\n- Updating the account owner and billing contact for a clean handover\\n- The scheduler and how it's currently configured\\n- The mobile app and the renewals pipeline sheet\\n- Chat integration settings, including whether alerts can be routed to different teams\\n\\nIf you reply with a couple of times that suit you and the names of the people who should join, we'll set up the session and put together a short written summary of your current setup afterward, which can serve as your handover notes.\\n\\nWe want your team to feel confident with the product, and we're glad to help however is most useful.\\n\\nBest regards,\\nYour Customer Success Team\"}",
     "usage": {
-      "inputTokens": 2199,
-      "outputTokens": 347,
+      "inputTokens": 2326,
+      "outputTokens": 595,
       "cacheReadTokens": 0
     },
     "model": "claude-sonnet-5-5",
     "provider": "claude-cli",
-    "promptVersion": "propose-v1",
+    "promptVersion": "propose-v2",
     "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-30T16:18:15.867Z"
+    "recordedAt": "2026-11-30T16:44:37.968Z"
+  },
+  "8703d830628f984aa63ed7a043cfe995ab82cf3ed6546148ecd52929d558f3ab": {
+    "feature": "propose",
+    "input": "propose_discount:account:225",
+    "step": 0,
+    "text": "{\"percent\":10,\"months\":3,\"code_prefix\":\"EXPORTFIX\"}",
+    "usage": {
+      "inputTokens": 2334,
+      "outputTokens": 155,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "propose-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-30T16:44:28.097Z"
+  },
+  "90d48b98320f27440daa5b3a1634d06e1bb0929c4cc560cbf3e96a654caa0827": {
+    "feature": "propose",
+    "input": "propose_discount:account:1438",
+    "step": 0,
+    "text": "{\"percent\":25,\"months\":4,\"code_prefix\":\"BUDGET\"}",
+    "usage": {
+      "inputTokens": 2344,
+      "outputTokens": 248,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "propose-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-30T16:44:55.055Z"
+  },
+  "d247d12957e0ae7d9fc22f8585e54c52dd5bd565e45221071d419ff21a40a766": {
+    "feature": "propose",
+    "input": "draft_account_manager_alert:account:1438",
+    "step": 0,
+    "text": "{\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale account, 0.99 churn probability. Four tickets show repeated pricing/budget objections: unused seats, a budget cut, and a price that no longer fits team size. There was also 1 failed payment in 90 days. Contact the account manager now to discuss right-sizing seats or a lower tier.\",\"severity\":\"high\"}",
+    "usage": {
+      "inputTokens": 2322,
+      "outputTokens": 129,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "propose-v2",
+    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+    "recordedAt": "2026-11-30T16:44:58.062Z"
   }
 }

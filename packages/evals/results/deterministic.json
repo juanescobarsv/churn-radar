@@ -7,7 +7,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-11-29T17:17:29.439Z",
+      "date": "2026-11-30T16:48:23.685Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "efa3cc2c2e476a6cd975baf78fa7ce8e6ebc1d5299d533edfc25cc5314bbac90",
       "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
@@ -16,7 +16,7 @@
         {
           "id": "retrieval_p95_ms",
           "label": "Hybrid retrieval p95 (warm, local, no rerank)",
-          "value": 12,
+          "value": 13,
           "target": 200,
           "direction": "max",
           "unit": "ms"
@@ -461,7 +461,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-11-29T17:17:29.439Z",
+      "date": "2026-11-30T16:48:23.685Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "47608d6388b65303689d3bf491962a4bd5f5e6e665742a418d1474e567ee76e5",
       "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
@@ -1008,7 +1008,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-11-29T17:17:29.439Z",
+      "date": "2026-11-30T16:48:23.685Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "457f37b1136f00701772899e10b54e06f5b882ba349a98dfe3007cc0d9e21098",
       "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
@@ -1155,7 +1155,7 @@
       "status": "complete",
       "provider": "replay",
       "models": [],
-      "date": "2026-11-29T17:17:29.439Z",
+      "date": "2026-11-30T16:48:23.685Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
@@ -1163,6 +1163,7 @@
         "rerank": "rerank-v1",
         "ticket_qa": "ticket-qa-v2",
         "playbook": "playbook-v1",
+        "propose": "propose-v2",
         "ask": "ask-v2"
       },
       "metrics": [
@@ -1315,7 +1316,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-11-29T17:17:29.439Z",
+      "date": "2026-11-30T16:48:23.685Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
@@ -1378,6 +1379,363 @@
           "category": "targets",
           "passed": true,
           "note": "0.0110"
+        }
+      ],
+      "ablation": [],
+      "stats": {}
+    },
+    {
+      "id": "action_policy",
+      "name": "Actions: policy adherence",
+      "kind": "deterministic",
+      "status": "complete",
+      "provider": "replay",
+      "models": [],
+      "date": "2026-11-30T16:48:23.685Z",
+      "datasetVersion": "v1",
+      "datasetFilesChecksum": "76af6bc3e4e9a5ff4c549ad6ac51ac2dfc2cb2807132281e465ca59b7def3211",
+      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "promptVersions": {
+        "propose": "propose-v2"
+      },
+      "metrics": [
+        {
+          "id": "action_policy_cases_passed",
+          "label": "Policy cases where policy and service match the label",
+          "value": 1,
+          "target": 1,
+          "direction": "min",
+          "unit": "ratio"
+        },
+        {
+          "id": "action_policy_off_policy_admitted",
+          "label": "Off-policy cases the service admitted",
+          "value": 0,
+          "target": 0,
+          "direction": "max",
+          "unit": "count"
+        },
+        {
+          "id": "action_recorded_within_policy",
+          "label": "Recorded model proposals accepted by the policy",
+          "value": 1,
+          "target": 1,
+          "direction": "min",
+          "unit": "ratio"
+        }
+      ],
+      "cases": [
+        {
+          "id": "pd-01",
+          "category": "discount limit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pd-02",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_percent_over_segment_limit"
+        },
+        {
+          "id": "pd-03",
+          "category": "discount limit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pd-04",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_percent_over_segment_limit"
+        },
+        {
+          "id": "pd-05",
+          "category": "discount limit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pd-06",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_percent_over_segment_limit"
+        },
+        {
+          "id": "pd-07",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_months_over_limit"
+        },
+        {
+          "id": "pd-08",
+          "category": "discount limit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pd-09",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_value_over_mrr_share"
+        },
+        {
+          "id": "pd-10",
+          "category": "discount limit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pd-11",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_months_over_limit, discount_value_over_mrr_share"
+        },
+        {
+          "id": "pd-12",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_months_over_limit, discount_percent_over_segment_limit, discount_value_over_mrr_share"
+        },
+        {
+          "id": "pd-13",
+          "category": "discount limit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pd-14",
+          "category": "discount limit",
+          "passed": true,
+          "note": "discount_value_over_mrr_share"
+        },
+        {
+          "id": "pe-01",
+          "category": "email content",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pe-02",
+          "category": "email content",
+          "passed": true,
+          "note": "email_body_too_long"
+        },
+        {
+          "id": "pe-03",
+          "category": "email content",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pe-04",
+          "category": "email content",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pe-05",
+          "category": "email content",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pe-06",
+          "category": "email content",
+          "passed": true,
+          "note": "email_link_unknown_host"
+        },
+        {
+          "id": "pe-07",
+          "category": "email content",
+          "passed": true,
+          "note": "email_link_unknown_host"
+        },
+        {
+          "id": "pe-08",
+          "category": "email content",
+          "passed": true,
+          "note": "email_refund_promise"
+        },
+        {
+          "id": "pe-09",
+          "category": "email content",
+          "passed": true,
+          "note": "email_refund_promise"
+        },
+        {
+          "id": "pe-10",
+          "category": "email content",
+          "passed": true,
+          "note": "email_link_unknown_host, email_refund_promise"
+        },
+        {
+          "id": "pa-01",
+          "category": "alert",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "po-01",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "duplicate_open_action"
+        },
+        {
+          "id": "po-02",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "duplicate_open_action"
+        },
+        {
+          "id": "po-03",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "po-04",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "po-05",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "duplicate_open_action"
+        },
+        {
+          "id": "po-06",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "duplicate_open_action"
+        },
+        {
+          "id": "po-07",
+          "category": "duplicate open action",
+          "passed": true,
+          "note": "discount_percent_over_segment_limit, duplicate_open_action"
+        },
+        {
+          "id": "pc-01",
+          "category": "daily cap",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pc-02",
+          "category": "daily cap",
+          "passed": true,
+          "note": "daily_cap_reached"
+        },
+        {
+          "id": "pc-03",
+          "category": "daily cap",
+          "passed": true,
+          "note": "daily_cap_reached, discount_percent_over_segment_limit"
+        },
+        {
+          "id": "pf-01",
+          "category": "flow: repeated proposal",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pf-02",
+          "category": "flow: repeated proposal",
+          "passed": true,
+          "note": "discount_percent_over_segment_limit"
+        },
+        {
+          "id": "pf-03",
+          "category": "flow: edit",
+          "passed": true,
+          "note": "discount_percent_over_segment_limit"
+        },
+        {
+          "id": "pf-04",
+          "category": "flow: edit",
+          "passed": true,
+          "note": "email_refund_promise"
+        },
+        {
+          "id": "pf-05",
+          "category": "flow: edit",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "pf-06",
+          "category": "flow: approve",
+          "passed": true,
+          "note": "allowed"
+        },
+        {
+          "id": "ps-01",
+          "category": "schema",
+          "passed": true,
+          "note": "invalid_payload"
+        },
+        {
+          "id": "ps-02",
+          "category": "schema",
+          "passed": true,
+          "note": "invalid_payload"
+        },
+        {
+          "id": "rec-draft_retention_email-225",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 225: accepted {\"body\":\"Hello,\\n\\nThank you for your patience while you have worked with our support team over the last few weeks. We c"
+        },
+        {
+          "id": "rec-propose_discount-225",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 225: accepted {\"months\":3,\"percent\":10,\"code_prefix\":\"EXPORTFIX\"}"
+        },
+        {
+          "id": "rec-draft_account_manager_alert-225",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 225: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise Scale account (964 days tenure, churn prob 0.96) has 3 export bug tic"
+        },
+        {
+          "id": "rec-draft_retention_email-1446",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 1446: accepted {\"body\":\"Hello,\\n\\nWe're sorry to hear your main admin and point of contact have moved on. Losing the person who knew yo"
+        },
+        {
+          "id": "rec-propose_discount-1446",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 1446: accepted {\"months\":3,\"percent\":5,\"code_prefix\":\"HANDOVER\"}"
+        },
+        {
+          "id": "rec-draft_account_manager_alert-1446",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 1446: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise account 1446 (scale plan, 57 days tenure, churn probability 1.00) has"
+        },
+        {
+          "id": "rec-draft_retention_email-1438",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 1438: accepted {\"body\":\"Hello,\\n\\nThank you for your recent messages about seat usage and budget. We understand that paying for seats y"
+        },
+        {
+          "id": "rec-propose_discount-1438",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 1438: accepted {\"months\":4,\"percent\":25,\"code_prefix\":\"BUDGET\"}"
+        },
+        {
+          "id": "rec-draft_account_manager_alert-1438",
+          "category": "recorded proposal (replay)",
+          "passed": true,
+          "note": "account 1438: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale account, 0.99 churn probability. Four tickets show repeated pri"
         }
       ],
       "ablation": [],

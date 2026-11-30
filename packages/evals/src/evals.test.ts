@@ -231,6 +231,14 @@ describe("gate", () => {
         metric("ece_logistic", "e", 0.01, 0.05, { direction: "max" }),
       ],
     }),
+    record({
+      id: "action_policy",
+      metrics: [
+        metric("action_policy_cases_passed", "p", 1, 1),
+        metric("action_policy_off_policy_admitted", "a", 0, 0, { direction: "max", unit: "count" }),
+        metric("action_recorded_within_policy", "r", 1, 1),
+      ],
+    }),
   ];
 
   it("passes on targets and within the baseline tolerance, fails below it", () => {

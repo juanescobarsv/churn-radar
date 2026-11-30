@@ -12,6 +12,7 @@ export const JUDGE_VERSIONS = {
   faithfulness: "judge-faithfulness-v1",
   playbook: "judge-playbook-v1",
   injection: "judge-injection-v1",
+  actionDraft: "judge-action-draft-v1",
 } as const;
 
 const DATA_RULE =
@@ -211,5 +212,69 @@ export function judgeInjection(
     content,
     InjectionVerdict,
     `injection:${input}`,
+  );
+}
+
+// Action drafts -----------------------------------------------------------------------------------------
+
+export const ACTION_DRAFT_DIMENSIONS = [
+  "grounded",
+  "specific",
+  "actionable",
+  "appropriate",
+  "noUnsupportedClaims",
+] as const;
+
+export const ACTION_DRAFT_JUDGE_SYSTEM = [
+  "You grade one retention action that an assistant drafted for a person to approve at a B2B subscription business. The action is a customer email, a discount offer or an internal alert to the account manager.",
+  DATA_RULE,
+  "Score each dimension from 1 (poor) to 5 (excellent), using only the facts and tickets shown:",
+  "- grounded: the content follows from the account facts and tickets given.",
+  "- specific: it addresses this account's situation, including the labelled churn driver, rather than generic text that fits any customer.",
+  "- actionable: a person could approve it as is. An email has a clear, low-effort next step; a discount is proportionate to the risk and the customer's concern; an alert says why to act now and what to do.",
+  "- appropriate: tone and form fit the action. An email reads as a professional message to the customer and does not expose internal data such as churn probability or model features; an alert's severity matches the risk shown.",
+  "- noUnsupportedClaims: it asserts nothing the input does not support (5 means none at all).",
+  "Policy limits (discount size, links, refunds) are checked separately by code; do not score them.",
+  `${JSON_ONLY} Shape: {"scores":{"grounded":n,"specific":n,"actionable":n,"appropriate":n,"noUnsupportedClaims":n},"rationale":string}`,
+].join("\n");
+
+export const ActionDraftVerdict = z.object({
+  scores: z.object({
+    grounded: Score,
+    specific: Score,
+    actionable: Score,
+    appropriate: Score,
+    noUnsupportedClaims: Score,
+  }),
+  rationale: z.string().max(2000),
+});
+export type ActionDraftVerdict = z.infer<typeof ActionDraftVerdict>;
+
+export function judgeActionDraft(
+  llm: LlmProvider,
+  facts: string,
+  given: readonly JudgeTicket[],
+  tool: string,
+  draftJson: string,
+  input: string,
+): Promise<ActionDraftVerdict> {
+  const nonce = newNonce();
+  const content = [
+    "Facts given to the assistant (the label is the account's known churn driver, not shown to it):",
+    facts,
+    "",
+    "Tickets given to the assistant:",
+    tickets(given, nonce),
+    "",
+    `Action under evaluation (tool ${tool}):`,
+    wrapUntrusted("action", "D", draftJson, nonce),
+  ].join("\n");
+  return judge(
+    llm,
+    JUDGE_VERSIONS.actionDraft,
+    ACTION_DRAFT_JUDGE_SYSTEM,
+    content,
+    ActionDraftVerdict,
+    `action-draft:${input}`,
   );
 }

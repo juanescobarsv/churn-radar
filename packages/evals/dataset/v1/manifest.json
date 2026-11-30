@@ -9,6 +9,15 @@
     "role-writes.json",
     "ticket-questions.json",
     "injection.json",
-    "playbooks.json"
+    "playbooks.json",
+    "action-policy.json",
+    "action-drafts.json",
+    "action-injection.json"
+  ],
+  "changes": [
+    {
+      "date": "2026-11-30",
+      "change": "Added action-policy.json, action-drafts.json and action-injection.json (T26). The seven earlier files are unchanged, so their per-part checksums and the results tied to them stay valid; editing an existing file needs a new version directory."
+    }
   ]
 }

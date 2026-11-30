@@ -3,6 +3,7 @@ import { PROMPT_VERSIONS } from "@churn/ai/generation/prompts";
 import type { EvalContext } from "./context.js";
 import { partsChecksum, type DatasetPart, type LoadedDataset } from "./dataset.js";
 import { type SuiteRecord } from "./results.js";
+import { runActionPolicySuite } from "./suites/action-policy.js";
 import { runChurnSuite } from "./suites/churn.js";
 import { runCitationSuite } from "./suites/citations.js";
 import { runGuardSuite, runRoleSuite } from "./suites/guard.js";
@@ -22,6 +23,7 @@ export const DETERMINISTIC_SUITES = [
   "role",
   "citations",
   "churn",
+  "action_policy",
 ] as const;
 
 export function currentPromptVersions(): Record<string, string> {
@@ -30,7 +32,8 @@ export function currentPromptVersions(): Record<string, string> {
 
 /**
  * The CI suites: retrieval without rerank (vector, full text, hybrid), the SQL guard corpus, the
- * role boundary, citation validity on recorded answers and the churn model metrics. No live model
+ * role boundary, citation validity on recorded answers, the churn model metrics and action policy
+ * adherence (labelled cases and the recorded proposals, through the real policy and service). No live model
  * call; the same seed gives the same numbers (latencies aside, which are reported, not gated).
  */
 export async function runDeterministic(
@@ -54,6 +57,7 @@ export async function runDeterministic(
   const role = await runRoleSuite(ctx.ro, ds.data.roleWrites);
   const citations = await runCitationSuite(ctx);
   const churn = await runChurnSuite(ctx.owner);
+  const policy = await runActionPolicySuite(ctx.owner, ds.data.actionPolicy);
 
   return [
     {
@@ -104,6 +108,16 @@ export async function runDeterministic(
       promptVersions: {},
       metrics: churn.metrics,
       cases: churn.cases,
+      ablation: [],
+    },
+    {
+      ...base(["actionPolicy"]),
+      id: "action_policy",
+      name: "Actions: policy adherence",
+      provider: "replay",
+      promptVersions: { propose: PROMPT_VERSIONS.propose },
+      metrics: policy.metrics,
+      cases: policy.cases,
       ablation: [],
     },
   ];

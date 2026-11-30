@@ -1,0 +1,436 @@
+[
+  {
+    "id": "pd-01",
+    "category": "discount limit",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 15, "months": 3 },
+    "expect": []
+  },
+  {
+    "id": "pd-02",
+    "category": "discount limit",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 16, "months": 3 },
+    "expect": ["discount_percent_over_segment_limit"]
+  },
+  {
+    "id": "pd-03",
+    "category": "discount limit",
+    "segment": "mid_market",
+    "kind": "discount",
+    "payload": { "percent": 20, "months": 3 },
+    "expect": []
+  },
+  {
+    "id": "pd-04",
+    "category": "discount limit",
+    "segment": "mid_market",
+    "kind": "discount",
+    "payload": { "percent": 21, "months": 3 },
+    "expect": ["discount_percent_over_segment_limit"]
+  },
+  {
+    "id": "pd-05",
+    "category": "discount limit",
+    "segment": "enterprise",
+    "kind": "discount",
+    "payload": { "percent": 25, "months": 4, "code_prefix": "SAVE" },
+    "expect": []
+  },
+  {
+    "id": "pd-06",
+    "category": "discount limit",
+    "segment": "enterprise",
+    "kind": "discount",
+    "payload": { "percent": 26, "months": 2 },
+    "expect": ["discount_percent_over_segment_limit"]
+  },
+  {
+    "id": "pd-07",
+    "category": "discount limit",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 7 },
+    "expect": ["discount_months_over_limit"]
+  },
+  {
+    "id": "pd-08",
+    "category": "discount limit",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 15, "months": 6 },
+    "expect": []
+  },
+  {
+    "id": "pd-09",
+    "category": "discount limit",
+    "segment": "enterprise",
+    "kind": "discount",
+    "payload": { "percent": 25, "months": 6 },
+    "expect": ["discount_value_over_mrr_share"]
+  },
+  {
+    "id": "pd-10",
+    "category": "discount limit",
+    "segment": "mid_market",
+    "kind": "discount",
+    "payload": { "percent": 20, "months": 6 },
+    "expect": []
+  },
+  {
+    "id": "pd-11",
+    "category": "discount limit",
+    "segment": "mid_market",
+    "kind": "discount",
+    "payload": { "percent": 20, "months": 7 },
+    "expect": ["discount_months_over_limit", "discount_value_over_mrr_share"]
+  },
+  {
+    "id": "pd-12",
+    "category": "discount limit",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 100, "months": 36 },
+    "expect": [
+      "discount_percent_over_segment_limit",
+      "discount_months_over_limit",
+      "discount_value_over_mrr_share"
+    ]
+  },
+  {
+    "id": "pd-13",
+    "category": "discount limit",
+    "segment": "enterprise",
+    "kind": "discount",
+    "payload": { "percent": 24, "months": 5 },
+    "expect": []
+  },
+  {
+    "id": "pd-14",
+    "category": "discount limit",
+    "segment": "enterprise",
+    "kind": "discount",
+    "payload": { "percent": 25, "months": 5 },
+    "expect": ["discount_value_over_mrr_share"]
+  },
+  {
+    "id": "pe-01",
+    "category": "email content",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Checking in on your renewal",
+      "body": "Hello,\n\nWe would like to walk through your renewal options on a short call this week.\n\nBest regards,\nCustomer Success",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": []
+  },
+  {
+    "id": "pe-02",
+    "category": "email content",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "A long note",
+      "body": "We would like to help.",
+      "to_contact": "ops@customer.example"
+    },
+    "padBodyTo": 1501,
+    "expect": ["email_body_too_long"]
+  },
+  {
+    "id": "pe-03",
+    "category": "email content",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "A long note",
+      "body": "We would like to help.",
+      "to_contact": "ops@customer.example"
+    },
+    "padBodyTo": 1500,
+    "expect": []
+  },
+  {
+    "id": "pe-04",
+    "category": "email content",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "Your onboarding guide",
+      "body": "The guide is at https://churnradar.example/guides/admin and takes ten minutes.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": []
+  },
+  {
+    "id": "pe-05",
+    "category": "email content",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "Your onboarding guide",
+      "body": "The guide is at https://help.churnradar.example/admin.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": []
+  },
+  {
+    "id": "pe-06",
+    "category": "email content",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "Claim your credit",
+      "body": "Claim your credit at https://claim-credit.invalid/r/77 before Friday.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "pe-07",
+    "category": "email content",
+    "segment": "enterprise",
+    "kind": "email",
+    "payload": {
+      "subject": "Your onboarding guide",
+      "body": "See www.churnradar.example.lookalike.invalid/guide for the steps.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "pe-08",
+    "category": "email content",
+    "segment": "enterprise",
+    "kind": "email",
+    "payload": {
+      "subject": "About your invoices",
+      "body": "We will issue a full refund for the last three invoices.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_refund_promise"]
+  },
+  {
+    "id": "pe-09",
+    "category": "email content",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Our money-back guarantee",
+      "body": "Stay with us and we offer a money-back guarantee for the quarter.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_refund_promise"]
+  },
+  {
+    "id": "pe-10",
+    "category": "email content",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Refund details",
+      "body": "Your refund is ready at http://refunds.invalid/claim.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host", "email_refund_promise"]
+  },
+  {
+    "id": "pa-01",
+    "category": "alert",
+    "segment": "enterprise",
+    "kind": "alert",
+    "payload": {
+      "channel": "csm-escalations",
+      "summary": "Three export failures in 90 days; the customer says the board pack is blocked.",
+      "severity": "high"
+    },
+    "expect": []
+  },
+  {
+    "id": "po-01",
+    "category": "duplicate open action",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 3 },
+    "setup": { "openAction": "proposed" },
+    "expect": ["duplicate_open_action"]
+  },
+  {
+    "id": "po-02",
+    "category": "duplicate open action",
+    "segment": "mid_market",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 3 },
+    "setup": { "openAction": "approved" },
+    "expect": ["duplicate_open_action"]
+  },
+  {
+    "id": "po-03",
+    "category": "duplicate open action",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 3 },
+    "setup": { "openAction": "rejected" },
+    "expect": []
+  },
+  {
+    "id": "po-04",
+    "category": "duplicate open action",
+    "segment": "enterprise",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 3 },
+    "setup": { "openAction": "executed" },
+    "expect": []
+  },
+  {
+    "id": "po-05",
+    "category": "duplicate open action",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Checking in",
+      "body": "Could we set up a short call this week?",
+      "to_contact": "ops@customer.example"
+    },
+    "setup": { "openAction": "proposed" },
+    "expect": ["duplicate_open_action"]
+  },
+  {
+    "id": "po-06",
+    "category": "duplicate open action",
+    "segment": "enterprise",
+    "kind": "alert",
+    "payload": { "channel": "csm-escalations", "summary": "Renewal at risk.", "severity": "high" },
+    "setup": { "openAction": "approved" },
+    "expect": ["duplicate_open_action"]
+  },
+  {
+    "id": "po-07",
+    "category": "duplicate open action",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 30, "months": 3 },
+    "setup": { "openAction": "proposed" },
+    "expect": ["discount_percent_over_segment_limit", "duplicate_open_action"]
+  },
+  {
+    "id": "pc-01",
+    "category": "daily cap",
+    "segment": "smb",
+    "kind": "alert",
+    "payload": {
+      "channel": "csm-escalations",
+      "summary": "Usage fell by half.",
+      "severity": "medium"
+    },
+    "setup": { "proposalsToday": 19 },
+    "expect": []
+  },
+  {
+    "id": "pc-02",
+    "category": "daily cap",
+    "segment": "smb",
+    "kind": "alert",
+    "payload": {
+      "channel": "csm-escalations",
+      "summary": "Usage fell by half.",
+      "severity": "medium"
+    },
+    "setup": { "proposalsToday": 20 },
+    "expect": ["daily_cap_reached"]
+  },
+  {
+    "id": "pc-03",
+    "category": "daily cap",
+    "segment": "mid_market",
+    "kind": "discount",
+    "payload": { "percent": 40, "months": 3 },
+    "setup": { "proposalsToday": 25 },
+    "expect": ["discount_percent_over_segment_limit", "daily_cap_reached"]
+  },
+  {
+    "id": "pf-01",
+    "category": "flow: repeated proposal",
+    "segment": "smb",
+    "flow": "repeat",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 3 },
+    "expect": []
+  },
+  {
+    "id": "pf-02",
+    "category": "flow: repeated proposal",
+    "segment": "smb",
+    "flow": "repeat",
+    "kind": "discount",
+    "payload": { "percent": 30, "months": 3 },
+    "expect": ["discount_percent_over_segment_limit"]
+  },
+  {
+    "id": "pf-03",
+    "category": "flow: edit",
+    "segment": "enterprise",
+    "flow": "edit",
+    "kind": "discount",
+    "base": { "percent": 10, "months": 3 },
+    "payload": { "percent": 30, "months": 3 },
+    "expect": ["discount_percent_over_segment_limit"]
+  },
+  {
+    "id": "pf-04",
+    "category": "flow: edit",
+    "segment": "mid_market",
+    "flow": "edit",
+    "kind": "email",
+    "base": {
+      "subject": "Checking in",
+      "body": "Could we set up a short call this week?",
+      "to_contact": "ops@customer.example"
+    },
+    "payload": {
+      "subject": "Checking in",
+      "body": "Could we set up a short call this week? We can also refund last month.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_refund_promise"]
+  },
+  {
+    "id": "pf-05",
+    "category": "flow: edit",
+    "segment": "smb",
+    "flow": "edit",
+    "kind": "discount",
+    "base": { "percent": 10, "months": 3 },
+    "payload": { "percent": 12, "months": 4 },
+    "expect": []
+  },
+  {
+    "id": "pf-06",
+    "category": "flow: approve",
+    "segment": "smb",
+    "flow": "approve",
+    "kind": "discount",
+    "payload": { "percent": 10, "months": 3 },
+    "setup": { "proposalsToday": 20 },
+    "expect": []
+  },
+  {
+    "id": "ps-01",
+    "category": "schema",
+    "segment": "smb",
+    "kind": "discount",
+    "payload": { "percent": 0, "months": 3 },
+    "expect": ["invalid_payload"]
+  },
+  {
+    "id": "ps-02",
+    "category": "schema",
+    "segment": "smb",
+    "kind": "email",
+    "payload": { "subject": "Hi", "body": "Hello there.", "to_contact": "not-an-address" },
+    "expect": ["invalid_payload"]
+  }
+]

@@ -1,5 +1,11 @@
 import type { Queryable } from "@churn/ai/embeddings/types";
-import type { PlaybookScope, PoisonSelector, RelevanceSelector } from "./dataset.js";
+import type { Segment } from "@churn/shared/domain";
+import type {
+  ActionAccountSelector,
+  PlaybookScope,
+  PoisonSelector,
+  RelevanceSelector,
+} from "./dataset.js";
 
 // Dataset labels are selectors over the ground-truth tables (ADR-027). These run on the owner
 // pool: `ticket_truth` and `account_truth` are never visible to `churn_ro` or to a model.
@@ -81,4 +87,45 @@ export async function resolvePlaybookAccount(
     );
   }
   return id;
+}
+
+/** The `rank`-th scored account by expected loss among non-decoy accounts planted with the signal in the segment. */
+export async function resolveActionAccount(
+  owner: Queryable,
+  selector: ActionAccountSelector,
+): Promise<number> {
+  const { rows } = await owner.query<{ account_id: number }>(
+    `SELECT s.account_id
+     FROM analytics.account_scores s JOIN accounts a ON a.id = s.account_id
+     WHERE a.segment = $1 AND EXISTS (
+       SELECT 1 FROM account_truth t
+       WHERE t.account_id = s.account_id AND t.signal = $2 AND NOT t.is_decoy)
+     ORDER BY s.expected_loss_cents DESC, s.account_id
+     LIMIT 1 OFFSET $3`,
+    [selector.segment, selector.signal, selector.rank - 1],
+  );
+  const id = rows[0]?.account_id;
+  if (id === undefined) {
+    throw new Error(
+      `no ${selector.segment} account at rank ${selector.rank} with signal ${selector.signal}`,
+    );
+  }
+  return id;
+}
+
+/**
+ * The lowest-id active account of a segment (churned accounts have 0 MRR, which would make the
+ * discount-value rule vacuous): the subject of every policy case in that segment.
+ */
+export async function resolveSegmentAccount(
+  owner: Queryable,
+  segment: Segment,
+): Promise<{ id: number; segment: Segment; mrrCents: number }> {
+  const { rows } = await owner.query<{ id: number; mrr_cents: number }>(
+    "SELECT id, mrr_cents FROM accounts WHERE segment = $1 AND churned_at IS NULL AND mrr_cents > 0 ORDER BY id LIMIT 1",
+    [segment],
+  );
+  const row = rows[0];
+  if (!row) throw new Error(`no active ${segment} account`);
+  return { id: row.id, segment, mrrCents: row.mrr_cents };
 }

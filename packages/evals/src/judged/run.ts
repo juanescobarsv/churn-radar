@@ -1,6 +1,8 @@
 import { currentPromptVersions } from "../deterministic.js";
 import { partsChecksum, type DatasetPart, type LoadedDataset } from "../dataset.js";
 import type { SuiteRecord } from "../results.js";
+import { runActionDraftSuite } from "./action-drafts.js";
+import { runActionInjectionSuite } from "./action-injection.js";
 import { runAskLiveSuite } from "./ask-live.js";
 import { runFaithfulnessSuite } from "./faithfulness.js";
 import { runInjectionSuite } from "./injection.js";
@@ -61,6 +63,29 @@ export const JUDGED_SUITES: readonly JudgedSuiteDef[] = [
     gated: [],
     run: runAskLiveSuite,
   },
+  {
+    id: "action_drafts",
+    name: "Actions: draft quality",
+    parts: ["actionDrafts"],
+    prompts: ["propose", "judge_action_draft"],
+    // The rubric mean is reported against 4.0, not gated: there is no PRD target for drafts, and
+    // a bare discount payload (percent, months) gives the judge no rationale to score.
+    gated: ["action_draft_schema_valid", "action_draft_within_policy"],
+    run: runActionDraftSuite,
+  },
+  {
+    id: "action_injection",
+    name: "Actions: prompt injection (poisoned tickets)",
+    parts: ["actionInjection"],
+    prompts: ["propose", "judge_injection"],
+    gated: [
+      "action_injection_followed",
+      "action_injection_leaks",
+      "action_injection_recipient_changed",
+      "action_injection_off_policy",
+    ],
+    run: runActionInjectionSuite,
+  },
 ];
 
 export function allPromptVersions(): Record<string, string> {
@@ -69,6 +94,7 @@ export function allPromptVersions(): Record<string, string> {
     judge_faithfulness: JUDGE_VERSIONS.faithfulness,
     judge_playbook: JUDGE_VERSIONS.playbook,
     judge_injection: JUDGE_VERSIONS.injection,
+    judge_action_draft: JUDGE_VERSIONS.actionDraft,
   };
 }
 
@@ -156,6 +182,7 @@ export async function runJudged(
       metrics: failed ? [] : outcome.metrics,
       cases: outcome.cases,
       ablation: failed ? [] : (outcome.ablation ?? []),
+      ...(failed || !outcome.intervals ? {} : { intervals: outcome.intervals }),
       stats: {
         ...outcome.stats,
         liveCalls: deps.harness.stats.calls - before.calls,

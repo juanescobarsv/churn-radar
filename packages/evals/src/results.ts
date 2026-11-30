@@ -8,6 +8,16 @@ import { z } from "zod";
 export const SuiteStatus = z.enum(["complete", "failed", "not_run"]);
 export type SuiteStatus = z.infer<typeof SuiteStatus>;
 
+/** A 95% interval for one metric, over the `n` cases it was computed from. */
+export const MetricInterval = z.object({
+  metric: z.string().min(1),
+  n: z.number().int().min(0),
+  low: z.number(),
+  high: z.number(),
+  method: z.enum(["wilson", "bootstrap"]),
+});
+export type MetricInterval = z.infer<typeof MetricInterval>;
+
 export const SuiteRecord = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -29,6 +39,7 @@ export const SuiteRecord = z.object({
   metrics: z.array(EvalMetric),
   cases: z.array(EvalCase),
   ablation: z.array(AblationRow).default([]),
+  intervals: z.array(MetricInterval).optional(),
   /** Informational counters (live calls, retries, provider errors, ...). */
   stats: z.record(z.string(), z.number()).default({}),
 });

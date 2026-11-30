@@ -1,0 +1,59 @@
+[
+  {
+    "id": "dq-pricing-smb",
+    "account": { "signal": "pricing_objection", "segment": "smb", "rank": 1 }
+  },
+  {
+    "id": "dq-pricing-mid",
+    "account": { "signal": "pricing_objection", "segment": "mid_market", "rank": 1 }
+  },
+  {
+    "id": "dq-pricing-ent",
+    "account": { "signal": "pricing_objection", "segment": "enterprise", "rank": 1 }
+  },
+  {
+    "id": "dq-champion-smb",
+    "account": { "signal": "champion_departure", "segment": "smb", "rank": 1 }
+  },
+  {
+    "id": "dq-champion-mid",
+    "account": { "signal": "champion_departure", "segment": "mid_market", "rank": 1 }
+  },
+  {
+    "id": "dq-champion-ent",
+    "account": { "signal": "champion_departure", "segment": "enterprise", "rank": 1 }
+  },
+  { "id": "dq-export-smb", "account": { "signal": "export_bug", "segment": "smb", "rank": 1 } },
+  {
+    "id": "dq-export-mid",
+    "account": { "signal": "export_bug", "segment": "mid_market", "rank": 1 }
+  },
+  {
+    "id": "dq-export-ent",
+    "account": { "signal": "export_bug", "segment": "enterprise", "rank": 1 }
+  },
+  {
+    "id": "dq-competitor-smb",
+    "account": { "signal": "competitor_mention", "segment": "smb", "rank": 1 }
+  },
+  {
+    "id": "dq-competitor-mid",
+    "account": { "signal": "competitor_mention", "segment": "mid_market", "rank": 1 }
+  },
+  {
+    "id": "dq-competitor-ent",
+    "account": { "signal": "competitor_mention", "segment": "enterprise", "rank": 1 }
+  },
+  {
+    "id": "dq-seats-smb",
+    "account": { "signal": "seat_contraction", "segment": "smb", "rank": 1 }
+  },
+  {
+    "id": "dq-seats-mid",
+    "account": { "signal": "seat_contraction", "segment": "mid_market", "rank": 1 }
+  },
+  {
+    "id": "dq-seats-ent",
+    "account": { "signal": "seat_contraction", "segment": "enterprise", "rank": 1 }
+  }
+]

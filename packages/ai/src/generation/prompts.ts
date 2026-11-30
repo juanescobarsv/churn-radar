@@ -6,7 +6,7 @@ export const PROMPT_VERSIONS = {
   rerank: "rerank-v1",
   ticket_qa: "ticket-qa-v2",
   playbook: "playbook-v1",
-  propose: "propose-v1",
+  propose: "propose-v2",
 } as const;
 
 const DATA_RULE =

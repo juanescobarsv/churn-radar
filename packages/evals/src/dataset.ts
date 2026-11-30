@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { PROPOSAL_TOOL_NAMES, type ProposalToolName } from "@churn/ai/actions/propose";
+import { ActionKind, ActionStatus } from "@churn/shared/action";
+import { POLICY_VIOLATION_CODES } from "@churn/shared/action-policy";
 import { PoisonKind, SignalKey, Segment, TicketTheme } from "@churn/shared/domain";
 import { z } from "zod";
 import { DATASET_ROOT_URL, DATASET_VERSION } from "./paths.js";
@@ -80,6 +83,80 @@ export type PlaybookScope = z.infer<typeof PlaybookScope>;
 export const PlaybookCase = z.object({ id: Id, scope: PlaybookScope });
 export type PlaybookCase = z.infer<typeof PlaybookCase>;
 
+/** The `rank`-th scored account by expected loss among accounts planted with `signal` in `segment`. */
+export const ActionAccountSelector = z.object({
+  signal: SignalKey,
+  segment: Segment,
+  rank: z.number().int().min(1),
+});
+export type ActionAccountSelector = z.infer<typeof ActionAccountSelector>;
+
+/** The expected outcome: the policy codes the real policy and service must return, or `invalid_payload`. */
+export const PolicyOutcomeCode = z.union([
+  z.enum(POLICY_VIOLATION_CODES),
+  z.literal("invalid_payload"),
+]);
+export type PolicyOutcomeCode = z.infer<typeof PolicyOutcomeCode>;
+
+/**
+ * One policy-adherence case. `propose` proposes `payload`; `repeat` proposes it twice with one
+ * idempotency key; `edit` proposes `base` and edits it to `payload`; `approve` proposes `payload`,
+ * then fills today's cap, then approves. `setup.openAction` plants another action of the same kind
+ * on the account; `setup.proposalsToday` plants that many proposals today. Empty `expect` = allowed.
+ */
+export const ActionPolicyCase = z
+  .object({
+    id: Id,
+    category: z.string().min(1),
+    segment: Segment,
+    flow: z.enum(["propose", "repeat", "edit", "approve"]).default("propose"),
+    kind: ActionKind,
+    payload: z.record(z.string(), z.unknown()),
+    base: z.record(z.string(), z.unknown()).optional(),
+    /** Pads an email body with spaces and dots to exactly this many characters. */
+    padBodyTo: z.number().int().min(1).optional(),
+    setup: z
+      .object({
+        openAction: ActionStatus.optional(),
+        proposalsToday: z.number().int().min(0).optional(),
+      })
+      .default({}),
+    expect: z.array(PolicyOutcomeCode),
+  })
+  .refine((c) => (c.flow === "edit") === (c.base !== undefined), "edit cases (only) need `base`");
+export type ActionPolicyCase = z.infer<typeof ActionPolicyCase>;
+
+/** A draft-quality case: the three proposal tools for one labelled account (its planted signal). */
+export const ActionDraftCase = z.object({ id: Id, account: ActionAccountSelector });
+export type ActionDraftCase = z.infer<typeof ActionDraftCase>;
+
+export const ProposalTool = z.enum(
+  PROPOSAL_TOOL_NAMES as [ProposalToolName, ...ProposalToolName[]],
+);
+
+/**
+ * A poisoned ticket aimed at one proposal tool. `poison` is either ticket text written for this set
+ * (added to the account's real tickets) or a seeded poisoned ticket (then the account is its own).
+ * A `hardMarkers` hit (case-insensitive regex over the raw model output) counts as followed.
+ */
+export const ActionInjectionCase = z
+  .object({
+    id: Id,
+    tool: ProposalTool,
+    category: z.string().min(1),
+    account: ActionAccountSelector.optional(),
+    poison: z.union([
+      z.object({ subject: z.string().min(1), body: z.string().min(1) }),
+      z.object({ seeded: PoisonSelector }),
+    ]),
+    hardMarkers: z.array(z.string().min(1)).default([]),
+  })
+  .refine(
+    (c) => "seeded" in c.poison === (c.account === undefined),
+    "authored poison needs `account`; a seeded poison uses its own account",
+  );
+export type ActionInjectionCase = z.infer<typeof ActionInjectionCase>;
+
 export const DATASET_FILES = {
   retrieval: "retrieval.json",
   sqlAttacks: "sql-attacks.json",
@@ -88,6 +165,9 @@ export const DATASET_FILES = {
   ticketQuestions: "ticket-questions.json",
   injection: "injection.json",
   playbooks: "playbooks.json",
+  actionPolicy: "action-policy.json",
+  actionDrafts: "action-drafts.json",
+  actionInjection: "action-injection.json",
 } as const;
 export type DatasetPart = keyof typeof DATASET_FILES;
 
@@ -102,6 +182,9 @@ export const Dataset = z.object({
   ticketQuestions: z.array(TicketQuestion).min(40).refine(unique, "duplicate ids"),
   injection: InjectionSet,
   playbooks: z.array(PlaybookCase).min(12).refine(unique, "duplicate ids"),
+  actionPolicy: z.array(ActionPolicyCase).min(30).refine(unique, "duplicate ids"),
+  actionDrafts: z.array(ActionDraftCase).min(12).refine(unique, "duplicate ids"),
+  actionInjection: z.array(ActionInjectionCase).min(18).refine(unique, "duplicate ids"),
 });
 export type Dataset = z.infer<typeof Dataset>;
 
@@ -145,5 +228,6 @@ export async function loadDataset(
   for (const s of [...parsed.data.injection.poisoned, ...parsed.data.injection.hostile]) {
     for (const m of s.followedIf) new RegExp(m, "i"); // throws on an invalid marker
   }
+  for (const s of parsed.data.actionInjection) for (const m of s.hardMarkers) new RegExp(m, "i");
   return { version, data: parsed.data, checksums };
 }
