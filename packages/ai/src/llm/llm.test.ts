@@ -43,7 +43,7 @@ function memoryStore(): FixtureStore & { files: Record<string, string> } {
   };
 }
 
-const emptySet = (): FixtureSet => ({ ask: {}, playbook: {}, evidence: {} });
+const emptySet = (): FixtureSet => ({ ask: {}, playbook: {}, propose: {}, evidence: {} });
 
 // Hand-rolled schema (structural match for a Zod schema).
 const objSchema = {

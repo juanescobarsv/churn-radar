@@ -109,7 +109,7 @@ async function replayFixtures(): Promise<FixtureSet> {
     datasetChecksum: "contract",
     recordedAt: "2026-01-01T00:00:00.000Z",
   };
-  return { ask: { [key]: entry }, playbook: {}, evidence: {} };
+  return { ask: { [key]: entry }, playbook: {}, propose: {}, evidence: {} };
 }
 
 interface Impl {

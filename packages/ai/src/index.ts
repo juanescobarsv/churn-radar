@@ -9,6 +9,16 @@ export type {
   EmailRequest,
 } from "./actions/providers.js";
 export {
+  PROPOSAL_TOOLS,
+  PROPOSAL_TOOL_NAMES,
+  draftProposal,
+  proposeActions,
+  type ProposalContext,
+  type ProposalOutcome,
+  type ProposalPayload,
+  type ProposalToolName,
+} from "./actions/propose.js";
+export {
   ActionError,
   createActionService,
   type ActionDb,

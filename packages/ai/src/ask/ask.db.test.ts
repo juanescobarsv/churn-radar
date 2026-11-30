@@ -312,7 +312,7 @@ describe("runAsk with the fake provider (mini dataset)", () => {
       final("Account 1 leads at 90% churn probability."),
     ];
     // Record through the recorder into memory, as `pnpm record` does with a live provider.
-    const maps: Record<FixtureFile, FixtureMap> = { ask: {}, playbook: {}, evidence: {} };
+    const maps: Record<FixtureFile, FixtureMap> = { ask: {}, playbook: {}, propose: {}, evidence: {} };
     const recorder = createRecorder(createFakeProvider(script), {
       store: {
         load: (f) => Promise.resolve(maps[f]),

@@ -1,6 +1,6 @@
 // Provider contract (docs/architecture.md section 6.1). T10 adds claude-cli and anthropic-api.
 export type ProviderName = "replay" | "claude-cli" | "anthropic-api" | "fake";
-export type Feature = "rerank" | "ticket_qa" | "playbook" | "ask" | "judge";
+export type Feature = "rerank" | "ticket_qa" | "playbook" | "propose" | "ask" | "judge";
 export type ModelTier = "fast" | "smart"; // haiku | sonnet
 
 export interface LlmMessage {

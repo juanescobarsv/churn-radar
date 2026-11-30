@@ -35,7 +35,7 @@ async function fixturesWith(text: string): Promise<FixtureSet> {
     datasetChecksum: "c",
     recordedAt: "2026-01-01T00:00:00.000Z",
   };
-  return { ask: {}, playbook: { [key]: entry }, evidence: {} };
+  return { ask: {}, playbook: { [key]: entry }, propose: {}, evidence: {} };
 }
 
 async function drain(

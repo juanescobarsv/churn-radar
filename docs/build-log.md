@@ -116,3 +116,9 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - Migration 0003: `actions`, append-only `action_log` (revoke plus trigger), `email_outbox`, `discount_codes`, `alert_sink`. Shared Zod payload schemas, state machine and pure policy (`packages/shared/src/action*.ts`).
 - `packages/ai/src/actions`: provider interfaces, DB-backed fakes, a shared provider contract suite, and `createActionService` (propose, edit, approve, reject, execute, get, log) with policy re-checks at propose, edit and approve and a daily cap behind an advisory lock.
 - Tests: db tests for the schema and log immutability; service tests with 12 seeded random interleavings of approve and execute (provider called once each time); contract suite run against the fakes. ADR-034 to 036.
+
+### T23 agent proposal tools (2026-11-30)
+
+- `packages/ai/src/actions/propose.ts`: `draft_retention_email`, `propose_discount`, `draft_account_manager_alert` as Zod structured outputs through `completeStructured` (new `propose` feature, `propose-v1`). Ticket text goes through `ticketBlocks` (untrusted wrapper). The model gets no tool or DB handle: `proposeActions` takes only `service.propose`, always as `agent`, and a policy refusal comes back as an outcome.
+- The email recipient is the account contact passed by the caller, never model output; free text is stripped of markup and links and dollar amounts are redacted before the T22 policy check.
+- Fixtures: `propose.json` recorded with claude-cli (`pnpm record --target propose`, 3 curated accounts x 3 tools, 9 entries). Tests: 13 unit tests incl. forged delimiters and hijacked outputs.
