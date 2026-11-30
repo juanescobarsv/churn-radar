@@ -122,3 +122,8 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - `packages/ai/src/actions/propose.ts`: `draft_retention_email`, `propose_discount`, `draft_account_manager_alert` as Zod structured outputs through `completeStructured` (new `propose` feature, `propose-v1`). Ticket text goes through `ticketBlocks` (untrusted wrapper). The model gets no tool or DB handle: `proposeActions` takes only `service.propose`, always as `agent`, and a policy refusal comes back as an outcome.
 - The email recipient is the account contact passed by the caller, never model output; free text is stripped of markup and links and dollar amounts are redacted before the T22 policy check.
 - Fixtures: `propose.json` recorded with claude-cli (`pnpm record --target propose`, 3 curated accounts x 3 tools, 9 entries). Tests: 13 unit tests incl. forged delimiters and hijacked outputs.
+### T24 approval queue UI and action API (2026-11-30)
+
+- Routes under `/api/actions` (list, detail, propose, approve, edit, reject), same-origin, size-capped, Zod at the boundary; service errors map to 400, 404, 409, 422. Decisions accept only `human:<name>` (agent and system get 400 before the service is called). `DAILY_ACTION_CAP` (default 20) goes from env validation into the service policy.
+- UI: `/actions` (queue with status filter, approve, edit, reject with required reason; action log; outbox, discount and alert-sink view), account page "Propose actions" panel, nav entry. Proposals come from a fixed stub behind `ProposalSource` (`features/actions/proposals.ts`); T23 swaps in the model source.
+- Tests: route unit tests (actor rule, origin, body limits, error mapping, propose idempotency key); env default. Browser run in light and dark, plus 375px, with axe.

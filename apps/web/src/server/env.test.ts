@@ -18,6 +18,7 @@ describe("parseEnv", () => {
     expect(env.DAILY_LLM_CALL_LIMIT).toBe(300);
     expect(env.DAILY_LLM_CALL_LIMIT_EVAL).toBe(2000);
     expect(env.DAILY_BUDGET_USD).toBe(2);
+    expect(env.DAILY_ACTION_CAP).toBe(20);
     expect(env.REPLAY_CHUNK_DELAY_MS).toBe(8);
     expect(env.EMBEDDINGS_FROZEN).toBe("0");
     expect(env.SEED_ALLOW_REMOTE).toBe("0");

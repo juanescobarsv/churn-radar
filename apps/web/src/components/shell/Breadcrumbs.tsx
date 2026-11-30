@@ -3,7 +3,12 @@
 import { usePathname } from "next/navigation";
 import { Fragment, useSyncExternalStore } from "react";
 
-const SECTION_LABELS: Record<string, string> = { ask: "Ask", evals: "Evals", accounts: "Accounts" };
+const SECTION_LABELS: Record<string, string> = {
+  ask: "Ask",
+  actions: "Actions",
+  evals: "Evals",
+  accounts: "Accounts",
+};
 
 function safeDecode(s: string): string {
   try {

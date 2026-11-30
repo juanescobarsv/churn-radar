@@ -54,6 +54,7 @@ const schema = z.object({
 
   DAILY_LLM_CALL_LIMIT: positiveInt(300),
   DAILY_LLM_CALL_LIMIT_EVAL: positiveInt(2000),
+  DAILY_ACTION_CAP: positiveInt(20),
   DAILY_BUDGET_USD: z.coerce.number().nonnegative().default(2),
   REPLAY_CHUNK_DELAY_MS: positiveInt(8),
 

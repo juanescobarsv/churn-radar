@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DetailSkeleton } from "@/components/shell/PageSkeletons";
 import { parseAccountId } from "@/features/accounts/account-id";
+import { listActions } from "@/features/actions/server";
 import { AccountView } from "@/features/accounts/AccountView";
 import { RECORDED_ACCOUNTS, accountExists, loadAccountPage } from "@/features/accounts/server";
 
@@ -15,7 +16,8 @@ export async function generateMetadata({ params }: PageProps<"/accounts/[id]">) 
 async function AccountContent({ id }: { id: number }) {
   const data = await loadAccountPage(id);
   if (!data) notFound();
-  return <AccountView data={data} recordedAccounts={RECORDED_ACCOUNTS} />;
+  const actions = await listActions({ accountId: id });
+  return <AccountView data={data} recordedAccounts={RECORDED_ACCOUNTS} actions={actions} />;
 }
 
 // The cheap checks run before the first Suspense boundary, so an unknown account still answers

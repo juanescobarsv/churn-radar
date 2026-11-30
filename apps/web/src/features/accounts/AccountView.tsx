@@ -1,6 +1,8 @@
 import { Panel, StatTile, Tag } from "@/components/ui";
 import { formatCents, formatInt, planLabel, segmentLabel } from "@/features/dashboard/format";
 import Link from "next/link";
+import { ProposeActionsPanel } from "@/features/actions/ProposeActionsPanel";
+import type { ActionView } from "@/features/actions/schema";
 import { ContributionBars } from "./ContributionBars";
 import { EvidencePanel } from "./EvidencePanel";
 import { PlaybookPanel } from "./PlaybookPanel";
@@ -11,9 +13,11 @@ type Props = {
   data: AccountPageData;
   /** Account ids with a recorded answer (the curated set). */
   recordedAccounts: readonly number[];
+  /** This account's actions; omit to hide the Propose actions panel. */
+  actions?: ActionView[];
 };
 
-export function AccountView({ data, recordedAccounts }: Props) {
+export function AccountView({ data, recordedAccounts, actions }: Props) {
   const { detail, evidence, belowFloor } = data;
   const { account, score } = detail;
   const hasRecording = recordedAccounts.includes(account.id);
@@ -69,6 +73,7 @@ export function AccountView({ data, recordedAccounts }: Props) {
         recordedAccounts={recordedAccounts}
         hasRecording={hasRecording}
       />
+      {actions ? <ProposeActionsPanel accountId={account.id} actions={actions} /> : null}
       <p className="text-text-2">Synthetic data, generated from a fixed seed.</p>
     </div>
   );
