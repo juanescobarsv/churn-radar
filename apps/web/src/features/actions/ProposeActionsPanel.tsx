@@ -13,6 +13,7 @@ const OUTCOME_LABEL = {
   created: "Filed for review",
   existing: "Already filed today",
   refused: "Refused by policy",
+  failed: "Draft failed",
 } as const;
 
 export function ProposeActionsPanel({
@@ -41,7 +42,7 @@ export function ProposeActionsPanel({
   }
 
   return (
-    <Panel title="Propose actions" meta="deterministic stub, no model" className="scroll-mt-4">
+    <Panel title="Propose actions" meta="drafted by the AI provider" className="scroll-mt-4">
       <div className="flex flex-col gap-3" data-testid="propose-panel">
         <p className="text-text-2">
           Drafts an email, a discount and an alert for this account. Nothing runs until a person
@@ -67,12 +68,16 @@ export function ProposeActionsPanel({
               <li key={o.kind} className="flex flex-wrap items-center gap-2">
                 <Badge
                   tone={
-                    o.status === "refused" ? "serious" : o.status === "created" ? "good" : "neutral"
+                    o.status === "refused" || o.status === "failed"
+                      ? "serious"
+                      : o.status === "created"
+                        ? "good"
+                        : "neutral"
                   }
                 >
                   {KIND_LABEL[o.kind]}: {OUTCOME_LABEL[o.status]}
                 </Badge>
-                <span className="text-text-2">{o.message ?? o.rationale}</span>
+                <span className="text-text-2">{o.message}</span>
               </li>
             ))}
           </ul>

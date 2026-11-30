@@ -60,9 +60,11 @@ function EditForm({
   action,
   onDone,
   run,
+  busy,
 }: {
   action: ActionView;
   onDone: () => void;
+  busy: boolean;
   run: (fn: () => Promise<ApiResult<unknown>>) => Promise<boolean>;
 }) {
   const uid = useId();
@@ -116,7 +118,7 @@ function EditForm({
         );
       })}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="primary" data-testid="edit-save">
+        <Button type="submit" variant="primary" disabled={busy} data-testid="edit-save">
           Save changes
         </Button>
         <Button onClick={onDone} data-testid="edit-cancel">
@@ -185,7 +187,7 @@ export function ActionCard({
       </div>
 
       {mode === "edit" ? (
-        <EditForm action={action} onDone={() => setMode("view")} run={run} />
+        <EditForm action={action} onDone={() => setMode("view")} run={run} busy={busy} />
       ) : (
         <Payload action={action} />
       )}

@@ -1,30 +1,35 @@
 import { ActionError } from "@churn/ai/actions/service";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const svc = {
-  approve: vi.fn(),
-  edit: vi.fn(),
-  reject: vi.fn(),
-  propose: vi.fn(),
-};
-const listActions = vi.fn();
-const getActionDetail = vi.fn();
+const { svc, listActions, getActionDetail, state } = vi.hoisted(() => ({
+  svc: { approve: vi.fn(), edit: vi.fn(), reject: vi.fn(), propose: vi.fn() },
+  listActions: vi.fn(),
+  getActionDetail: vi.fn(),
+  state: { script: [] as string[] },
+}));
+
+const REPLIES = [
+  { subject: "Checking in", body: "We would like to help with your renewal." },
+  { percent: 10, months: 3 },
+  { channel: "csm-escalations", summary: "Renewal quote objection.", severity: "high" },
+];
 
 vi.mock("./server", async () => {
-  const proposals = await import("./proposals");
+  const { createFakeProvider } = await import("@churn/ai/llm/providers/fake");
   const actual = await vi.importActual<typeof import("./server")>("./server");
   return {
     getActionService: () => svc,
-    getProposalSource: () => proposals.stubProposalSource,
-    loadAccountFacts: async (id: number) =>
+    getProposalLlm: () => createFakeProvider(state.script),
+    loadProposalContext: async (id: number) =>
       id === 1
         ? {
-            id: 1,
-            name: "Acme Co",
+            accountId: 1,
             segment: "smb",
-            mrrCents: 50_000,
-            csm: "Dana",
-            riskBand: "high",
+            plan: "growth",
+            probability: 0.7,
+            contact: "ops@acme-co.example",
+            features: [],
+            tickets: [],
           }
         : undefined,
     proposeForAccount: actual.proposeForAccount,
@@ -40,7 +45,6 @@ import { POST as approve } from "../../app/api/actions/[id]/approve/route";
 import { POST as edit } from "../../app/api/actions/[id]/edit/route";
 import { POST as reject } from "../../app/api/actions/[id]/reject/route";
 import { POST as propose } from "../../app/api/actions/propose/route";
-import { stubProposalSource } from "./proposals";
 
 const post = (body: unknown, headers: Record<string, string> = {}) =>
   new Request("http://app.test/api/actions/x", {
@@ -53,6 +57,7 @@ const HUMAN = "human:reviewer";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  state.script = REPLIES.map((r) => JSON.stringify(r));
 });
 
 describe("decide routes require a human actor", () => {
@@ -134,7 +139,7 @@ describe("service errors map to statuses", () => {
 });
 
 describe("propose", () => {
-  it("files the stub drafts as agent with a per-day idempotency key", async () => {
+  it("files the model drafts as agent with a per-day idempotency key", async () => {
     let n = 0;
     svc.propose.mockImplementation(async (i: { kind: string }) => ({
       action: { id: ++n, kind: i.kind },
@@ -149,12 +154,17 @@ describe("propose", () => {
       accountId: 1,
       kind: "email",
       proposedBy: "agent",
-      idempotencyKey: "ui:1:email:2026-01-02",
+      idempotencyKey: "ui:2026-01-02:draft_retention_email:1",
+      payload: { to_contact: "ops@acme-co.example", subject: "Checking in" },
     });
   });
   it("reports a policy refusal per draft and keeps going", async () => {
     svc.propose
-      .mockRejectedValueOnce(new ActionError("policy_violation", "daily cap"))
+      .mockRejectedValueOnce(
+        new ActionError("policy_violation", "daily cap", [
+          { code: "daily_cap_reached", message: "cap" },
+        ]),
+      )
       .mockResolvedValue({ action: { id: 9 }, created: false });
     const outcomes = (await (await propose(post({ accountId: 1 }))).json()).outcomes;
     expect(outcomes.map((o: { status: string }) => o.status)).toEqual([
@@ -167,19 +177,17 @@ describe("propose", () => {
     expect((await propose(post({ accountId: 2 }))).status).toBe(404);
     expect((await propose(post({ accountId: "x" }))).status).toBe(400);
   });
-  it("stub drafts are deterministic and valid payloads", async () => {
-    const a = {
-      id: 1,
-      name: "Acme Co",
-      segment: "smb",
-      mrrCents: 1,
-      csm: "Dana",
-      riskBand: null,
-    } as const;
-    const first = await stubProposalSource.propose(a);
-    expect(await stubProposalSource.propose(a)).toEqual(first);
-    const { parseActionPayload } = await import("@churn/shared/action");
-    for (const d of first) expect(() => parseActionPayload(d.kind, d.payload)).not.toThrow();
+  it("reports a draft the model got wrong as failed and files the rest", async () => {
+    state.script = ["not json", "still not json", ...state.script.slice(1)];
+    let n = 0;
+    svc.propose.mockImplementation(async () => ({ action: { id: ++n }, created: true }));
+    const outcomes = (await (await propose(post({ accountId: 1 }))).json()).outcomes;
+    expect(outcomes.map((o: { status: string }) => o.status)).toEqual([
+      "failed",
+      "created",
+      "created",
+    ]);
+    expect(svc.propose).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -2,8 +2,8 @@ import { errorResponse, readBody } from "@/features/actions/http";
 import { ProposeRequest } from "@/features/actions/schema";
 import {
   getActionService,
-  getProposalSource,
-  loadAccountFacts,
+  getProposalLlm,
+  loadProposalContext,
   proposeForAccount,
   utcDay,
 } from "@/features/actions/server";
@@ -17,8 +17,8 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const outcomes = await proposeForAccount(body.data.accountId, {
       svc: getActionService(),
-      source: getProposalSource(),
-      load: loadAccountFacts,
+      llm: getProposalLlm(),
+      load: loadProposalContext,
       today: utcDay(),
     });
     return Response.json({ outcomes });

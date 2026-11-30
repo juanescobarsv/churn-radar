@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { NAV_ITEMS } from "../src/components/shell/nav-items";
 
 const PAGES = [
   { path: "/", heading: "Dashboard" },
@@ -80,7 +81,7 @@ test("375px: every nav item is reachable with a 44px touch target", async ({ pag
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   const links = page.getByRole("navigation", { name: "Primary" }).getByRole("link");
-  await expect(links).toHaveCount(3);
+  await expect(links).toHaveCount(NAV_ITEMS.length);
   for (const link of await links.all()) {
     await expect(link).toBeVisible();
     const box = await link.boundingBox();

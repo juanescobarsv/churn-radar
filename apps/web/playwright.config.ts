@@ -14,6 +14,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm start --port ${port} --hostname 127.0.0.1`,
     url: baseURL,
+    env: { AI_PROVIDER: "replay" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

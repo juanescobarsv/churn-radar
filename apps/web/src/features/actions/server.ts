@@ -1,12 +1,18 @@
 import "server-only";
-import { ActionError, createActionService, createFakeProviders } from "@churn/ai";
-import type { ActionRecord, ActionService } from "@churn/ai";
-import { ACTION_KINDS, type ActionKind } from "@churn/shared/action";
+import {
+  ActionError,
+  createActionService,
+  createFakeProviders,
+  proposeActions,
+  PROPOSAL_TOOLS,
+} from "@churn/ai";
+import type { ActionRecord, ActionService, ProposalContext } from "@churn/ai";
+import type { LlmProvider } from "@churn/ai/llm/types";
+import type { ActionKind } from "@churn/shared/action";
 import { DEFAULT_ACTION_POLICY } from "@churn/shared/action-policy";
 import { getOwnerPool } from "@/server/db";
+import { getLlm } from "@/server/ai";
 import { getEnv } from "@/server/env";
-import type { AccountFacts, ProposalSource } from "./proposals";
-import { stubProposalSource } from "./proposals";
 import type { ActionView, LogView, ProposeOutcome, QueueStatus } from "./schema";
 
 let service: ActionService | undefined;
@@ -19,11 +25,6 @@ export function getActionService(): ActionService {
     policy: { ...DEFAULT_ACTION_POLICY, dailyCap: getEnv().DAILY_ACTION_CAP },
   });
   return service;
-}
-
-/** Swap point for T23's model-backed source. */
-export function getProposalSource(): ProposalSource {
-  return stubProposalSource;
 }
 
 const iso = (d: Date | null): string | null => (d ? d.toISOString() : null);
@@ -193,74 +194,81 @@ export async function listSinks(limit = 50): Promise<SinkRows> {
   };
 }
 
-export async function loadAccountFacts(accountId: number): Promise<AccountFacts | undefined> {
-  const { rows } = await getOwnerPool().query<{
+const slug = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** What the drafting tools see for one account. Ticket text is data; the prompt wraps it as such. */
+export async function loadProposalContext(accountId: number): Promise<ProposalContext | undefined> {
+  const pool = getOwnerPool();
+  const { rows } = await pool.query<{
     id: number;
     name: string;
-    segment: AccountFacts["segment"];
-    mrr_cents: number;
-    csm: string;
-    risk_band: AccountFacts["riskBand"];
+    segment: string;
+    plan: string;
+    p_churn: number | null;
+    contributions: { feature: string; value: number; contribution: number }[] | null;
   }>(
-    `SELECT a.id, a.name, a.segment, a.mrr_cents, a.csm,
-            (SELECT s.risk_band FROM account_scores s WHERE s.account_id = a.id
-              ORDER BY s.snapshot_date DESC, s.model_version_id DESC LIMIT 1) AS risk_band
-       FROM accounts a WHERE a.id = $1`,
+    `SELECT a.id, a.name, a.segment, a.plan, s.p_churn, s.contributions
+       FROM accounts a
+       LEFT JOIN LATERAL (
+         SELECT p_churn, contributions FROM account_scores
+          WHERE account_id = a.id ORDER BY snapshot_date DESC, model_version_id DESC LIMIT 1
+       ) s ON true
+      WHERE a.id = $1`,
     [accountId],
   );
   const r = rows[0];
-  return r
-    ? {
-        id: r.id,
-        name: r.name,
-        segment: r.segment,
-        mrrCents: r.mrr_cents,
-        csm: r.csm,
-        riskBand: r.risk_band,
-      }
-    : undefined;
+  if (!r) return undefined;
+  const tickets = await pool.query<{ id: number; subject: string; body: string }>(
+    "SELECT id, subject, body FROM tickets WHERE account_id = $1 ORDER BY created_at DESC, id DESC LIMIT 3",
+    [accountId],
+  );
+  const top = [...(r.contributions ?? [])]
+    .sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution))
+    .slice(0, 5);
+  return {
+    accountId: r.id,
+    segment: r.segment,
+    plan: r.plan,
+    probability: r.p_churn ?? 0,
+    contact: `ops@${slug(r.name)}.example`,
+    features: top.map((f) => ({ name: f.feature, value: String(f.value) })),
+    tickets: tickets.rows,
+  };
 }
 
 /**
- * Asks the source for drafts and proposes each as `agent`. The idempotency key is per account,
- * kind and UTC day, so pressing the button twice returns the first rows. A policy refusal or a
- * duplicate open action is reported per draft and does not stop the others.
+ * Drafts one action per tool with the model and files each as an `agent` proposal. The run id is
+ * the UTC day, so pressing the button twice returns the first rows. A policy refusal or a failed
+ * draft is reported per tool and does not stop the others.
  */
 export async function proposeForAccount(
   accountId: number,
   deps: {
     svc: ActionService;
-    source: ProposalSource;
-    load: (id: number) => Promise<AccountFacts | undefined>;
+    llm: LlmProvider;
+    load: (id: number) => Promise<ProposalContext | undefined>;
     today: string;
   },
 ): Promise<ProposeOutcome[]> {
-  const facts = await deps.load(accountId);
-  if (!facts) throw new ActionError("unknown_account", `Account ${accountId} does not exist.`);
-  const drafts = await deps.source.propose(facts);
-  const out: ProposeOutcome[] = [];
-  for (const d of drafts) {
-    if (!ACTION_KINDS.includes(d.kind)) continue;
-    try {
-      const { action, created } = await deps.svc.propose({
-        accountId,
-        kind: d.kind,
-        payload: d.payload,
-        idempotencyKey: `ui:${accountId}:${d.kind}:${deps.today}`,
-        proposedBy: "agent",
-      });
-      out.push({
-        kind: d.kind,
-        rationale: d.rationale,
-        status: created ? "created" : "existing",
-        actionId: action.id,
-      });
-    } catch (e) {
-      if (!(e instanceof ActionError)) throw e;
-      out.push({ kind: d.kind, rationale: d.rationale, status: "refused", message: e.message });
+  const ctx = await deps.load(accountId);
+  if (!ctx) throw new ActionError("unknown_account", `Account ${accountId} does not exist.`);
+  const results = await proposeActions(deps.llm, deps.svc, ctx, { runId: `ui:${deps.today}` });
+  return results.map((o): ProposeOutcome => {
+    const kind = PROPOSAL_TOOLS[o.tool].kind;
+    if (o.status === "proposed") {
+      return { kind, status: o.created ? "created" : "existing", actionId: o.action.id };
     }
-  }
-  return out;
+    if (o.status === "refused") {
+      return { kind, status: "refused", message: `Policy: ${o.reasons.join(", ")}` };
+    }
+    return { kind, status: "failed", message: o.message };
+  });
 }
 
 export const utcDay = (d = new Date()): string => d.toISOString().slice(0, 10);
+
+export const getProposalLlm = (): LlmProvider => getLlm();

@@ -55,8 +55,7 @@ export interface LogView {
 
 export interface ProposeOutcome {
   kind: ActionKind;
-  rationale: string;
-  status: "created" | "existing" | "refused";
+  status: "created" | "existing" | "refused" | "failed";
   actionId?: number;
   message?: string;
 }

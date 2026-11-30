@@ -127,3 +127,9 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - Routes under `/api/actions` (list, detail, propose, approve, edit, reject), same-origin, size-capped, Zod at the boundary; service errors map to 400, 404, 409, 422. Decisions accept only `human:<name>` (agent and system get 400 before the service is called). `DAILY_ACTION_CAP` (default 20) goes from env validation into the service policy.
 - UI: `/actions` (queue with status filter, approve, edit, reject with required reason; action log; outbox, discount and alert-sink view), account page "Propose actions" panel, nav entry. Proposals come from a fixed stub behind `ProposalSource` (`features/actions/proposals.ts`); T23 swaps in the model source.
 - Tests: route unit tests (actor rule, origin, body limits, error mapping, propose idempotency key); env default. Browser run in light and dark, plus 375px, with axe.
+
+### T25 actions e2e (2026-11-30)
+
+- The propose route now calls `proposeActions` through `getLlm()` (replay on the deployed demo, fixtures from T23); the fixed stub and `ProposalSource` are gone. Only accounts 225, 1438 and 1446 have recorded drafts; others show "Draft failed" in replay. Outcomes gained a `failed` status. Edit Save is disabled while a request is in flight.
+- `apps/web/e2e/actions.spec.ts` (light and dark): approve email, discount and alert (DB state, sink table, outbox and log views), reject with required reason, edit then approve, over-limit edit and over-limit approve refused, double approve runs the provider once, agent and system actors get 400, propose from a recorded account. Run with `SEEDED_DB=1 pnpm test:e2e`.
+- Fixes found on the way: `src/features/**/*.test.ts` was not in the web vitest include, so the T24 route tests never ran (now run, 23 pass); the 375px nav test hard-coded 3 links.

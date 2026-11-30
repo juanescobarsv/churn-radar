@@ -139,3 +139,7 @@ The agent only returns structured proposals (email, discount, alert). Server cod
 ## ADR-036 Policy is pure, re-checked server-side, and providers are fakes (2026-11-30)
 
 `checkActionPolicy` in `packages/shared` is a pure function (segment discount limits, duration, share of MRR, one open action per account and kind, daily cap of 20 proposals). It runs at propose, edit and approve, so an edit or a direct write cannot bypass it. `EmailProvider`, `DiscountProvider` and `AlertProvider` are interfaces; the fakes write to `email_outbox`, `discount_codes` and `alert_sink` and send nothing. One contract suite runs against every implementation, so a real provider drops in behind the same interface.
+
+## ADR-037 Deciding is human-only, enforced at the route (2026-11-30)
+
+The approve, edit and reject routes accept only an actor matching `human:<name>`; `agent` and `system` get 400 before the service runs. The check sits at the route, not in the T22 service, because the service also serves system callers such as `execute` and the proposal path. The model never holds the service: `proposeActions` receives only `propose`, always as `agent`. The e2e suite posts `agent` and `system` to approve and checks the action stays proposed with no sink row.
