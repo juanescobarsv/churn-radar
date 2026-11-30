@@ -1,6 +1,6 @@
 {
   "name": "churn-radar",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Churn prediction with hybrid retrieval (pgvector, full text, reciprocal rank fusion, LLM reranking) over support tickets and a guarded tool-use chat that answers questions from the data, measured by an LLM evaluation suite on synthetic data.",
   "keywords": [
     "churn-prediction",

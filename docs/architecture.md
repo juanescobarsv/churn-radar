@@ -190,6 +190,39 @@ sequenceDiagram
 - The recorder also saves the embedding of every search query it sees to `packages/data/embeddings/queries.recorded.json`; the seed loads those into `query_embeddings`, which is what the `precomputed` embedding provider reads in the deployed demo.
 - A replay miss is a typed error carrying the curated inputs for that feature; the UI explains replay mode and offers them.
 
+### 3.5 Actions (v1.1.0)
+
+```mermaid
+flowchart LR
+  AGENT["Agent proposal<br/>proposeActions, structured output<br/>always actor agent"]
+  POLICY{"checkActionPolicy<br/>pure, shared"}
+  QUEUE[("actions: proposed")]
+  HUMAN["Human at /actions<br/>approve, edit, reject<br/>actor human:name only"]
+  SVC["ActionService<br/>row lock, one transaction per transition"]
+  PROV["Providers<br/>EmailProvider, DiscountProvider, AlertProvider<br/>local fakes"]
+  OUT[("email_outbox, discount_codes, alert_sink")]
+  LOG[("action_log<br/>append-only")]
+  REFUSED["Refused with policy codes"]
+
+  AGENT --> POLICY
+  POLICY -->|"allowed"| QUEUE
+  POLICY -->|"violation"| REFUSED
+  QUEUE --> HUMAN
+  HUMAN -->|"edit: policy again"| POLICY
+  HUMAN -->|"approve: policy again"| SVC
+  HUMAN -->|"reject with reason"| SVC
+  SVC -->|"approved only, idempotent per action id"| PROV
+  PROV --> OUT
+  AGENT -.-> LOG
+  SVC --> LOG
+  PROV --> LOG
+```
+
+- The model returns a payload only. It holds no write tool and no database handle, and the email recipient is passed by the caller. Ticket text enters the prompt as untrusted data.
+- Statuses: `proposed` to `approved` or `rejected`, then `approved` to `executed` or `failed`. Other transitions are refused. A proposal is keyed per account, kind and UTC day, and takes an advisory lock so the daily cap (`DAILY_ACTION_CAP`, default 20) and the one-open-action rule hold under parallel calls.
+- Migration 0003 adds `actions`, `action_log`, `email_outbox`, `discount_codes` and `alert_sink`. The deployed database needs it applied; it is not applied by this documentation change.
+- A real provider implements the same interface and must pass `packages/ai/src/actions/provider-contract.ts`, the suite the fakes already pass. No real integration exists.
+
 ## 4. Package layout
 
 pnpm workspaces and Turborepo (ADR-001, ADR-011). Dependency direction is strict: `shared <- db <- ai <- data <- evals`. `apps/web` may import all of them; packages never import the app.
@@ -359,8 +392,10 @@ Each model turn must be exactly one JSON object, one of:
 - `/segments/[key]`: segment KPIs, top accounts, segment playbook.
 - `/tickets/[id]`: ticket detail, the target of every citation link.
 - `/ask`: curated questions, free text, tool-call waterfall, answer with citations, query log panel.
+- `/actions`: approval queue (status filter, approve, edit, reject), action log, outbox, discount codes and alert sink. The account page has a "Propose actions" panel.
 - `/evals`: committed eval results (score against target, ablation table, per-case pass or fail heatmap, provider, model and date).
 - `POST /api/ask`, `POST /api/playbook`: same-origin NDJSON streams with Zod-validated bodies and a server deadline.
+- `/api/actions` (list, detail, propose, approve, edit, reject): same-origin, size-capped, Zod-validated; decisions accept only `human:<name>` actors.
 - `not-found`, `error`, `global-error`, per-route `loading`, `opengraph-image` (T20).
 - There is no ticket search page; free-text ticket search happens in `/ask` through `search_tickets` (ADR-026). No app-level auth (ADR-010); `X-Robots-Tag: noindex` stays on every response.
 
@@ -383,6 +418,7 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 - `CHURN_DB_PORT` (default 5434): host port for Docker Compose.
 - `SEED_ALLOW_REMOTE`: must be `1` to seed a non-local host (Neon at ship time).
 - `SEEDED_DB`: `1` enables test suites that need the fully seeded database (CI).
+- `DAILY_ACTION_CAP` (default 20): proposals per UTC day.
 - `E2E_PORT` (default 3100).
 
 ## 9. Observability, cost and budget
@@ -420,4 +456,4 @@ Where each PRD metric is measured:
 
 ## 12. Decision index
 
-ADR-011 packages and dependency direction. ADR-012 plan sizing. ADR-013 local Postgres port and test databases. ADR-014 read-only boundary. ADR-015 tool-loop protocol. ADR-016 claude-cli invocation. ADR-017 replay keying. ADR-018 SQL guard parser. ADR-019 retrieval. ADR-020 embedding cache. ADR-021 scoring at seed time. ADR-022 streaming transport. ADR-023 UI stack and charts. ADR-024 budget guard. ADR-025 server-computed money. ADR-026 routes and scope trims. ADR-027 eval design. ADR-028 driver and Vercel build.
+ADR-011 packages and dependency direction. ADR-012 plan sizing. ADR-013 local Postgres port and test databases. ADR-014 read-only boundary. ADR-015 tool-loop protocol. ADR-016 claude-cli invocation. ADR-017 replay keying. ADR-018 SQL guard parser. ADR-019 retrieval. ADR-020 embedding cache. ADR-021 scoring at seed time. ADR-022 streaming transport. ADR-023 UI stack and charts. ADR-024 budget guard. ADR-025 server-computed money. ADR-026 routes and scope trims. ADR-027 eval design. ADR-028 driver and Vercel build. ADR-034 closed-loop actions. ADR-035 append-only log and idempotent execution. ADR-036 pure policy and provider fakes. ADR-037 human-only decisions.

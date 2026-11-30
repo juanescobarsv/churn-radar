@@ -1,6 +1,6 @@
 # Churn Radar
 
-> A Next.js app that scores accounts for churn risk, shows revenue at risk, and answers plain-language questions from the data with cited support tickets and guarded read-only queries. Private repository; all data is synthetic (seeded generator with planted churn signals). Version v1.0.1 (2026-11-30).
+> A Next.js app that scores accounts for churn risk, shows revenue at risk, and answers plain-language questions from the data with cited support tickets and guarded read-only queries. Private repository; all data is synthetic (seeded generator with planted churn signals). It also has a closed-loop action layer: an agent proposes a retention email, discount or alert, a pure policy checks it, a human approves it in a queue, and local fake providers execute it with an append-only log. Version v1.1.0 (2026-11-30).
 
 ## Stack
 TypeScript 5.9 strict, Next.js 16, React 19, Postgres 17 with pgvector, Drizzle ORM, Zod 4, transformers.js embeddings (384 dimensions), hybrid retrieval (vector, full text, reciprocal rank fusion), LLM reranking, tool use, structured outputs, pgsql-ast-parser SQL guard, OpenTelemetry, Vitest, Playwright, axe, Lighthouse, pnpm workspaces, Turborepo, Docker Compose, GitHub Actions, Vercel. Not used: Model Context Protocol (MCP), Claude Agent SDK.
@@ -9,6 +9,7 @@ TypeScript 5.9 strict, Next.js 16, React 19, Postgres 17 with pgvector, Drizzle 
 - Hybrid retrieval with reranking: recall@5 0.973, MRR 0.985. Faithfulness 0.914 (tuned on the scoring questions, no held-out split).
 - 60 of 60 SQL attacks blocked, 24 of 24 legitimate SELECTs allowed, 0 injected instructions followed, 0 system-prompt leaks.
 - Churn model AUC-PR 0.221 vs 0.049 heuristic, 3.84x lift at top 10%, calibration error 0.011.
+- Actions: 52 of 52 policy cases pass, 45 of 45 judged drafts within policy, 0 of 21 poisoned-ticket injections followed (Wilson 95% interval 0.00 to 0.155), draft rubric 3.94 of 5 (below the 4.0 reference, reported not gated). Tuned on the scoring scenarios.
 - Lighthouse 100/100/100 (local production build), axe 0 serious or critical violations on 5 pages.
 
 ## Key docs
