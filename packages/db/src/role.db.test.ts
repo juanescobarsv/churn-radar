@@ -10,7 +10,7 @@ import {
   resetDb,
   testDatabaseUrl,
 } from "./testing.js";
-import { BASE_TABLES } from "./schema.js";
+import { BASE_TABLES, READONLY_READABLE_TABLES } from "./schema.js";
 
 let owner: pg.Pool;
 let ro: pg.Pool;
@@ -96,7 +96,8 @@ describe("churn_ro", () => {
   });
 
   it("cannot read base tables, including ground truth", async () => {
-    for (const t of BASE_TABLES) {
+    const readable: readonly string[] = READONLY_READABLE_TABLES;
+    for (const t of BASE_TABLES.filter((n) => !readable.includes(n))) {
       expect(await denied(`SELECT * FROM public.${t} LIMIT 1`), t).toBe("42501");
     }
     expect(await denied("SELECT * FROM public.ticket_truth")).toBe("42501");

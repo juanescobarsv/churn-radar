@@ -110,3 +110,9 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - Added `pnpm demo` (zero-config, replay mode), `pnpm demo:media`, `docs/demo.gif` (9.4 s, 197 KB), `docs/walkthrough.webm` (63 s, 5.7 MB), LICENSE (MIT), SECURITY.md, dependabot (npm and github-actions, weekly, grouped), llms.txt, package.json metadata (version 1.0.1), docs/operating-protocol.md, docs/decision-log.tsv, CLAUDE.md operating-protocol import. The factory CLAUDE.md has no section named "Poteto-mode: engineering standards"; its equivalents (operating protocol, token efficiency) are what was synced.
 - Keywords only with evidence: pgvector (`vector(384)` migration), hybrid retrieval with RRF (`packages/ai/src/retrieval`), reranking (`ctx.rerank`), tool use and structured outputs, OpenTelemetry, Playwright. MCP and Claude Agent SDK are not used and are stated as such.
 - Verified in a clean clone: `pnpm demo` installed, migrated, seeded, built and served (`/` and `/ask` 200); `pnpm test:e2e` 56 passed. README and doc links and image paths resolve. Repo stays PRIVATE; `gh repo edit` set description and 16 topics only.
+
+### T22 actions foundation (2026-11-30)
+
+- Migration 0003: `actions`, append-only `action_log` (revoke plus trigger), `email_outbox`, `discount_codes`, `alert_sink`. Shared Zod payload schemas, state machine and pure policy (`packages/shared/src/action*.ts`).
+- `packages/ai/src/actions`: provider interfaces, DB-backed fakes, a shared provider contract suite, and `createActionService` (propose, edit, approve, reject, execute, get, log) with policy re-checks at propose, edit and approve and a daily cap behind an advisory lock.
+- Tests: db tests for the schema and log immutability; service tests with 12 seeded random interleavings of approve and execute (provider called once each time); contract suite run against the fakes. ADR-034 to 036.

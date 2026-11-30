@@ -1,1 +1,2 @@
 timestamp	phase	decision	why	evidence	result
+2026-11-30T12:00:00Z	T22	Service transactions lock the action row and append the log in the same transaction; propose takes an advisory lock	Idempotent execution and a daily cap that holds under parallel calls	packages/ai/src/actions/service.ts; ADR-035	service.db.test.ts randomized interleavings: provider called once

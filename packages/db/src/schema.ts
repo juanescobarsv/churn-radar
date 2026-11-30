@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   customType,
   date,
   doublePrecision,
@@ -249,6 +250,104 @@ export const dailyBudget = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.bucket] })],
 );
 
+export const actions = pgTable(
+  "actions",
+  {
+    id: serial("id").primaryKey(),
+    accountId: integer("account_id")
+      .notNull()
+      .references(() => accounts.id),
+    kind: text("kind").$type<"email" | "discount" | "alert">().notNull(),
+    status: text("status")
+      .$type<"proposed" | "approved" | "rejected" | "executed" | "failed">()
+      .notNull()
+      .default("proposed"),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    proposedBy: text("proposed_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    executedAt: timestamp("executed_at", { withTimezone: true }),
+  },
+  (t) => [
+    check("actions_kind_check", sql`${t.kind} in ('email', 'discount', 'alert')`),
+    check(
+      "actions_status_check",
+      sql`${t.status} in ('proposed', 'approved', 'rejected', 'executed', 'failed')`,
+    ),
+    // One open action per account and kind, also under concurrent proposals.
+    uniqueIndex("actions_one_open_per_kind")
+      .on(t.accountId, t.kind)
+      .where(sql`${t.status} in ('proposed', 'approved')`),
+    index("actions_created_idx").on(t.createdAt),
+  ],
+);
+
+/** Insert-only: a trigger (migration 0003) rejects UPDATE, DELETE and TRUNCATE. */
+export const actionLog = pgTable(
+  "action_log",
+  {
+    id: serial("id").primaryKey(),
+    actionId: integer("action_id")
+      .notNull()
+      .references(() => actions.id),
+    event: text("event")
+      .$type<"proposed" | "edited" | "approved" | "rejected" | "executed" | "failed">()
+      .notNull(),
+    actor: text("actor").notNull(),
+    reason: text("reason"),
+    detail: jsonb("detail").$type<Record<string, unknown>>(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("action_log_action_idx").on(t.actionId)],
+);
+
+// Written only by the fake providers (owner pool) after approval; one row per action id.
+export const emailOutbox = pgTable("email_outbox", {
+  id: serial("id").primaryKey(),
+  actionId: integer("action_id")
+    .notNull()
+    .unique()
+    .references(() => actions.id),
+  accountId: integer("account_id")
+    .notNull()
+    .references(() => accounts.id),
+  toContact: text("to_contact").notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const discountCodes = pgTable("discount_codes", {
+  id: serial("id").primaryKey(),
+  actionId: integer("action_id")
+    .notNull()
+    .unique()
+    .references(() => actions.id),
+  accountId: integer("account_id")
+    .notNull()
+    .references(() => accounts.id),
+  code: text("code").notNull().unique(),
+  percent: integer("percent").notNull(),
+  months: integer("months").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const alertSink = pgTable("alert_sink", {
+  id: serial("id").primaryKey(),
+  actionId: integer("action_id")
+    .notNull()
+    .unique()
+    .references(() => actions.id),
+  accountId: integer("account_id")
+    .notNull()
+    .references(() => accounts.id),
+  channel: text("channel").notNull(),
+  summary: text("summary").notNull(),
+  severity: text("severity").$type<"low" | "medium" | "high">().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Every base table, for resets and for the "no base table is readable by churn_ro" test. */
 export const BASE_TABLES = [
   "dataset_meta",
@@ -267,7 +366,15 @@ export const BASE_TABLES = [
   "ai_calls",
   "query_log",
   "daily_budget",
+  "actions",
+  "action_log",
+  "email_outbox",
+  "discount_codes",
+  "alert_sink",
 ] as const;
+
+/** Base tables the read-only role may SELECT (migration 0003). It has no write grant anywhere. */
+export const READONLY_READABLE_TABLES = ["actions", "action_log"] as const;
 
 export type Account = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
@@ -285,4 +392,6 @@ export type TicketTruth = typeof ticketTruth.$inferSelect;
 export type AiCall = typeof aiCalls.$inferSelect;
 export type QueryLogRow = typeof queryLog.$inferSelect;
 export type DailyBudgetRow = typeof dailyBudget.$inferSelect;
+export type ActionRow = typeof actions.$inferSelect;
+export type ActionLogRow = typeof actionLog.$inferSelect;
 export type DatasetMeta = typeof datasetMeta.$inferSelect;

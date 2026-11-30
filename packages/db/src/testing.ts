@@ -39,9 +39,22 @@ export async function resetDb(pool: pg.Pool): Promise<void> {
   if (!rows[0]?.db.startsWith("churn_test_")) {
     throw new Error("resetDb refuses to truncate a database that is not a churn_test_* database");
   }
-  await pool.query(
-    `TRUNCATE ${BASE_TABLES.map((n) => `"${n}"`).join(", ")} RESTART IDENTITY CASCADE`,
-  );
+  // action_log is append-only (trigger); a test database reset is the one place it is bypassed.
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("ALTER TABLE action_log DISABLE TRIGGER USER");
+    await client.query(
+      `TRUNCATE ${BASE_TABLES.map((n) => `"${n}"`).join(", ")} RESTART IDENTITY CASCADE`,
+    );
+    await client.query("ALTER TABLE action_log ENABLE TRIGGER USER");
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
 }
 
 /** Deterministic unit-length fake embedding: the same seed always gives the same vector. */

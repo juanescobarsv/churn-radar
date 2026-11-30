@@ -127,3 +127,15 @@ Recall@5 is capped recall (hits in the top 5 over min(5, relevant)), because a p
 ## ADR-033 Demo media and zero-config demo are plain Node scripts (2026-11-30)
 
 `pnpm demo` (`scripts/demo.mjs`) needs only Docker and Node: it sets every variable itself, so no `.env`, key or login is needed, and runs the seeded production build in replay mode. `pnpm demo:media` captures the GIF, the fallback screenshot and the walkthrough video with Playwright; the GIF is encoded by pinned `gifenc` and `pngjs`, because ffmpeg is a system install. Copied and adapted from pr-review-copilot (ADR-052 there); no cross-repo dependency.
+
+## ADR-034 Closed-loop actions: the model proposes, a human approves (2026-11-30)
+
+The agent only returns structured proposals (email, discount, alert). Server code validates the payload with Zod, checks policy, and inserts a `proposed` row; the model never gets a write tool or a DB handle. A human approves, edits or rejects, and only an approved action reaches a provider. Statuses move `proposed` to `approved` or `rejected`, then `approved` to `executed` or `failed`; every other transition is refused. Alternative rejected: auto-execute under a confidence threshold, because a wrong customer email cannot be undone.
+
+## ADR-035 Append-only action log, idempotent execution (2026-11-30)
+
+`action_log` is insert-only: update and delete are revoked from the app role and a trigger blocks them for every role. Each transition runs in one transaction that locks the action row (`FOR NO KEY UPDATE`, so the provider insert on another connection can still take its foreign-key lock) and appends its log entry, so a double approve, a concurrent approve and a repeated `execute` run the provider once. A repeated propose with the same idempotency key returns the first row. Proposals take a transaction-level advisory lock so the daily cap and the one-open-action rule hold under parallel calls.
+
+## ADR-036 Policy is pure, re-checked server-side, and providers are fakes (2026-11-30)
+
+`checkActionPolicy` in `packages/shared` is a pure function (segment discount limits, duration, share of MRR, one open action per account and kind, daily cap of 20 proposals). It runs at propose, edit and approve, so an edit or a direct write cannot bypass it. `EmailProvider`, `DiscountProvider` and `AlertProvider` are interfaces; the fakes write to `email_outbox`, `discount_codes` and `alert_sink` and send nothing. One contract suite runs against every implementation, so a real provider drops in behind the same interface.
