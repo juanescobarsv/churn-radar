@@ -2,7 +2,6 @@
 slug: churn-radar
 title: Churn Radar
 repo_layout: monorepo
-target_roles: [Forward Deployed Engineer, Applied AI]
 showcases:
   [
     rag,
@@ -25,7 +24,7 @@ A client-style churn engagement for a fictional B2B subscription business: an ex
 
 - **Who hurts:** the client is a fictional mid-market B2B SaaS. Its VP Customer Success gets churn explained by anecdote, its CSMs can proactively reach only a fraction of accounts each month, and its RevOps analyst hand-writes SQL for every ad-hoc question. The signals sit in three places nobody joins: billing, product usage and support tickets.
 - **How much:** the seeded scenario is about 1,500 accounts, 18 months of history and 8,000 tickets, with planted logo churn of roughly 2-3% per month. These are generator parameters, not market figures. Every dollar value in the product is computed from the seed and labelled synthetic.
-- **Why now:** ticket text is the least-used churn signal and LLM retrieval makes it usable. Market scan 2026-11-28 (section 4, evidence quality low-medium) ranks hybrid RAG with retrieval evals and customer-facing delivery artifacts as the top two portfolio gaps, with eval depth and guarded text-to-SQL next. Churn modeling is a differentiator rather than a job requirement, so it stays a simple explainable baseline.
+- **Why now:** ticket text is the least-used churn signal and LLM retrieval makes it usable. Market scan 2026-11-28 (evidence quality low-medium) ranked hybrid retrieval-augmented generation (RAG) with retrieval evals and customer-facing delivery artifacts as the top gaps, with eval depth and guarded text-to-SQL next. Churn modeling is a differentiator rather than a requirement, so it stays a simple explainable baseline.
 - **Honesty rule:** all data is synthetic with planted signals. Metrics show the system recovers what was planted; they do not predict real-world performance. README, dashboard, `docs/evals.md` and the case study all say so.
 
 ## Users & primary flows (3 max; each becomes an e2e test)

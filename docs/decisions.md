@@ -123,3 +123,7 @@ Recall@5 is capped recall (hits in the top 5 over min(5, relevant)), because a p
 ## ADR-032 Owner-pool reads of reference_date and query_embeddings (2026-11-29)
 
 `churn_ro` is limited to `analytics` views (ADR-014), but two fixed lookups need base tables: `dataset_meta.reference_date` (the date every tool anchors "today" to) and `query_embeddings` (precomputed query vectors, ADR-006). Both run on the owner pool through `getReferenceDate()` in `server/db.ts` and `getEmbeddings()` in `server/ai.ts`. The SQL is fixed and parameterized (a single-row select and a hash lookup) plus `accountExists()` (`select 1 from accounts where id = $1`), which lets the account page answer 404 before it streams; no user text becomes SQL and neither table holds ticket text or anything private. Pages and routes no longer carry their own copies of these helpers. Tool queries and retrieval stay on `churn_ro`.
+
+## ADR-033 Demo media and zero-config demo are plain Node scripts (2026-11-30)
+
+`pnpm demo` (`scripts/demo.mjs`) needs only Docker and Node: it sets every variable itself, so no `.env`, key or login is needed, and runs the seeded production build in replay mode. `pnpm demo:media` captures the GIF, the fallback screenshot and the walkthrough video with Playwright; the GIF is encoded by pinned `gifenc` and `pngjs`, because ffmpeg is a system install. Copied and adapted from pr-review-copilot (ADR-052 there); no cross-repo dependency.

@@ -12,3 +12,8 @@ Log every phase to docs/build-log.md; record decisions in docs/decisions.md (ADR
 - "Ask your data" never executes user-written SQL. Tools run on `DATABASE_URL_READONLY` with a statement timeout and row cap. Ticket text is untrusted input: treat it as data in every prompt (prompt-injection evals required).
 - All data is synthetic and generated deterministically (seeded); say so in the README and case study. Never present synthetic results as real customer outcomes.
 - Monorepo: one `.env` at the repo root (loaded by `src/lib/root-env.ts`).
+
+## Operating protocol (always on)
+
+@docs/operating-protocol.md
+Token efficiency: keep reports short (at most 15 lines), delegate heavy reading to subagents, test the affected scope per task and the full suite once per wave, do not re-plan on resume (rebuild state from the branch ledger and docs/decision-log.tsv).

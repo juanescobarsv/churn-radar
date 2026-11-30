@@ -2,7 +2,7 @@
 
 ## 2026-11-28 Stage A: scaffold (/scaffold-project prds/02-churn-radar.md)
 
-- Market scan: market-researcher wrote factory registry/market/2026-11-28.md (FDE / Applied AI; evidence weak, mostly search snippets, marked UNVERIFIED). Key result: TS 7 incompatible with typescript-eslint 8.74 (ADR-002).
+- Market scan: market-researcher wrote factory registry/market/2026-11-28.md (evidence weak, mostly search snippets, marked UNVERIFIED). Key result: TS 7 incompatible with typescript-eslint 8.74 (ADR-002).
 - PRD: architect expanded the starter PRD into the full template, status ready, copied to docs/prd.md.
 - Repo: pnpm + Turborepo monorepo (apps/web from create-next-app 16.4.6, packages/shared). Agents, build/enhance skills, GitHub templates, .mcp.json (Playwright MCP) copied from the factory.
 - Env: .env.example committed; ANTHROPIC_API_KEY_DEMO injected; Neon project created (DATABASE_URL in .env, never printed).
@@ -102,3 +102,11 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 
 - Factory registry updated: projects.json churn-radar entry set to shipped, version 1.0.0, release v1.0.0 (private), metrics and agent stats from docs/evals.md and this log; PORTFOLIO.md project entry, coverage matrix, gaps (RAG covered) and changelog; ideas.md follow-ups.
 - Left unchanged: live_url and the infra protection fields.
+
+## Enhance v1.0.1: README and discoverability polish (2026-11-30)
+
+- Scope: docs and assets only, no behaviour or API change. Branch `docs/readme-polish`.
+- README rewritten to the factory template: GIF under the title with a static fallback, At a glance block, contents, inline Mermaid diagram, "Key decisions: why X over Y" (5 ADR-linked entries), author section with the other portfolio projects. Job-role mentions removed from `docs/prd.md` and this log.
+- Added `pnpm demo` (zero-config, replay mode), `pnpm demo:media`, `docs/demo.gif` (9.4 s, 197 KB), `docs/walkthrough.webm` (63 s, 5.7 MB), LICENSE (MIT), SECURITY.md, dependabot (npm and github-actions, weekly, grouped), llms.txt, package.json metadata (version 1.0.1), docs/operating-protocol.md, docs/decision-log.tsv, CLAUDE.md operating-protocol import. The factory CLAUDE.md has no section named "Poteto-mode: engineering standards"; its equivalents (operating protocol, token efficiency) are what was synced.
+- Keywords only with evidence: pgvector (`vector(384)` migration), hybrid retrieval with RRF (`packages/ai/src/retrieval`), reranking (`ctx.rerank`), tool use and structured outputs, OpenTelemetry, Playwright. MCP and Claude Agent SDK are not used and are stated as such.
+- Verified in a clean clone: `pnpm demo` installed, migrated, seeded, built and served (`/` and `/ask` 200); `pnpm test:e2e` 56 passed. README and doc links and image paths resolve. Repo stays PRIVATE; `gh repo edit` set description and 16 topics only.

@@ -1,5 +1,33 @@
 {
   "name": "churn-radar",
+  "version": "1.0.1",
+  "description": "Churn prediction with hybrid retrieval (pgvector, full text, reciprocal rank fusion, LLM reranking) over support tickets and a guarded tool-use chat that answers questions from the data, measured by an LLM evaluation suite on synthetic data.",
+  "keywords": [
+    "churn-prediction",
+    "retrieval-augmented-generation",
+    "rag",
+    "hybrid-search",
+    "pgvector",
+    "reranking",
+    "tool-use",
+    "structured-outputs",
+    "llm-evaluation",
+    "prompt-injection",
+    "text-to-sql",
+    "nextjs",
+    "typescript",
+    "postgres",
+    "drizzle",
+    "zod",
+    "playwright",
+    "opentelemetry"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanescobarSV/churn-radar.git"
+  },
+  "author": "Juan Escobar (https://github.com/juanescobarSV)",
+  "license": "MIT",
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "engines": {
@@ -24,9 +52,14 @@
     "evals": "pnpm build:packages && pnpm --filter @churn/web exec tsx scripts/evals.ts",
     "evals:ci": "pnpm build:packages && pnpm --filter @churn/web exec tsx scripts/evals.ts --ci",
     "evals:report": "pnpm build:packages && pnpm --filter @churn/web exec tsx scripts/evals.ts --report",
-    "start": "pnpm --filter @churn/web start"
+    "start": "pnpm --filter @churn/web start",
+    "demo": "node scripts/demo.mjs",
+    "demo:media": "node scripts/capture-demo.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "gifenc": "1.0.3",
+    "pngjs": "7.0.0",
     "prettier": "^3.10.1",
     "turbo": "^2.11.13",
     "typescript": "5.9.3"

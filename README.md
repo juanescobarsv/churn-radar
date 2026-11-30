@@ -1,11 +1,29 @@
-# Churn Radar: predict churn, then ask your data why
+# Churn Radar: churn risk scoring and plain-language questions over support tickets
 
-![CI](https://github.com/juanescobarsv/churn-radar/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/juanescobarsv/churn-radar/actions/workflows/ci.yml/badge.svg) ![version](https://img.shields.io/badge/version-1.0.1-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![data](https://img.shields.io/badge/data-synthetic-orange)
 
-> **Private project.** This repository is private and so is the live demo: it is a protected Vercel deployment (Deployment Protection on every deployment), so there is no public URL to share. The screenshots below and the demo script in `docs/demo-script.md` show it.
+> **Private project.** This repository is private and so is the live demo: it is a protected Vercel deployment (Deployment Protection on every deployment), so there is no public URL to share. The GIF, the walkthrough video and the screenshots below show it, and `pnpm demo` runs it on your machine.
 
-![Dashboard, light](docs/screenshots/dashboard-desktop-light.png)
-![Dashboard, dark](docs/screenshots/dashboard-desktop-dark.png)
+![Demo GIF, 9 seconds: the at-risk dashboard, an account page with a cited evidence summary, the Ask page answering "Why are Growth-plan accounts churning this quarter?" from tool calls and tickets, a refused prompt injection, and the evals page in dark theme](docs/demo.gif)
+
+Static fallback if the GIF does not play: ![Ask your data page after a curated question: tool calls, a numeric answer with cited ticket links, and the query log](docs/screenshots/demo-fallback.png)
+
+60-second walkthrough recording (WebM, follows [docs/demo-script.md](docs/demo-script.md)): [docs/walkthrough.webm](docs/walkthrough.webm)
+
+## At a glance
+
+- **What it is:** a Next.js app that scores every account for churn risk, shows the revenue at risk, and answers plain-language questions from the data with cited support tickets and guarded, read-only queries.
+- **Problem it solves:** customer success teams learn about churn at cancellation, and the reasons sit in support tickets nobody reads in aggregate.
+- **Key capabilities:** churn risk model and MRR-at-risk dashboard; hybrid ticket search with reranking and validated citations; tool-use chat ("Ask your data") with a guarded read-only SQL tool; prompt-injection red-team suites; evals page with live scores.
+- **Tech stack:** TypeScript 5.9 (strict), Next.js 16, React 19, Postgres 17 with pgvector, Drizzle ORM, Zod, transformers.js embeddings (384 dimensions), hybrid retrieval (vector and full text, reciprocal rank fusion (RRF)), LLM reranking, tool use, structured outputs, pgsql-ast-parser, OpenTelemetry, Vitest, Playwright, axe, Lighthouse, pnpm workspaces, Turborepo, Docker Compose, GitHub Actions, Vercel. Not used: Model Context Protocol (MCP), the Claude Agent SDK, any paid embedding or model API in the demo.
+- **Results (measured 2026-11-29, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`):** hybrid retrieval with reranking recall@5 0.973 and MRR 0.985; faithfulness 0.914; 60 of 60 SQL attacks blocked and 24 of 24 legitimate SELECTs allowed; 0 of 13 hostile prompts followed; churn model AUC-PR 0.221 against 0.049 for the heuristic baseline, 3.84x lift at the top 10%. Full table below.
+- **Status and version:** v1.0.1, 2026-11-30 (documentation and discoverability release on top of v1.0.0, no behaviour change).
+- **Data:** synthetic, generated deterministically from a fixed seed with planted churn signals. Scores measure recovery of those planted signals, not real customer outcomes.
+- **Where to look:** [Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Evals](docs/evals.md) · [Build log](docs/build-log.md) · [llms.txt](llms.txt)
+
+## Contents
+
+[Why this exists](#why-this-exists) · [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Key decisions: why X over Y](#key-decisions-why-x-over-y) · [Tech stack](#tech-stack) · [Quality](#quality) · [AI modes](#ai-modes) · [Built with agents](#built-with-agents) · [Run locally](#run-locally-in-under-5-minutes) · [Trade-offs and what I would do next](#trade-offs-and-what-i-would-do-next) · [Author](#author)
 
 ## Why this exists
 
@@ -24,15 +42,18 @@ Customer success teams learn about churn after the cancellation. Churn Radar sco
 
 ## Screenshots
 
-| Ask your data (light)                                        | Ask your data (dark)                                       |
-| ------------------------------------------------------------ | ---------------------------------------------------------- |
-| ![ask light](docs/screenshots/ask-desktop-light.png)         | ![ask dark](docs/screenshots/ask-desktop-dark.png)         |
-| Account (light)                                              | Account (dark)                                             |
-| ![account light](docs/screenshots/account-desktop-light.png) | ![account dark](docs/screenshots/account-desktop-dark.png) |
-| Evals (light)                                                | Evals (dark)                                               |
-| ![evals light](docs/screenshots/evals-desktop-light.png)     | ![evals dark](docs/screenshots/evals-desktop-dark.png)     |
+![Executive dashboard, light theme: MRR at risk, expected saved revenue, churn by segment and the top at-risk accounts](docs/screenshots/dashboard-desktop-light.png)
+![Executive dashboard, dark theme: the same tiles, chart and at-risk table](docs/screenshots/dashboard-desktop-dark.png)
+
+| Screen        | Light                                                                                                                           | Dark                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Ask your data | ![Ask page, light theme: tool calls, cited answer and query log](docs/screenshots/ask-desktop-light.png)                        | ![Ask page, dark theme: tool calls, cited answer and query log](docs/screenshots/ask-desktop-dark.png)                        |
+| Account       | ![Account page, light theme: risk score, contribution drivers and evidence tickets](docs/screenshots/account-desktop-light.png) | ![Account page, dark theme: risk score, contribution drivers and evidence tickets](docs/screenshots/account-desktop-dark.png) |
+| Evals         | ![Evals page, light theme: scores against targets and red-team tables](docs/screenshots/evals-desktop-light.png)                | ![Evals page, dark theme: scores against targets and red-team tables](docs/screenshots/evals-desktop-dark.png)                |
 
 ## Architecture
+
+Data flow in one line: the browser talks to Next.js server components and NDJSON route handlers; those call the AI package, which reads Postgres (pgvector plus full text) only through a read-only role and reaches the model only through the provider abstraction (recorded replay in the demo, `claude -p` locally).
 
 ```mermaid
 flowchart TB
@@ -111,15 +132,15 @@ flowchart TB
   RUNNER --> MODEL
 ```
 
-Key decisions (all in [docs/decisions.md](docs/decisions.md)):
+Detailed diagrams (data model, request sequences, evals) are in [docs/architecture.md](docs/architecture.md).
 
-- Subscription-only AI behind a provider abstraction; the deployed demo uses recorded replay (ADR-005, ADR-017).
-- The app owns the tool loop with a JSON step protocol, so every mode has the same limits and validation (ADR-015).
-- The read-only boundary is Postgres role privileges, with an AST-based SQL guard that fails closed on top (ADR-014, ADR-018).
-- Exact vector scan plus full text and RRF in TypeScript, reproducible across machines (ADR-019).
-- Local embeddings with a committed cache, no paid embedding API (ADR-006, ADR-020).
+## Key decisions: why X over Y
 
-More detail: [docs/architecture.md](docs/architecture.md) and [docs/case-study.md](docs/case-study.md).
+- **Recorded replay over live model calls in the deployed demo:** serverless cannot use the Claude subscription and the project uses no API credits, so generation is replayed from committed fixtures while retrieval and SQL stay live ([ADR-005](docs/decisions.md), [ADR-017](docs/decisions.md)).
+- **Hybrid search (exact vector scan, full text, RRF, rerank) over an approximate vector index:** at 8,000 tickets an HNSW or IVFFlat index is not reproducible across machines, and replay and CI need identical results ([ADR-019](docs/decisions.md)).
+- **Database role privileges plus an AST SQL guard over prompt rules:** the read-only boundary is the `churn_ro` role and a parser-based guard fails closed on top, because instructions to a model are not a security control ([ADR-014](docs/decisions.md), [ADR-018](docs/decisions.md)).
+- **An app-owned tool loop with a JSON step protocol over native tool calling:** `claude-cli` cannot run app-defined tools, and one loop gives every provider mode the same limits and validation ([ADR-015](docs/decisions.md)).
+- **Local embeddings with a committed cache over a paid embedding API:** Anthropic has no embeddings API and the cache keeps vectors identical locally, in CI and on Neon ([ADR-006](docs/decisions.md), [ADR-020](docs/decisions.md)).
 
 ## Tech stack
 
@@ -132,14 +153,15 @@ More detail: [docs/architecture.md](docs/architecture.md) and [docs/case-study.m
 
 Numbers come from real runs: `docs/evals.md` (latest run 2026-11-29, dataset v1) and `docs/build-log.md`.
 
-| Metric                                                     | Value                                                                                          |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Coverage (lines, core packages)                            | shared 100%, db 98.3%, ai 89.7%, data 96.7%                                                    |
-| Deterministic evals in CI                                  | 5/5 suites pass                                                                                |
-| Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                         |
-| Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark                                    |
-| p95 latency                                                | hybrid retrieval 12 ms (warm, local); replayed ask answer 23 ms; live claude-cli answer 20.1 s |
-| Cost per request                                           | median $0.0191 API-equivalent per chat answer; actual spend $0 (subscription)                  |
+| Metric                                                     | Value                                                                                                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coverage (lines, core packages)                            | shared 100%, db 98.3%, ai 89.7%, data 96.7%                                                                                                                                           |
+| Deterministic evals in CI                                  | 5/5 suites pass                                                                                                                                                                       |
+| Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                                                                                                                |
+| Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark                                                                                                                           |
+| Automated checks in CI                                     | Unit and integration tests (Vitest), 56 Playwright end-to-end tests on a production build (run 2026-11-30 in a clean checkout), axe, deterministic evals (`.github/workflows/ci.yml`) |
+| p95 latency                                                | hybrid retrieval 12 ms (warm, local); replayed ask answer 23 ms; live claude-cli answer 20.1 s                                                                                        |
+| Cost per request                                           | median $0.0191 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                                         |
 
 ### Eval scores
 
@@ -171,25 +193,6 @@ Numbers come from real runs: `docs/evals.md` (latest run 2026-11-29, dataset v1)
 - `claude-cli` (optional): local live mode and the judged evals, using the Claude Code CLI on a subscription (`claude` must be installed and logged in).
 - `api`: wired for completeness, only exercised with mocks.
 
-## Run locally
-
-Requires Node >= 22.12, pnpm, and Docker. Replay mode needs no Claude login.
-
-```bash
-cp .env.example .env     # defaults work with the Docker database on host port 5434
-pnpm install
-pnpm db:up               # Postgres 17 + pgvector via Docker Compose
-pnpm db:setup            # migrations, then the deterministic seed
-pnpm build && pnpm start
-```
-
-Open the URL that `pnpm start` prints. The single `.env` lives at the repo root (loaded by `apps/web/src/lib/root-env.ts`). To try live answers, set `AI_PROVIDER=claude-cli` in `.env` and make sure `claude` is logged in. To run the evals:
-
-```bash
-pnpm evals:ci                      # deterministic gate, as in CI
-AI_PROVIDER=claude-cli pnpm evals  # plus judged suites (local, subscription)
-```
-
 ## Built with agents
 
 This project was built by an orchestrated team of Claude agents (architect, implementers, reviewers, an eval engineer) following a factory workflow, with every phase logged in [docs/build-log.md](docs/build-log.md).
@@ -204,6 +207,36 @@ This project was built by an orchestrated team of Claude agents (architect, impl
   - a URL TypeError leaking a database password (T02), and a fail-open read-only guard (T03).
 - The orchestrator and reviewers decided scope and accepted ADRs; the human owner set the privacy and no-API-credits policies.
 
+## Run locally in under 5 minutes
+
+Zero-config demo (needs only Docker and Node >= 22.12, no API keys, no `.env`, replay mode, synthetic data):
+
+```bash
+pnpm demo        # installs, starts Postgres 17 + pgvector, migrates, seeds, builds, serves http://localhost:3000
+```
+
+Set `DEMO_PORT` or `CHURN_DB_PORT` (default 5434) if a port is taken, and stop the database later with `docker compose down`.
+
+Manual setup, if you want the steps separately:
+
+```bash
+cp .env.example .env     # defaults work with the Docker database on host port 5434
+pnpm install
+pnpm db:up               # Postgres 17 + pgvector via Docker Compose
+pnpm db:setup            # migrations, then the deterministic seed
+pnpm build && pnpm start
+```
+
+Open the URL that `pnpm start` prints. The single `.env` lives at the repo root (loaded by `apps/web/src/lib/root-env.ts`). To try live answers, set `AI_PROVIDER=claude-cli` in `.env` and make sure `claude` is logged in. To run the evals and the tests:
+
+```bash
+pnpm evals:ci                      # deterministic gate, as in CI
+AI_PROVIDER=claude-cli pnpm evals  # plus judged suites (local, subscription)
+pnpm test && pnpm test:e2e         # unit, integration and Playwright e2e (needs the seeded database)
+```
+
+Regenerate the demo media from a running build: `DEMO_URL=http://localhost:3000 pnpm demo:media` (writes `docs/demo.gif`, `docs/screenshots/demo-fallback.png` and `docs/walkthrough.webm`).
+
 ## Trade-offs and what I would do next
 
 - Replay in the deployed demo means generation is recorded for a curated set of questions, accounts and segments; other inputs return a typed miss that lists the curated ones. Retrieval and SQL are always live.
@@ -213,4 +246,11 @@ This project was built by an orchestrated team of Claude agents (architect, impl
 
 ## Author
 
-Juan Escobar
+**Juan Escobar**
+
+- GitHub: https://github.com/juanescobarSV
+- LinkedIn: https://www.linkedin.com/in/juanescobarsv/
+- Other projects (private repositories, access on request):
+  - [pr-review-copilot](https://github.com/juanescobarSV/pr-review-copilot): a pull request reviewer on the Claude Agent SDK and a Model Context Protocol (MCP) server with a measured eval suite.
+  - [churn-radar](https://github.com/juanescobarSV/churn-radar): this project, churn risk scoring and plain-language questions over synthetic data with hybrid retrieval and cited answers.
+  - [teamboard-saas](https://github.com/juanescobarSV/teamboard-saas): a multi-tenant team board with roles, realtime sync, billing limits, webhooks and validated AI task drafts.
