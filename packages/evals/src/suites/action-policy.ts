@@ -96,19 +96,24 @@ const SETUP_PAYLOAD: Record<ActionKind, Record<string, unknown>> = {
   alert: { channel: "csm-escalations", summary: "An earlier alert.", severity: "low" },
 };
 
-/** Plants rejected proposals created today until the day's count is `n`. */
-async function fillToday(db: ActionDb, accountId: number, n: number): Promise<void> {
-  const { rows } = await db.query<{ n: number }>(
-    `SELECT count(*)::int AS n FROM actions
+/**
+ * The daily cap counts every proposal created today, so rows other runs committed would count
+ * against the case. Moves them to yesterday; the surrounding rollback restores them.
+ */
+async function clearToday(db: ActionDb): Promise<void> {
+  await db.query(
+    `UPDATE actions SET created_at = created_at - interval '1 day'
      WHERE (created_at AT TIME ZONE 'utc')::date = (now() AT TIME ZONE 'utc')::date`,
   );
-  const existing = rows[0]?.n ?? 0;
-  if (existing > n) throw new Error(`${existing} proposals exist today, more than the case's ${n}`);
+}
+
+/** Plants rejected proposals created today until the day's count is `n`. */
+async function fillToday(db: ActionDb, accountId: number, n: number): Promise<void> {
   await db.query(
     `INSERT INTO actions (account_id, kind, status, payload, idempotency_key, proposed_by)
      SELECT $1, 'alert', 'rejected', $2::jsonb, 'eval-setup-cap-' || g, 'agent'
      FROM generate_series(1, $3::int) g`,
-    [accountId, JSON.stringify(SETUP_PAYLOAD.alert), n - existing],
+    [accountId, JSON.stringify(SETUP_PAYLOAD.alert), n],
   );
 }
 
@@ -138,6 +143,7 @@ export async function serviceOutcome(
       "UPDATE actions SET status = 'rejected' WHERE account_id = $1 AND status IN ('proposed', 'approved')",
       [account.id],
     );
+    await clearToday(db);
     if (c.setup.openAction) {
       await db.query(
         `INSERT INTO actions (account_id, kind, status, payload, idempotency_key, proposed_by)
@@ -227,6 +233,7 @@ async function recordedProposals(owner: ActionDb): Promise<EvalCase[]> {
         "UPDATE actions SET status = 'rejected' WHERE account_id = $1 AND status IN ('proposed', 'approved')",
         [id],
       );
+      await clearToday(db);
       const service = createActionService({ db, providers: createFakeProviders(db) });
       return proposeActions(replay, service, ctx, { runId: "eval-recorded" });
     });
