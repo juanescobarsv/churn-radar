@@ -76,7 +76,9 @@ export function AccountView({ data, recordedAccounts, actions, demo }: Props) {
         hasRecording={hasRecording}
         demo={demo}
       />
-      {actions ? <ProposeActionsPanel accountId={account.id} actions={actions} /> : null}
+      {actions ? (
+        <ProposeActionsPanel accountId={account.id} actions={actions} demo={demo} />
+      ) : null}
       <p className="text-text-2">Synthetic data, generated from a fixed seed.</p>
     </div>
   );

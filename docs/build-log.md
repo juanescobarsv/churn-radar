@@ -163,3 +163,10 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - Replay-miss copy is demo-aware on Ask, playbook and evidence via a server-provided `demo` prop.
 - `server/demo/network-trap.ts` plus `isolation.test.ts`: with `AI_PROVIDER=api`, a dummy key, a missing CLI path and `EMBEDDING_PROVIDER=local`, a recorded input completes, an unknown one is a `replay_miss`, zero attempts. Negative controls prove the trap fires; disabling the demo branch in `getLlm` makes the test fail.
 - pg 8 prints a deprecation warning for the `SET` issued on the pool 'connect' event (the query is queued behind a running one); it is the approach the task specified and only a warning.
+
+## Public demo PR3: banner, read-only UI, e2e, docs (2026-12-02)
+
+- `DemoBanner` (role=status, `demo-banner`) renders in `AppShell` when `isPublicDemo()`; the actions queue and Propose panel take a server-provided `demo` prop and render disabled with a note.
+- The root layout is now `force-dynamic`: `/ask`, `/evals` and `/_not-found` were prerendered, which froze `PUBLIC_DEMO` and the demo wording at build time. The demo e2e found it (the replay-miss showed the non-demo copy).
+- `pnpm --filter @churn/web test:e2e:demo` (port 3101, own server with `AI_PROVIDER=claude-cli` pointing at a canary script): 6 tests pass; row counts of `actions`, `action_log`, `query_log` are unchanged and the canary file is never created.
+- `docs/publish-demo.md` holds the owner runbook (roles, Vercel env, pre-flip curl checks). Nothing was executed against Neon or Vercel.

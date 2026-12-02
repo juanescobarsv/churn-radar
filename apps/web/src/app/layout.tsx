@@ -15,6 +15,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// The shell and the Ask page read PUBLIC_DEMO at request time; a prerendered page would freeze the
+// build-time value.
+export const dynamic = "force-dynamic";
+
 // Only resolves the OG image URL; private deployments are never indexed (X-Robots-Tag).
 const origin = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`

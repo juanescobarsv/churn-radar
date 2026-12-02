@@ -7,6 +7,7 @@ import {
   type View,
 } from "@/features/actions/ActionsView";
 import { QueueStatus } from "@/features/actions/schema";
+import { isPublicDemo } from "@/server/env";
 import { listActions, listLog, listSinks } from "@/features/actions/server";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,9 @@ export default async function ActionsPage({ searchParams }: PageProps<"/actions"
         Proposed actions wait here for a human decision. Approved actions run against local fakes.
       </p>
       <Tabs view={view} status={status} />
-      {view === "queue" ? <QueueList actions={await listActions({ status })} /> : null}
+      {view === "queue" ? (
+        <QueueList actions={await listActions({ status })} demo={isPublicDemo()} />
+      ) : null}
       {view === "log" ? <LogTable log={await listLog()} /> : null}
       {view === "outbox" ? <Outbox sinks={await listSinks()} /> : null}
     </div>

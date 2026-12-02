@@ -19,9 +19,11 @@ const OUTCOME_LABEL = {
 export function ProposeActionsPanel({
   accountId,
   actions,
+  demo = false,
 }: {
   accountId: number;
   actions: ActionView[];
+  demo?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -53,10 +55,15 @@ export function ProposeActionsPanel({
           .
         </p>
         <div>
-          <Button variant="primary" onClick={propose} disabled={busy} data-testid="propose">
+          <Button variant="primary" onClick={propose} disabled={busy || demo} data-testid="propose">
             {busy ? "Drafting..." : "Propose actions"}
           </Button>
         </div>
+        {demo ? (
+          <p className="text-text-2" data-testid="demo-readonly-note">
+            Read-only in the public demo: proposing actions is disabled.
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="text-critical" data-testid="propose-error">
             {error.message}
@@ -85,7 +92,7 @@ export function ProposeActionsPanel({
         {actions.length > 0 ? (
           <ul className="flex flex-col gap-3" data-testid="account-actions">
             {actions.map((a) => (
-              <ActionCard key={a.id} action={a} showAccount={false} />
+              <ActionCard key={a.id} action={a} showAccount={false} demo={demo} />
             ))}
           </ul>
         ) : null}

@@ -67,7 +67,7 @@ export function Tabs({ view, status }: { view: View; status: QueueStatus }) {
   );
 }
 
-export function QueueList({ actions }: { actions: ActionView[] }) {
+export function QueueList({ actions, demo = false }: { actions: ActionView[]; demo?: boolean }) {
   if (actions.length === 0) {
     return (
       <Panel>
@@ -81,7 +81,7 @@ export function QueueList({ actions }: { actions: ActionView[] }) {
   return (
     <ul className="flex flex-col gap-3" data-testid="action-queue">
       {actions.map((a) => (
-        <ActionCard key={a.id} action={a} />
+        <ActionCard key={a.id} action={a} demo={demo} />
       ))}
     </ul>
   );

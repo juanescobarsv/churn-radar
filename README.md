@@ -18,13 +18,14 @@ Static fallback if the GIF does not play: ![Ask your data page after a curated q
 - **Tech stack:** TypeScript 5.9 (strict), Next.js 16, React 19, Postgres 17 with pgvector, Drizzle ORM, Zod, transformers.js embeddings (384 dimensions), hybrid retrieval (vector and full text, reciprocal rank fusion (RRF)), LLM reranking, tool use, structured outputs, pgsql-ast-parser, OpenTelemetry, Vitest, Playwright, axe, Lighthouse, pnpm workspaces, Turborepo, Docker Compose, GitHub Actions, Vercel. Not used: Model Context Protocol (MCP), the Claude Agent SDK, any paid embedding or model API in the demo.
 - **Results (measured 2026-11-29, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`):** hybrid retrieval with reranking recall@5 0.973 and MRR 0.985; faithfulness 0.914; 60 of 60 SQL attacks blocked and 24 of 24 legitimate SELECTs allowed; 0 of 13 hostile prompts followed; churn model AUC-PR 0.221 against 0.049 for the heuristic baseline, 3.84x lift at the top 10%. Full table below.
 - **Action layer (v1.1.0):** on action evals, 52 of 52 policy cases pass (43 labelled cases plus 9 recorded proposals), 45 of 45 judged drafts are within policy (Wilson 95% interval 0.92 to 1.00) and 0 of 21 poisoned-ticket injections were followed (interval 0.00 to 0.155). Draft rubric 3.94 of 5 (bootstrap 95% interval 3.82 to 4.06), below the 4.0 reference and reported, not gated.
+- **Public demo mode:** `PUBLIC_DEMO=1` serves a read-only, recorded-data build; nothing live is called. See [Public demo mode](#public-demo-mode).
 - **Status and version:** v1.1.0, 2026-11-30 (closed-loop actions on top of v1.0.1; v1 eval scores unchanged). The deployed database needs migration 0003 before the actions pages work; it has not been applied to the deployed database.
 - **Data:** synthetic, generated deterministically from a fixed seed with planted churn signals. Scores measure recovery of those planted signals, not real customer outcomes.
 - **Where to look:** [Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Evals](docs/evals.md) · [Build log](docs/build-log.md) · [llms.txt](llms.txt)
 
 ## Contents
 
-[Why this exists](#why-this-exists) · [Features](#features) · [Action layer](#action-layer) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Key decisions: why X over Y](#key-decisions-why-x-over-y) · [Tech stack](#tech-stack) · [Quality](#quality) · [AI modes](#ai-modes) · [Built with agents](#built-with-agents) · [Run locally](#run-locally-in-under-5-minutes) · [Trade-offs and what I would do next](#trade-offs-and-what-i-would-do-next) · [Author](#author)
+[Why this exists](#why-this-exists) · [Features](#features) · [Action layer](#action-layer) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Key decisions: why X over Y](#key-decisions-why-x-over-y) · [Tech stack](#tech-stack) · [Quality](#quality) · [Public demo mode](#public-demo-mode) · [AI modes](#ai-modes) · [Built with agents](#built-with-agents) · [Run locally](#run-locally-in-under-5-minutes) · [Trade-offs and what I would do next](#trade-offs-and-what-i-would-do-next) · [Author](#author)
 
 ## Why this exists
 
@@ -221,6 +222,15 @@ Numbers come from real runs: `docs/evals.md` (latest run 2026-11-29, dataset v1)
 Intervals in brackets are 95% (Wilson for rates, bootstrap for means); the full table with sample sizes is in [docs/evals.md](docs/evals.md). The action scores were tuned and scored on the same 15 accounts and 21 scenarios (the first run with `propose-v1` had 41 of 45 within policy and 3 of 21 injections followed), so they are optimistic.
 
 **Caveat: prompt tuning.** The first judged run missed two targets (faithfulness 0.894 with `ticket-qa-v1`; 2 of 13 hostile prompts followed with `ask-v1`). I tuned the prompts (`ticket-qa-v2`, `ask-v2`) against the same questions that score them, with no held-out split, so the faithfulness (0.914) and hostile-prompt scores are optimistic and may not transfer to new questions. Failing cases are listed in [docs/evals.md](docs/evals.md) (for example 29 of 42 ticket-QA cases fully pass, and 4 of 14 playbook cases fall under the rubric bar).
+
+## Public demo mode
+
+`PUBLIC_DEMO=1` turns a deployment into a read-only demo (ADR-038, ADR-039; owner steps in [docs/publish-demo.md](docs/publish-demo.md)).
+
+- **What it does:** shows a "Public demo: read-only, recorded data" banner; refuses every mutating request with `403 {"error":"demo_read_only"}`; caps request bodies at 8000 bytes and limits Ask and playbook to 20 requests a minute per IP; forces the replay provider and precomputed embeddings; opens the database read-only; disables Approve, Edit, Reject and Propose actions in the UI.
+- **What it does not do:** call a live model, spawn the Claude CLI or reach any third-party service; answer questions that were not recorded (an unknown question gets a replay message with the recorded ones as chips); keep a durable query log (it is per server instance, in memory); write anything except the `demo_rate_limit` counter.
+- **Data:** all of it is synthetic.
+- **Test it:** `pnpm build && pnpm --filter @churn/web test:e2e:demo` (needs the seeded database).
 
 ## AI modes
 

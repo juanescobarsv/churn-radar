@@ -134,9 +134,11 @@ type Mode = "view" | "edit" | "reject";
 export function ActionCard({
   action,
   showAccount = true,
+  demo = false,
 }: {
   action: ActionView;
   showAccount?: boolean;
+  demo?: boolean;
 }) {
   const router = useRouter();
   const uid = useId();
@@ -224,21 +226,26 @@ export function ActionCard({
       <Failure error={error} />
 
       {open && mode === "view" ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
-            disabled={busy}
+            disabled={busy || demo}
             onClick={() => run(() => approveAction(action.id))}
             data-testid="approve"
           >
             Approve
           </Button>
-          <Button disabled={busy} onClick={() => setMode("edit")} data-testid="edit">
+          <Button disabled={busy || demo} onClick={() => setMode("edit")} data-testid="edit">
             Edit
           </Button>
-          <Button disabled={busy} onClick={() => setMode("reject")} data-testid="reject">
+          <Button disabled={busy || demo} onClick={() => setMode("reject")} data-testid="reject">
             Reject
           </Button>
+          {demo ? (
+            <span className="text-text-2" data-testid="demo-readonly-note">
+              Read-only in the public demo: nothing can be approved, edited or rejected.
+            </span>
+          ) : null}
         </div>
       ) : null}
     </li>
