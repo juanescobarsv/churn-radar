@@ -22,6 +22,7 @@ vi.mock("@/server/db", () => ({
   getOwnerPool: () => ({
     query: async () => ({ rows: [{ reference_date: "2026-01-01" }] }),
   }),
+  getLogPool: () => ({ query: async () => ({}) }),
   getReadonlyPool: () => ({}),
   getReferenceDate: async () => "2026-01-01",
 }));

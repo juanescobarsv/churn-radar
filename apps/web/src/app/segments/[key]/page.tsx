@@ -1,5 +1,6 @@
 import { Segment } from "@churn/shared/domain";
 import { notFound } from "next/navigation";
+import { isPublicDemo } from "@/server/env";
 import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/shell/PageSkeletons";
 import { RECORDED_ACCOUNTS, RECORDED_SEGMENTS, loadSegmentPage } from "@/features/accounts/server";
@@ -21,6 +22,7 @@ async function SegmentContent({ segment }: { segment: Segment }) {
       data={data}
       recordedAccounts={RECORDED_ACCOUNTS}
       hasRecording={RECORDED_SEGMENTS.includes(segment)}
+      demo={isPublicDemo()}
     />
   );
 }

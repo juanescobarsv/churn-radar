@@ -38,16 +38,24 @@ type Props = {
   /** A recording exists for the thing that was requested. */
   hasRecording: boolean;
   onUseRecorded: () => void;
+  /** Public demo: replace the replay-mode wording (server-provided, never read from the client env). */
+  demo?: boolean;
 };
 
 /** A replay miss shows the replay notice; every other typed error is an ErrorState. */
-export function StreamError({ error, recordedAccounts, hasRecording, onUseRecorded }: Props) {
+export function StreamError({ error, recordedAccounts, hasRecording, onUseRecorded, demo }: Props) {
   if (error.code === "replay_miss") {
     return (
       <div data-testid="replay-notice">
         <EmptyState
-          title="Replay mode: no recorded answer for this input"
-          description="The deployed demo replays recorded model output and never calls a model. Open one of the recorded accounts or segments instead."
+          title={
+            demo ? "No recording for this input" : "Replay mode: no recorded answer for this input"
+          }
+          description={
+            demo
+              ? "This public demo replays recorded examples; it never calls a model. Pick one of these."
+              : "The deployed demo replays recorded model output and never calls a model. Open one of the recorded accounts or segments instead."
+          }
           action={
             <div className="flex flex-wrap justify-center gap-2 text-label">
               {recordedAccounts.slice(0, SHOWN_RECORDED).map((id) => (

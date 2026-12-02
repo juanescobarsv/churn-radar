@@ -1,3 +1,4 @@
+import { isPublicDemo } from "@/server/env";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DetailSkeleton } from "@/components/shell/PageSkeletons";
@@ -17,7 +18,14 @@ async function AccountContent({ id }: { id: number }) {
   const data = await loadAccountPage(id);
   if (!data) notFound();
   const actions = await listActions({ accountId: id });
-  return <AccountView data={data} recordedAccounts={RECORDED_ACCOUNTS} actions={actions} />;
+  return (
+    <AccountView
+      data={data}
+      recordedAccounts={RECORDED_ACCOUNTS}
+      actions={actions}
+      demo={isPublicDemo()}
+    />
+  );
 }
 
 // The cheap checks run before the first Suspense boundary, so an unknown account still answers

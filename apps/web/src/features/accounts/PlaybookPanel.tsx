@@ -15,6 +15,7 @@ type Props = {
   scope: PlaybookScope;
   recordedAccounts: readonly number[];
   hasRecording: boolean;
+  demo?: boolean;
 };
 
 const OWNER_LABEL: Record<string, string> = {
@@ -122,7 +123,7 @@ export function PlaybookResult({ state }: { state: PlaybookState }) {
 }
 
 /** Explicit "Generate playbook" action; renders the NDJSON stream section by section. */
-export function PlaybookPanel({ scope, recordedAccounts, hasRecording }: Props) {
+export function PlaybookPanel({ scope, recordedAccounts, hasRecording, demo }: Props) {
   const { state, run } = usePlaybookStream();
   const label = scope.type === "account" ? "account" : "segment";
   const start = (useRecorded = false) => {
@@ -157,6 +158,7 @@ export function PlaybookPanel({ scope, recordedAccounts, hasRecording }: Props) 
               error={state.error}
               recordedAccounts={recordedAccounts}
               hasRecording={hasRecording}
+              demo={demo}
               onUseRecorded={() => start(true)}
             />
           ) : null}

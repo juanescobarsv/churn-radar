@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { ToolContext } from "@churn/ai/tools/context";
 import { churnBySegment, getKpis, mrrTrend, topAtRisk } from "@churn/ai/tools/dispatch";
 import type { ToolName, ToolOutput, ToolResult } from "@churn/shared/tools";
-import { getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
+import { getLogPool, getReadonlyPool, getReferenceDate } from "@/server/db";
 
 export type DashboardData = {
   referenceDate: string;
@@ -34,7 +34,7 @@ export async function loadDashboard(): Promise<DashboardLoad> {
     if (!referenceDate) return { status: "empty" };
     const ctx: ToolContext = {
       ro: getReadonlyPool(),
-      log: getOwnerPool(),
+      log: getLogPool(),
       // The four dashboard tools never embed; fail loudly if that ever changes.
       embeddings: {
         name: "fake",

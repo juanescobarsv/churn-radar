@@ -4,7 +4,9 @@ import type { LlmProvider } from "@churn/ai/llm/types";
 import type { StreamEvent } from "@churn/shared/stream";
 import { z } from "zod";
 import { getEmbeddings, getLlm } from "@/server/ai";
-import { getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
+import { getLogPool, getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
+import { isPublicDemo } from "@/server/env";
+import { getMemoryLog } from "@/server/demo/memory-log";
 import { MAX_QUESTION_LENGTH } from "./limits";
 import type { QueryLogRow } from "./types";
 
@@ -47,7 +49,7 @@ export async function askEvents(
         signal: controller.signal,
         tools: {
           ro: getReadonlyPool(),
-          log: getOwnerPool(),
+          log: getLogPool(),
           embeddings: getEmbeddings(),
           referenceDate,
         },
@@ -69,6 +71,7 @@ export async function askEvents(
 
 /** The `query_log` rows of one request, oldest first. */
 export async function readQueryLog(requestId: string): Promise<QueryLogRow[]> {
+  if (isPublicDemo()) return getMemoryLog().rows(requestId);
   const res = await getOwnerPool().query<{
     id: string | number;
     tool: string;

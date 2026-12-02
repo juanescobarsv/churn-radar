@@ -156,3 +156,10 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - Rate limit: 20 per 60 s per IP on `/api/ask` and `/api/playbook`; migration 0004 adds `demo_rate_limit`; Postgres upsert tested against the test DB, in-memory fallback tested. The old-window DELETE is best effort and needs the DELETE grant on that table.
 - Checked on the production build with `PUBLIC_DEMO=1`: propose and approve return 403 `demo_read_only`, `GET /api/ai-usage` 200, an unlisted `/api` path 403, a `next-action` POST 403, a 9000-byte body 413, the 21st ask from one IP 429 with `Retry-After`.
 - Error audit: the one leak was `proposeActions` returning the raw `err.message` of a non-curated error (a driver error can carry a host or connection string) to `POST /api/actions/propose`; it now returns "The proposal failed." for anything but `ActionError` and `LlmError`. `error.tsx`, `global-error.tsx`, the route catch blocks and the NDJSON error events already return fixed text.
+
+## Public demo PR2: isolation (2026-12-02)
+
+- `getLlm` and `getEmbeddings` are fixed to replay and precomputed in demo mode; `createOwnerPool(url, max, { readOnly })` sets a read-only session per client (db test: write gives 25006); tools log to `server/demo/memory-log.ts`.
+- Replay-miss copy is demo-aware on Ask, playbook and evidence via a server-provided `demo` prop.
+- `server/demo/network-trap.ts` plus `isolation.test.ts`: with `AI_PROVIDER=api`, a dummy key, a missing CLI path and `EMBEDDING_PROVIDER=local`, a recorded input completes, an unknown one is a `replay_miss`, zero attempts. Negative controls prove the trap fires; disabling the demo branch in `getLlm` makes the test fail.
+- pg 8 prints a deprecation warning for the `SET` issued on the pool 'connect' event (the query is queued behind a running one); it is the approach the task specified and only a warning.

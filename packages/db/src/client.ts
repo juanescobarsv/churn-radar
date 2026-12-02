@@ -33,8 +33,16 @@ export function assertReadonlyUrl(url: string): void {
 }
 
 /** Pool for the owner role: migrations, seed and the app's own log tables. Never runs tool queries. */
-export function createOwnerPool(url: string, max = 5): pg.Pool {
-  return withErrorHandler(new pg.Pool({ connectionString: url, max }));
+export function createOwnerPool(url: string, max = 5, opts: { readOnly?: boolean } = {}): pg.Pool {
+  const pool = withErrorHandler(new pg.Pool({ connectionString: url, max }));
+  if (opts.readOnly) {
+    // A session setting, not the startup `options` parameter, which Neon's pooler rejects.
+    // pg queues this ahead of the caller's first query on the new client.
+    pool.on("connect", (client) => {
+      client.query("SET default_transaction_read_only = on").catch(() => client.end());
+    });
+  }
+  return pool;
 }
 
 /** An idle-client error on a pool is otherwise an unhandled 'error' event that kills the process. */

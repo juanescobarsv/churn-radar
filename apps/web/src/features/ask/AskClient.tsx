@@ -27,7 +27,14 @@ const LogResponse = z.object({
 
 type Phase = "idle" | "running" | "finished";
 
-export function AskClient({ questions }: { questions: readonly string[] }) {
+export function AskClient({
+  questions,
+  demo = false,
+}: {
+  questions: readonly string[];
+  /** Public demo wording, provided by the server page. */
+  demo?: boolean;
+}) {
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
   const [state, setState] = useState<AskState>(initialAskState);
@@ -182,8 +189,9 @@ export function AskClient({ questions }: { questions: readonly string[] }) {
             <Panel title="Replay notice">
               <div data-testid="replay-miss" className="flex flex-col gap-3">
                 <p className="text-text">
-                  This deployment replays recorded answers, and this question has no recording. Pick
-                  one of the curated questions instead.
+                  {demo
+                    ? "This public demo replays recorded examples; it never calls a model. Pick one of these."
+                    : "This deployment replays recorded answers, and this question has no recording. Pick one of the curated questions instead."}
                 </p>
                 <ul className="flex flex-wrap gap-2">
                   {chips.map((q) => (

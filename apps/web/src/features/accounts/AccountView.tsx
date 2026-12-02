@@ -15,9 +15,10 @@ type Props = {
   recordedAccounts: readonly number[];
   /** This account's actions; omit to hide the Propose actions panel. */
   actions?: ActionView[];
+  demo?: boolean;
 };
 
-export function AccountView({ data, recordedAccounts, actions }: Props) {
+export function AccountView({ data, recordedAccounts, actions, demo }: Props) {
   const { detail, evidence, belowFloor } = data;
   const { account, score } = detail;
   const hasRecording = recordedAccounts.includes(account.id);
@@ -67,11 +68,13 @@ export function AccountView({ data, recordedAccounts, actions }: Props) {
         belowFloor={belowFloor}
         recordedAccounts={recordedAccounts}
         hasRecording={hasRecording}
+        demo={demo}
       />
       <PlaybookPanel
         scope={{ type: "account", id: account.id }}
         recordedAccounts={recordedAccounts}
         hasRecording={hasRecording}
+        demo={demo}
       />
       {actions ? <ProposeActionsPanel accountId={account.id} actions={actions} /> : null}
       <p className="text-text-2">Synthetic data, generated from a fixed seed.</p>

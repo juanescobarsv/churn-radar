@@ -37,9 +37,14 @@ const columns: Column<Row>[] = [
   },
 ];
 
-type Props = { data: SegmentPageData; recordedAccounts: readonly number[]; hasRecording: boolean };
+type Props = {
+  data: SegmentPageData;
+  recordedAccounts: readonly number[];
+  hasRecording: boolean;
+  demo?: boolean;
+};
 
-export function SegmentView({ data, hasRecording, recordedAccounts }: Props) {
+export function SegmentView({ data, hasRecording, recordedAccounts, demo }: Props) {
   const { summary, top, key } = data;
   return (
     <div className="flex flex-col gap-4">
@@ -77,6 +82,7 @@ export function SegmentView({ data, hasRecording, recordedAccounts }: Props) {
         scope={{ type: "segment", key }}
         recordedAccounts={recordedAccounts}
         hasRecording={hasRecording}
+        demo={demo}
       />
       <p className="text-text-2">Synthetic data, generated from a fixed seed.</p>
     </div>

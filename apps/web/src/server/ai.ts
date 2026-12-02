@@ -15,7 +15,7 @@ import {
 } from "@churn/ai/ops/budget";
 import { createDbSink, withAccounting } from "@churn/ai/ops/accounting";
 import { getDb, getOwnerPool } from "./db";
-import { getEnv } from "./env";
+import { getEnv, isPublicDemo } from "./env";
 
 /** Daily limits from the validated env (calls per bucket, estimated USD). */
 export function budgetLimits(): BudgetLimits {
@@ -45,6 +45,10 @@ export interface GetLlmOptions {
 /** The configured LLM provider, wrapped with accounting. Replay is the default. */
 export function getLlm(options: GetLlmOptions = {}): LlmProvider {
   const env = getEnv();
+  // Public demo: recorded answers only, whatever the provider settings say (ADR-038).
+  if (isPublicDemo()) {
+    return createProvider("replay", { replay: { chunkDelayMs: env.REPLAY_CHUNK_DELAY_MS } });
+  }
   registerLiveProviders();
   const live = env.AI_PROVIDER !== "replay" && !options.forceReplay;
   if (live && !env.DATABASE_URL) {
@@ -77,6 +81,8 @@ export function getLlm(options: GetLlmOptions = {}): LlmProvider {
  * lookup (one fixed parameterized SELECT) runs on the owner pool (ADR-032).
  */
 export function getEmbeddings(): EmbeddingProvider {
+  // The local provider downloads a model from huggingface.co; the demo never does.
+  if (isPublicDemo()) return createPrecomputedEmbeddingProvider(getOwnerPool());
   switch (getEnv().EMBEDDING_PROVIDER) {
     case "fake":
       return createFakeEmbeddingProvider();

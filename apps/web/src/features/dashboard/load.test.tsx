@@ -8,6 +8,7 @@ const { ownerQuery, tools } = vi.hoisted(() => ({
 vi.mock("@churn/ai/tools/dispatch", () => tools);
 vi.mock("@/server/db", () => ({
   getOwnerPool: () => ({ query: ownerQuery }),
+  getLogPool: () => ({ query: vi.fn() }),
   getReadonlyPool: () => ({}),
   getReferenceDate: async () => {
     const res = (await ownerQuery("reference date")) as { rows: { d: string }[] };

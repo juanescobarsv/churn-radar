@@ -1,4 +1,5 @@
 import { CURATED_QUESTIONS } from "@churn/ai/record/curated";
+import { isPublicDemo } from "@/server/env";
 import { AskClient } from "@/features/ask/AskClient";
 
 export const metadata = { title: "Ask your data" };
@@ -11,7 +12,7 @@ export default function AskPage() {
         Questions run through typed tools on a read-only role. The model never writes SQL that runs
         as written, and ticket text is treated as data. All data is synthetic.
       </p>
-      <AskClient questions={CURATED_QUESTIONS} />
+      <AskClient questions={CURATED_QUESTIONS} demo={isPublicDemo()} />
     </div>
   );
 }

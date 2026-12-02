@@ -4,6 +4,7 @@
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (!process.env.OTEL_EXPORTER_OTLP_ENDPOINT) return;
+  if (process.env.PUBLIC_DEMO === "1") return; // the public demo makes no outbound calls
   const { NodeTracerProvider, BatchSpanProcessor } = await import("@opentelemetry/sdk-trace-node");
   const { OTLPTraceExporter } = await import("@opentelemetry/exporter-trace-otlp-http");
   // The exporter reads OTEL_EXPORTER_OTLP_ENDPOINT itself and appends /v1/traces.

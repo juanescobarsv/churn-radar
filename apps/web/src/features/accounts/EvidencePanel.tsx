@@ -13,6 +13,7 @@ type Props = {
   belowFloor: boolean;
   recordedAccounts: readonly number[];
   hasRecording: boolean;
+  demo?: boolean;
 };
 
 /** Adjacent citations (`T-01T-02`) would run together; put a space between them. */
@@ -53,6 +54,7 @@ export function EvidencePanel({
   belowFloor,
   recordedAccounts,
   hasRecording,
+  demo,
 }: Props) {
   const { state, run } = usePlaybookStream();
   const summarize = (useRecorded = false) =>
@@ -104,6 +106,7 @@ export function EvidencePanel({
               error={state.error}
               recordedAccounts={recordedAccounts}
               hasRecording={hasRecording}
+              demo={demo}
               onUseRecorded={() => summarize(true)}
             />
           ) : null}

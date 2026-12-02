@@ -14,7 +14,7 @@ import type { StreamErrorCode, StreamEvent } from "@churn/shared/stream";
 import type { ToolOutput } from "@churn/shared/tools";
 import { z } from "zod";
 import { getEmbeddings, getLlm } from "@/server/ai";
-import { getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
+import { getLogPool, getOwnerPool, getReadonlyPool, getReferenceDate } from "@/server/db";
 import type { EvidenceTicket, PlaybookRequest } from "./schema";
 
 // All server wiring for the account and segment pages lives here: providers, pools, mapping of
@@ -39,7 +39,7 @@ async function baseCtx(): Promise<BaseCtx | null> {
   if (!referenceDate) return null;
   return {
     ro: getReadonlyPool(),
-    log: getOwnerPool(),
+    log: getLogPool(),
     embeddings: getEmbeddings(),
     referenceDate,
   };

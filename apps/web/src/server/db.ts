@@ -1,7 +1,9 @@
 import "server-only";
 import { createDb, createOwnerPool, createReadonlyPool, type Db } from "@churn/db";
+import type { LogPoolLike } from "@churn/ai/guard/query-log";
 import type { Pool } from "pg";
-import { getEnv } from "./env";
+import { getEnv, isPublicDemo } from "./env";
+import { getMemoryLog } from "./demo/memory-log";
 
 let owner: Pool | undefined;
 let readonly: Pool | undefined;
@@ -11,8 +13,14 @@ let db: Db | undefined;
 export function getOwnerPool(): Pool {
   const url = getEnv().DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
-  owner ??= createOwnerPool(url); // pool 'error' events are handled inside createOwnerPool
+  // The public demo's owner pool cannot write (ADR-038). Pool 'error' events are handled inside.
+  owner ??= createOwnerPool(url, 5, { readOnly: isPublicDemo() });
   return owner;
+}
+
+/** Where tools write `query_log`: the owner pool, or an in-memory buffer in the read-only demo. */
+export function getLogPool(): LogPoolLike {
+  return isPublicDemo() ? getMemoryLog() : getOwnerPool();
 }
 
 /** Read-only pool (`churn_ro`) for retrieval and tools. Never falls back to the owner URL. */
