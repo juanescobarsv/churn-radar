@@ -170,3 +170,8 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - The root layout is now `force-dynamic`: `/ask`, `/evals` and `/_not-found` were prerendered, which froze `PUBLIC_DEMO` and the demo wording at build time. The demo e2e found it (the replay-miss showed the non-demo copy).
 - `pnpm --filter @churn/web test:e2e:demo` (port 3101, own server with `AI_PROVIDER=claude-cli` pointing at a canary script): 6 tests pass; row counts of `actions`, `action_log`, `query_log` are unchanged and the canary file is never created.
 - `docs/publish-demo.md` holds the owner runbook (roles, Vercel env, pre-flip curl checks). Nothing was executed against Neon or Vercel.
+
+### Public demo mode: done (2026-12-02)
+
+- PRs #34 (guard, limits), #35 (replay only, read-only DB session, in-memory log), #36 (banner, e2e, runbook) merged on local gates; Actions is billing-blocked. Reviews: code-reviewer on each, security-reviewer on #34. One fix loop on #36: the e2e canary could not reach the CLI child env, now fixed with a control check.
+- Not verified: behaviour on Neon and Vercel (pooler handling of the read-only SET, x-forwarded-for trust). The owner runs docs/publish-demo.md; nothing was deployed or changed in Vercel, Neon or GitHub.
