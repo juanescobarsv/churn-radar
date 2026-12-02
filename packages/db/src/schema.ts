@@ -250,6 +250,17 @@ export const dailyBudget = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.bucket] })],
 );
 
+/** Per-IP request counter for the public demo. `key` is a sha256 hash, never a raw address. */
+export const demoRateLimit = pgTable(
+  "demo_rate_limit",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
+);
+
 export const actions = pgTable(
   "actions",
   {
@@ -371,6 +382,7 @@ export const BASE_TABLES = [
   "email_outbox",
   "discount_codes",
   "alert_sink",
+  "demo_rate_limit",
 ] as const;
 
 /** Base tables the read-only role may SELECT (migration 0003). It has no write grant anywhere. */

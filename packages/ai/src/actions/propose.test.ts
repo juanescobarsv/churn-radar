@@ -244,6 +244,18 @@ describe("proposeActions", () => {
   );
 
   it(
+    "hides the message of a non-curated error",
+    async () => {
+      const llm = createFakeProvider([json(REPLIES.draft_retention_email)]);
+      const { service } = fakeService(() => new Error("connect ECONNREFUSED db.internal:5432"));
+      const out = await proposeActions(llm, service, ctx, { runId: "r3" });
+      const failed = out.find((o) => o.status === "failed");
+      expect(failed).toMatchObject({ message: "The proposal failed." });
+    },
+    T,
+  );
+
+  it(
     "rethrows when the signal is aborted",
     async () => {
       const ac = new AbortController();

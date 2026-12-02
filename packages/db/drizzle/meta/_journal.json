@@ -29,6 +29,13 @@
       "when": 1796053692250,
       "tag": "0003_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796250769858,
+      "tag": "0004_demo_rate_limit",
+      "breakpoints": true
     }
   ]
 }

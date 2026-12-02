@@ -39,6 +39,7 @@ const positiveInt = (fallback: number) => z.coerce.number().int().nonnegative().
 const schema = z.object({
   DATABASE_URL: postgresUrl.optional(),
   DATABASE_URL_READONLY: readonlyUrl("DATABASE_URL_READONLY").optional(),
+  DATABASE_URL_RATELIMIT: postgresUrl.optional(),
   DATABASE_URL_TEST: postgresUrl.optional(),
   DATABASE_URL_TEST_READONLY: readonlyUrl("DATABASE_URL_TEST_READONLY").optional(),
 
@@ -60,6 +61,7 @@ const schema = z.object({
 
   OTEL_EXPORTER_OTLP_ENDPOINT: z.string().url().optional(),
   SEED_ALLOW_REMOTE: z.enum(["0", "1"]).default("0"),
+  PUBLIC_DEMO: z.enum(["0", "1"]).default("0"),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -75,6 +77,11 @@ let cached: Env | undefined;
 export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;
+}
+
+/** True when the deployment is the public read-only demo (ADR-038). */
+export function isPublicDemo(): boolean {
+  return getEnv().PUBLIC_DEMO === "1";
 }
 
 /** Test hook: forget the cached parse. */

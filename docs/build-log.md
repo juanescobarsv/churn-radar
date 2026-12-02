@@ -148,3 +148,11 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - `docs/case-study.md`: closed-loop actions section and a Domain logic section grounded in `signals.ts`, `features.ts`, `models.ts`, `business.ts` and the dashboard params. It states that there is no sentiment model and no per-segment save rate.
 - `llms.txt` and root `package.json` moved to 1.1.0 (workspace packages carry their own 0.x versions and were left alone). `docs/evals.md` is generated and already holds the T26 rows, so it is unchanged.
 - Deploy note: the deployed database needs migration 0003; it was not run. Real integrations are described as a future one-step change behind the provider interfaces and contract suite. No tag, no merge.
+
+### Public demo guard (PR 1 of 3, 2026-12-02)
+
+- `PUBLIC_DEMO` and `DATABASE_URL_RATELIMIT` added to the env schema and `.env.example`; `isPublicDemo()` exported. `apps/web/src/proxy.ts` is a no-op when the mode is off.
+- Guard policy is pure (`server/demo/policy.ts`): deny by default under `/api` with a six-entry allowlist, `next-action` refused, 8000-byte body cap, case, slash and percent-encoding normalised. A test globs every `app/api/**/route.ts` and fails when a route is not in its outcome table.
+- Rate limit: 20 per 60 s per IP on `/api/ask` and `/api/playbook`; migration 0004 adds `demo_rate_limit`; Postgres upsert tested against the test DB, in-memory fallback tested. The old-window DELETE is best effort and needs the DELETE grant on that table.
+- Checked on the production build with `PUBLIC_DEMO=1`: propose and approve return 403 `demo_read_only`, `GET /api/ai-usage` 200, an unlisted `/api` path 403, a `next-action` POST 403, a 9000-byte body 413, the 21st ask from one IP 429 with `Retry-After`.
+- Error audit: the one leak was `proposeActions` returning the raw `err.message` of a non-curated error (a driver error can carry a host or connection string) to `POST /api/actions/propose`; it now returns "The proposal failed." for anything but `ActionError` and `LlmError`. `error.tsx`, `global-error.tsx`, the route catch blocks and the NDJSON error events already return fixed text.

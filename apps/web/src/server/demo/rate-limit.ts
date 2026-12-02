@@ -1,0 +1,106 @@
+import { createHash } from "node:crypto";
+import { createOwnerPool } from "@churn/db";
+import type { Pool } from "pg";
+import { DEMO_RATE_LIMIT } from "./policy";
+
+export interface RateResult {
+  allowed: boolean;
+  retryAfterSec: number;
+}
+
+const MAX_MEMORY_KEYS = 5_000;
+const PG_TIMEOUT_MS = 1_500;
+const memory = new Map<string, { windowStart: number; count: number }>();
+
+/** Raw addresses are never stored or logged: only this digest is. */
+export function ipKey(headers: Pick<Headers, "get">): string {
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip = forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+  return createHash("sha256").update(ip).digest("hex");
+}
+
+function windowOf(now: number): number {
+  return now - (now % DEMO_RATE_LIMIT.windowMs);
+}
+
+function result(count: number, windowStart: number, now: number): RateResult {
+  const retryAfterSec = Math.max(
+    1,
+    Math.ceil((windowStart + DEMO_RATE_LIMIT.windowMs - now) / 1000),
+  );
+  return { allowed: count <= DEMO_RATE_LIMIT.max, retryAfterSec };
+}
+
+export function consumeMemory(key: string, now: number): RateResult {
+  const windowStart = windowOf(now);
+  const entry = memory.get(key);
+  const count = entry?.windowStart === windowStart ? entry.count + 1 : 1;
+  if (entry === undefined && memory.size >= MAX_MEMORY_KEYS) {
+    for (const [k, v] of memory) if (v.windowStart !== windowStart) memory.delete(k);
+    // Still full of live windows: drop the oldest insertion so the map stays bounded.
+    if (memory.size >= MAX_MEMORY_KEYS) memory.delete(memory.keys().next().value as string);
+  }
+  memory.set(key, { windowStart, count });
+  return result(count, windowStart, now);
+}
+
+/** Atomic upsert on the counter table. The role behind `pool` may touch only that table. */
+export async function consumePostgres(
+  pool: Pick<Pool, "query">,
+  key: string,
+  now: number,
+): Promise<RateResult> {
+  const windowStart = windowOf(now);
+  const { rows } = await pool.query<{ count: number }>(
+    `INSERT INTO demo_rate_limit (key, window_start, count) VALUES ($1, $2, 1)
+     ON CONFLICT (key, window_start) DO UPDATE SET count = demo_rate_limit.count + 1
+     RETURNING count`,
+    [key, new Date(windowStart)],
+  );
+  if (Math.random() < 0.01) {
+    // Needs the DELETE grant; without it the old rows stay and the error is ignored.
+    void Promise.resolve(
+      pool.query("DELETE FROM demo_rate_limit WHERE window_start < $1", [
+        new Date(now - 3_600_000),
+      ]),
+    ).catch(() => undefined);
+  }
+  return result(rows[0]?.count ?? Number.POSITIVE_INFINITY, windowStart, now);
+}
+
+let pool: Pool | undefined;
+let warned = false;
+
+/** Postgres counter when `url` is set; any failure falls back to the in-memory window and is logged once. */
+export async function checkRateLimit(
+  key: string,
+  url: string | undefined,
+  now = Date.now(),
+): Promise<RateResult> {
+  if (url) {
+    try {
+      pool ??= createOwnerPool(url, 2);
+      return await Promise.race([
+        consumePostgres(pool, key, now),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("rate limit store timeout")), PG_TIMEOUT_MS).unref(),
+        ),
+      ]);
+    } catch (err) {
+      if (!warned) {
+        warned = true;
+        console.warn(
+          "demo rate limiter: postgres failed, using memory",
+          (err as { code?: string }).code,
+        );
+      }
+    }
+  }
+  return consumeMemory(key, now);
+}
+
+/** Test hook. */
+export function resetRateLimitMemory(): void {
+  memory.clear();
+  warned = false;
+}

@@ -19,6 +19,14 @@ import { ActionError, type ActionRecord, type ActionService } from "./service.js
 /** What the model may write for an email. The recipient comes from the account, never the model. */
 const EmailDraft = EmailPayload.omit({ to_contact: true });
 
+/** Only errors this repo writes carry a client-safe message; a driver error can hold a connection string. */
+function curatedMessage(err: unknown): string {
+  if (err instanceof ActionError || (err instanceof Error && err.name === "LlmError")) {
+    return err.message;
+  }
+  return "The proposal failed.";
+}
+
 export const PROPOSAL_TOOLS = {
   draft_retention_email: { kind: "email", schema: EmailDraft },
   propose_discount: { kind: "discount", schema: DiscountPayload },
@@ -162,7 +170,7 @@ export async function proposeActions(
         outcomes.push({
           tool,
           status: "failed",
-          message: err instanceof Error ? err.message : String(err),
+          message: curatedMessage(err),
         });
       }
     }
