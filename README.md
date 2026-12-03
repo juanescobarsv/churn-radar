@@ -292,6 +292,10 @@ Regenerate the demo media from a running build: `DEMO_URL=http://localhost:3000 
 - No held-out split for prompt tuning. Next step: a separate test set and a second judge model.
 - The evals measure recovery of planted signals on synthetic data. A real pilot would need real labelled outcomes.
 
+## Pull request history
+
+The written trail of every merged pull request is in [docs/pr-history.md](docs/pr-history.md).
+
 ## Author
 
 **Juan Escobar**
