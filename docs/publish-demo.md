@@ -1,6 +1,6 @@
 # Publishing the public demo (owner runbook)
 
-Commands only. Nothing here has been executed. The repo visibility, Deployment Protection and the decision to go public are yours; this document does not change either. All data is synthetic.
+Commands only. Nothing here has been executed. The repository is now public and the demo is live at https://churn-radar-sigma.vercel.app; this runbook records how it was set up. All data is synthetic.
 
 Design: ADR-038 (proxy guard) and ADR-039 (isolation). "No writes" has one exception: the `demo_rate_limit` counter table, written through the `churn_rl` role.
 
@@ -48,9 +48,9 @@ vercel env add EMBEDDING_PROVIDER production         # precomputed
 
 Do not set `ANTHROPIC_API_KEY_DEMO` or `OTEL_EXPORTER_OTLP_ENDPOINT`. The per-IP limit reads `x-forwarded-for`, which is only trustworthy behind Vercel's edge; do not run the demo mode behind another proxy.
 
-## 3. Visibility and protection (yours)
+## 3. Visibility and protection (done)
 
-Making the repo or the deployment public is the owner's decision and is not scripted here. Deployment Protection stays on until you decide otherwise. Before any change, run these against the deployment URL (add the protection bypass header if protection is still on):
+The repository and the deployment are public (Deployment Protection is off). To re-check the demo guard, run these against the deployment URL:
 
 ```sh
 URL=https://<deployment>

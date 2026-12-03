@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/juanescobarsv/churn-radar/actions/workflows/ci.yml/badge.svg) ![version](https://img.shields.io/badge/version-1.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![data](https://img.shields.io/badge/data-synthetic-orange)
 
-> **Private project.** This repository is private and so is the live demo: it is a protected Vercel deployment (Deployment Protection on every deployment), so there is no public URL to share. The GIF, the walkthrough video and the screenshots below show it, and `pnpm demo` runs it on your machine.
+> **Public repository.** Live demo: https://churn-radar-sigma.vercel.app (public, read-only demo of recorded data, no live AI calls; the app shows the banner "Public demo: read-only, recorded data"). The GIF, the walkthrough video and the screenshots below show it, and `pnpm demo` runs it on your machine.
 
 ![Demo GIF, 9 seconds: the at-risk dashboard, an account page with a cited evidence summary, the Ask page answering "Why are Growth-plan accounts churning this quarter?" from tool calls and tickets, a refused prompt injection, and the evals page in dark theme](docs/demo.gif)
 
@@ -60,7 +60,7 @@ Data flow in one line: the browser talks to Next.js server components and NDJSON
 
 ```mermaid
 flowchart TB
-  subgraph CLIENT["Browser (behind Vercel Deployment Protection)"]
+  subgraph CLIENT["Browser (public read-only demo)"]
     UI["Precision Console UI<br/>server-rendered pages and client islands"]
   end
 
@@ -302,7 +302,13 @@ The written trail of every merged pull request is in [docs/pr-history.md](docs/p
 
 - GitHub: https://github.com/juanescobarSV
 - LinkedIn: https://www.linkedin.com/in/juanescobarsv/
-- Other projects (private repositories, access on request):
-  - [pr-review-copilot](https://github.com/juanescobarSV/pr-review-copilot): a pull request reviewer on the Claude Agent SDK and a Model Context Protocol (MCP) server with a measured eval suite.
-  - [churn-radar](https://github.com/juanescobarSV/churn-radar): this project, churn risk scoring and plain-language questions over synthetic data with hybrid retrieval and cited answers.
-  - [teamboard-saas](https://github.com/juanescobarSV/teamboard-saas): a multi-tenant team board with roles, realtime sync, billing limits, webhooks and validated AI task drafts.
+- Other projects (all public):
+  - https://github.com/juanescobarsv/agent-orchestrator
+  - [pr-review-copilot](https://github.com/juanescobarsv/pr-review-copilot): a pull request reviewer on the Claude Agent SDK and a Model Context Protocol (MCP) server with a measured eval suite.
+  - https://github.com/juanescobarsv/field-copilot-mobile
+  - https://github.com/juanescobarsv/mcp-gateway
+  - [teamboard-saas](https://github.com/juanescobarsv/teamboard-saas): a multi-tenant team board with roles, realtime sync, billing limits, webhooks and validated AI task drafts.
+  - https://github.com/juanescobarsv/storefront-fake-checkout
+  - https://github.com/juanescobarsv/validated-todo-list
+  - https://github.com/juanescobarsv/rick-and-morty-registry
+  - https://github.com/juanescobarsv/kanban-graphql-board

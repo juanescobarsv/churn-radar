@@ -10,13 +10,13 @@ Source of truth for scope: `docs/prd.md`. Decisions: `docs/decisions.md` (ADR-00
 - The app owns the tool loop. A provider only turns a prompt into text; tools, limits, validation and logging are identical in every mode.
 - Retrieval is always live SQL (also in the deployed demo). Only generation is replayed.
 - The database is the last line of defense: everything the chat can read goes through `analytics` views as the `churn_ro` role.
-- The repo and every deployment stay private. There are no public endpoints, webhooks, share links or custom domains. Route handlers exist only for same-origin streaming behind Vercel Deployment Protection.
+- The repo and the demo are public. The deployed demo is read-only (`PUBLIC_DEMO=1`): mutating requests are refused, and there are no webhooks. Route handlers exist for same-origin streaming and the allowlisted reads.
 
 ## 2. Components
 
 ```mermaid
 flowchart TB
-  subgraph CLIENT["Browser (behind Vercel Deployment Protection)"]
+  subgraph CLIENT["Browser (public read-only demo)"]
     UI["Precision Console UI<br/>server-rendered pages and client islands"]
   end
 
@@ -449,7 +449,7 @@ Where each PRD metric is measured:
 
 ## 11. Deployment and privacy
 
-- Vercel project with root `apps/web` and Deployment Protection on all deployments (ADR-009). `vercel.json` builds workspace packages first. Environment: `AI_PROVIDER=replay`, `EMBEDDING_PROVIDER=precomputed`, `DATABASE_URL`, `DATABASE_URL_READONLY` (a `churn_ro` URL with a generated password, injected with the factory script).
+- Vercel project with root `apps/web`, a public read-only demo (ADR-009 records the original Deployment Protection decision). `vercel.json` builds workspace packages first. Environment: `AI_PROVIDER=replay`, `EMBEDDING_PROVIDER=precomputed`, `DATABASE_URL`, `DATABASE_URL_READONLY` (a `churn_ro` URL with a generated password, injected with the factory script).
 - Neon is seeded from the same commit as the deployment: `SEED_ALLOW_REMOTE=1 EMBEDDINGS_FROZEN=1 pnpm db:setup`. Because the dataset, the embedding cache and the fixtures are all committed, the deployed demo answers exactly what was recorded.
 - Outbound network calls: none in the deployed app. Locally, `claude-cli` prompts (which include synthetic ticket text) and the one-time model download when `EMBEDDING_PROVIDER=local` or `pnpm embed` runs. OTLP export only if the endpoint is set.
 - Node 22 per ADR-004 (the PRD mentions 24); CI reads `.nvmrc`.

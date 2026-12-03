@@ -1,6 +1,6 @@
 # Case study: Churn Radar
 
-> All data in this project is synthetic, generated deterministically from a fixed seed with planted churn signals. Scores here measure recovery of those planted signals. They are not real customer outcomes. The repository and the demo deployment are private.
+> All data in this project is synthetic, generated deterministically from a fixed seed with planted churn signals. Scores here measure recovery of those planted signals. They are not real customer outcomes. The repository and the demo deployment are public; the demo is read-only and replays recorded data.
 
 ## Problem
 
