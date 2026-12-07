@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/juanescobarsv/churn-radar/actions/workflows/ci.yml/badge.svg) ![version](https://img.shields.io/badge/version-1.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![data](https://img.shields.io/badge/data-synthetic-orange)
 
+> **Portfolio:** this is one of ten projects. Case studies, architecture diagrams and proof for all of them: https://juanescobar.vercel.app
+
 > **Public repository.** Live demo: https://churn-radar-sigma.vercel.app (public, read-only demo of recorded data, no live AI calls; the app shows the banner "Public demo: read-only, recorded data"). The GIF, the walkthrough video and the screenshots below show it, and `pnpm demo` runs it on your machine.
 
 ![Demo GIF, 9 seconds: the at-risk dashboard, an account page with a cited evidence summary, the Ask page answering "Why are Growth-plan accounts churning this quarter?" from tool calls and tickets, a refused prompt injection, and the evals page in dark theme](docs/demo.gif)
@@ -300,6 +302,7 @@ The written trail of every merged pull request is in [docs/pr-history.md](docs/p
 
 **Juan Escobar**
 
+- Portfolio: https://juanescobar.vercel.app
 - GitHub: https://github.com/juanescobarSV
 - LinkedIn: https://www.linkedin.com/in/juanescobarsv/
 - Other projects (all public):
