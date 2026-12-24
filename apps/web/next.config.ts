@@ -15,13 +15,26 @@ const untraced = [
   "../../node_modules/.pnpm/@img+sharp*/**/*",
 ];
 
+// No script-src: Next's inline bootstrap scripts would need a per-request nonce.
+const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   serverExternalPackages: ["pg", "@huggingface/transformers", "onnxruntime-node"],
   outputFileTracingExcludes: { "/*": untraced },
   async headers() {
     // Private deployments are never indexed. The public demo deployment is indexable.
-    if (process.env.PUBLIC_DEMO === "1") return [];
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+    const robots =
+      process.env.PUBLIC_DEMO === "1" ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [{ source: "/:path*", headers: [...securityHeaders, ...robots] }];
   },
   turbopack: {
     rules: {

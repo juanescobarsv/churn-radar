@@ -62,7 +62,12 @@ export async function askEvents(
   }
   return (async function* () {
     try {
-      yield* events;
+      for await (const e of events) {
+        // Another serverless instance may answer `/api/ask/log`, and it would have no rows.
+        yield e.type === "done" && isPublicDemo()
+          ? { ...e, queryLog: getMemoryLog().rows(e.requestId) }
+          : e;
+      }
     } finally {
       cleanup();
     }

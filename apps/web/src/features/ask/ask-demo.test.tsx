@@ -18,6 +18,29 @@ function missResponse(): Response {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe("query log rows sent with the answer", () => {
+  it("are shown without a second request", async () => {
+    const usage = { inputTokens: 0, outputTokens: 0, modelCalls: 1, toolCalls: 1 };
+    const row = {
+      id: 1,
+      tool: "get_kpis",
+      verdict: "allowed",
+      reason: null,
+      rowCount: 1,
+      durationMs: 3,
+      sql: null,
+    };
+    const done = { type: "done", requestId: "r", refusal: false, usage, queryLog: [row] };
+    const fetchMock = vi.fn(() => Promise.resolve(new Response(`${JSON.stringify(done)}\n`)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AskClient questions={["Q1"]} demo />);
+    fireEvent.click(screen.getByRole("button", { name: "Q1" }));
+    const log = await waitFor(() => screen.getByTestId("query-log"));
+    expect(log.textContent).toContain("get_kpis");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  }, 15_000);
+});
+
 describe("demo wording on a replay miss", () => {
   it.each([
     [true, DEMO_COPY],

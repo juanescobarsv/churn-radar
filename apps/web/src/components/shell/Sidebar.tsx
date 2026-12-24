@@ -51,7 +51,7 @@ export function Sidebar() {
         >
           CR
         </span>
-        <span className="text-h2 font-semibold whitespace-nowrap">Churn Radar</span>
+        <span className="text-h2 font-semibold whitespace-nowrap max-sm:sr-only">Churn Radar</span>
       </div>
       <nav aria-label="Primary" className="flex gap-1 overflow-x-auto md:flex-col">
         {NAV_ITEMS.map((item) => {

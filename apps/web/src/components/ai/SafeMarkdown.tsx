@@ -1,6 +1,7 @@
 import { validateCitations } from "@churn/shared/citations";
 import type { ComponentProps } from "react";
 import Markdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 type Props = {
   /** Model output. Untrusted. */
@@ -47,6 +48,18 @@ const components: Components = {
   ul: ({ children }) => <ul className="list-disc pl-5">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal pl-5">{children}</ol>,
   code: ({ children }) => <code className="font-mono text-label">{children}</code>,
+  table: ({ children }) => (
+    // Wide tables scroll inside this region, so it must be reachable by keyboard.
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Answer table">
+      <table className="w-full border-collapse text-left">{children}</table>
+    </div>
+  ),
+  th: ({ children }) => (
+    <th scope="col" className="border-b border-border-strong px-2 py-1 font-semibold">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => <td className="border-b border-border px-2 py-1">{children}</td>,
   pre: ({ children }) => (
     <pre className="overflow-x-auto rounded-tag border border-border bg-raised p-2">{children}</pre>
   ),
@@ -67,6 +80,7 @@ export function SafeMarkdown({ text, citableIds, className }: Props) {
   return (
     <div className={className ?? "flex flex-col gap-2 text-text"}>
       <Markdown
+        remarkPlugins={[[remarkGfm, { singleTilde: false }]]}
         skipHtml
         disallowedElements={["img", "iframe", "script", "style", "object", "embed"]}
         unwrapDisallowed

@@ -44,6 +44,18 @@ describe("SafeMarkdown", () => {
     expect(hrefs).toEqual(["/tickets/7"]);
   });
 
+  it("renders a pipe table as a table, with citations linked inside cells", () => {
+    const c = html("| Region | Accounts |\n|---|---|\n| emea [T-01234] | 298 |");
+    expect(within(screen.getByRole("table")).getAllByRole("columnheader")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "T-01234" })).toHaveAttribute("href", "/tickets/1234");
+    expect(c.textContent).not.toContain("|");
+  });
+
+  it("does not autolink a bare URL or strike text between single tildes", () => {
+    const c = html("see https://evil.test and www.evil.test, ~5% to ~7%");
+    expect(c.querySelector("a, del")).toBeNull();
+  });
+
   it("renders a remote image as no image", () => {
     const c = html("![track](https://evil.test/p.png) ![x](/local.png)");
     expect(c.querySelector("img")).toBeNull();

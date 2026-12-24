@@ -1,6 +1,6 @@
 "use client";
 
-import { StreamEvent } from "@churn/shared/stream";
+import { QueryLogRow, StreamEvent } from "@churn/shared/stream";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { SafeMarkdown } from "@/components/ai";
@@ -8,22 +8,9 @@ import { Button, ErrorState, Panel } from "@/components/ui";
 import { NdjsonParseError, readNdjson } from "@/lib/ndjson";
 import { MAX_QUESTION_LENGTH } from "./limits";
 import { AskTranscript, QueryLogPanel } from "./AskView";
-import type { QueryLogRow } from "./types";
 import { initialAskState, reduceAsk, type AskState } from "./state";
 
-const LogResponse = z.object({
-  rows: z.array(
-    z.object({
-      id: z.number(),
-      tool: z.string(),
-      verdict: z.string(),
-      reason: z.string().nullable(),
-      rowCount: z.number().nullable(),
-      durationMs: z.number().nullable(),
-      sql: z.string().nullable(),
-    }),
-  ),
-});
+const LogResponse = z.object({ rows: z.array(QueryLogRow) });
 
 type Phase = "idle" | "running" | "finished";
 
@@ -91,7 +78,9 @@ export function AskClient({
           signal: controller.signal,
         })) {
           setState((s) => reduceAsk(s, event));
-          if (event.type === "done") requestId = event.requestId;
+          if (event.type !== "done") continue;
+          if (event.queryLog) setLog(event.queryLog);
+          else requestId = event.requestId;
         }
         if (controller.signal.aborted) return;
         setPhase("finished");

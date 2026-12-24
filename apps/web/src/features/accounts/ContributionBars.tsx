@@ -41,7 +41,7 @@ export function ContributionBars({ contributions }: { contributions: readonly Co
             data-testid="contribution"
             className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_5.5rem] items-center gap-3"
           >
-            <span className="truncate text-base text-text" title={r.feature}>
+            <span className="text-base text-text md:truncate" title={r.feature}>
               {featureLabel(r.feature)}
               <span className="ml-2 font-mono text-label text-text-2">{formatValue(r.value)}</span>
             </span>
