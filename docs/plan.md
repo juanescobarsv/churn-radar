@@ -28,7 +28,7 @@ Source of truth: `docs/prd.md`. Design: `docs/architecture.md`. Decisions: `docs
 
 **Test hygiene.** Build secret-shaped strings at runtime. Derive tool and view lists from exported constants. No tight wall-clock assertions (allow at least 1.5 s per case).
 
-**Privacy.** The repo and all deployments stay private. No task changes visibility, adds a public endpoint, share link or custom domain, or posts anything to an external service.
+**Privacy.** During this build no task changes visibility, adds a public endpoint, share link or custom domain, or posts anything to an external service.
 
 **Done** means the definition of done in `CLAUDE.md`: typecheck, lint, tests, build, e2e on touched flows, evals not regressed, reviewers approved, docs updated, build-log entry. PR titles end with the task id, for example `(T07)`.
 
@@ -378,7 +378,7 @@ Checked against the PRD success metrics, the market notes of 2026-11-28, and the
 7. **Recording was spread over three tasks.** It is now one pass in T14, after the dataset is final, so fixtures cannot go stale between tasks. T18 must re-record if it changes a prompt and merges last in its wave.
 8. **Neon safety.** The main checkout's `.env` points at Neon. Tests use only the test variables, the seed refuses remote hosts by default, and worktrees get their own port and compose project.
 9. **Thin waves.** Wave 3 has two tasks and wave 5 has one. Accepted: T14 needs every AI piece, and hardening needs every page.
-10. **Market fit.** The top two gaps in the scan (hybrid RAG with retrieval evals, and delivery artifacts) map to T08, T12, T18 and to the docs phase; the dashboard and playbooks carry the business framing in MRR terms; cost and latency per answer are measured from `ai_calls`. Gradient boosting, nDCG, the MCP server and OpenAPI stay nice-to-have and are not planned.
+10. **Scope fit.** The main goals (hybrid RAG with retrieval evals, and delivery artifacts) map to T08, T12, T18 and to the docs phase; the dashboard and playbooks carry the business framing in MRR terms; cost and latency per answer are measured from `ai_calls`. Gradient boosting, nDCG, the MCP server and OpenAPI stay nice-to-have and are not planned.
 
 Known risks that remain:
 

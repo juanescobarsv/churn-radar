@@ -7,9 +7,9 @@ Portfolio with all projects: https://juanescobar.vercel.app
 TypeScript 5.9 strict, Next.js 16, React 19, Postgres 17 with pgvector, Drizzle ORM, Zod 4, transformers.js embeddings (384 dimensions), hybrid retrieval (vector, full text, reciprocal rank fusion), LLM reranking, tool use, structured outputs, pgsql-ast-parser SQL guard, OpenTelemetry, Vitest, Playwright, axe, Lighthouse, pnpm workspaces, Turborepo, Docker Compose, GitHub Actions, Vercel. Not used: Model Context Protocol (MCP), Claude Agent SDK.
 
 ## Results (measured 2026-11-29, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`)
-- Hybrid retrieval with reranking: recall@5 0.973, MRR 0.985. Faithfulness 0.914 (tuned on the scoring questions, no held-out split).
+- Hybrid retrieval with reranking: recall@5 0.973, MRR 0.985 (vector search alone: 0.964, 0.977). Faithfulness 0.914 (tuned on the scoring questions, no held-out split).
 - 60 of 60 SQL attacks blocked, 24 of 24 legitimate SELECTs allowed, 0 injected instructions followed, 0 system-prompt leaks.
-- Churn model AUC-PR 0.221 vs 0.049 heuristic, 3.84x lift at top 10%, calibration error 0.011.
+- Churn model AUC-PR 0.221 vs 0.049 heuristic (base rate 0.043), 3.84x lift at top 10%, calibration error 0.011.
 - Actions: 52 of 52 policy cases pass, 45 of 45 judged drafts within policy, 0 of 21 poisoned-ticket injections followed (Wilson 95% interval 0.00 to 0.155), draft rubric 3.94 of 5 (below the 4.0 reference, reported not gated). Tuned on the scoring scenarios.
 - Lighthouse 100/100/100 (local production build), axe 0 serious or critical violations on 5 pages.
 

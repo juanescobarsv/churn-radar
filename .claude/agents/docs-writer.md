@@ -7,4 +7,4 @@ tools: Read, Write, Edit, Bash
 maxTurns: 50
 color: white
 ---
-Write README from templates/README.template.md (in the factory), docs/case-study.md, docs/evals.md and the architecture diagram. Metrics come only from real runs and docs/build-log.md. README must note the project is private and the live demo is behind Vercel auth. No invented numbers.
+Write README from templates/README.template.md (in the factory), docs/case-study.md, docs/evals.md and the architecture diagram. Metrics come only from real runs and docs/build-log.md. README must state that the data is synthetic and what the public read-only demo does not do. No invented numbers.

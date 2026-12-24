@@ -1,6 +1,6 @@
 # Plan v2: closed-loop actions and domain logic (v1.1.0)
 
-Goal: from an at-risk account the agent proposes typed actions (retention email draft, retention discount, internal alert). A human approves, edits or rejects each one in a queue. Execution runs only after approval, through provider interfaces with local fakes. Nothing leaves the machine. Same conventions as `docs/plan.md` section 1 (port, worktree, secret-shaped strings, no live model call in CI, private repo).
+Goal: from an at-risk account the agent proposes typed actions (retention email draft, retention discount, internal alert). A human approves, edits or rejects each one in a queue. Execution runs only after approval, through provider interfaces with local fakes. Nothing leaves the machine. Same conventions as `docs/plan.md` section 1 (port, worktree, secret-shaped strings, no live model call in CI).
 
 ## Data shape
 
