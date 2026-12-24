@@ -73,7 +73,11 @@ export function QueueList({ actions, demo = false }: { actions: ActionView[]; de
       <Panel>
         <EmptyState
           title="Nothing here"
-          description="Open an account and use Propose actions to draft some."
+          description={
+            demo
+              ? "No actions with this status. Drafting is disabled in this read-only demo; run the app locally with pnpm demo, then use Propose actions on account 225."
+              : "Open an account and use Propose actions to draft some."
+          }
         />
       </Panel>
     );

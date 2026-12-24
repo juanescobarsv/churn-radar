@@ -17,8 +17,8 @@
   "dependencies": {
     "@churn/ai": "workspace:*",
     "@churn/data": "workspace:*",
-    "@churn/evals": "workspace:*",
     "@churn/db": "workspace:*",
+    "@churn/evals": "workspace:*",
     "@churn/shared": "workspace:*",
     "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",
     "@opentelemetry/sdk-trace-node": "^2.12.0",
@@ -30,6 +30,7 @@
     "react-dom": "19.3.0",
     "react-markdown": "^10.1.0",
     "recharts": "^3.11.2",
+    "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },

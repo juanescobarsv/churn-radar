@@ -40,6 +40,11 @@ describe("actions in demo mode", () => {
     expect(screen.queryByTestId("demo-readonly-note")).toBeNull();
   });
 
+  it("does not send a demo visitor to a disabled button when the queue is empty", () => {
+    render(<QueueList actions={[]} demo />);
+    expect(screen.getByText(/disabled in this read-only demo/)).toBeInTheDocument();
+  });
+
   it("disables Propose actions in demo mode only", () => {
     const { unmount } = render(<ProposeActionsPanel accountId={1} actions={[]} demo />);
     expect(screen.getByTestId("propose")).toBeDisabled();

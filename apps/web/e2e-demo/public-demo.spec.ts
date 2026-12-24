@@ -70,6 +70,8 @@ test("a recorded chip streams an answer and an unknown question shows the replay
   await page.goto("/ask");
   await page.getByRole("button", { name: GROWTH }).click();
   await expect(page.getByTestId("answer")).toBeVisible();
+  // The log rows arrive with the answer, not from a second request another instance may serve.
+  await expect(page.getByTestId("query-log").getByRole("listitem").first()).toBeVisible();
 
   await page.goto("/ask");
   await page.getByLabel("Question").fill("What is the airspeed of an unladen swallow?");

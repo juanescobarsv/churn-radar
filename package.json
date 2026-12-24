@@ -54,6 +54,7 @@
     "evals:report": "pnpm build:packages && pnpm --filter @churn/web exec tsx scripts/evals.ts --report",
     "start": "pnpm --filter @churn/web start",
     "demo": "node scripts/demo.mjs",
+    "demo:actions": "pnpm build:packages && pnpm --filter @churn/web exec tsx scripts/demo-actions.ts",
     "demo:media": "node scripts/capture-demo.mjs"
   },
   "devDependencies": {
