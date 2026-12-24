@@ -3,6 +3,7 @@ import {
   accountScores,
   accounts,
   accountTruth,
+  actions,
   datasetMeta,
   modelVersions,
   mrrMovements,
@@ -25,13 +26,31 @@ async function insertChunks<T>(rows: T[], insert: (chunk: T[]) => Promise<unknow
   for (let i = 0; i < rows.length; i += size) await insert(rows.slice(i, i + size));
 }
 
-/** Replaces every data table in one transaction: a failure leaves the previous data in place. */
+/**
+ * Replaces every data table in one transaction: a failure leaves the previous data in place.
+ * Actions reference accounts and their log is append-only, so once actions exist the accounts
+ * cannot be replaced; the same dataset then only gets its query embeddings refreshed.
+ */
 export async function writeSeed(
   db: Db,
   data: SeedData,
   queries: QueryEmbeddingRow[] = [],
-): Promise<void> {
-  await db.transaction(async (tx) => {
+): Promise<"replaced" | "queries_only"> {
+  return db.transaction(async (tx) => {
+    const insertQueries = () =>
+      insertChunks(queries, (c) => tx.insert(queryEmbeddings).values(c).onConflictDoNothing(), 100);
+    const [action] = await tx.select({ id: actions.id }).from(actions).limit(1);
+    if (action) {
+      const [meta] = await tx.select({ checksum: datasetMeta.checksum }).from(datasetMeta).limit(1);
+      if (meta?.checksum !== data.checksum) {
+        throw new Error(
+          "the database has actions on another dataset; recreate it before seeding (their log is append-only)",
+        );
+      }
+      await tx.delete(queryEmbeddings);
+      await insertQueries();
+      return "queries_only";
+    }
     // Children first. Operational tables (ai_calls, query_log, daily_budget) are left alone.
     for (const table of [
       ticketTruth,
@@ -66,11 +85,7 @@ export async function writeSeed(
     await insertChunks(data.modelVersions, (c) => tx.insert(modelVersions).values(c));
     await insertChunks(data.accountFeatures, (c) => tx.insert(accountFeatures).values(c), 2000);
     await insertChunks(data.accountScores, (c) => tx.insert(accountScores).values(c));
-    await insertChunks(
-      queries,
-      (c) => tx.insert(queryEmbeddings).values(c).onConflictDoNothing(),
-      100,
-    );
+    await insertQueries();
     await tx.insert(datasetMeta).values({
       id: 1,
       seed: data.options.seed,
@@ -80,5 +95,6 @@ export async function writeSeed(
       embeddingModel: data.embeddingModel,
       counts: { ...data.counts, query_embeddings: queries.length },
     });
+    return "replaced";
   });
 }
