@@ -63,7 +63,11 @@ export async function runSeed(run: RunSeedOptions): Promise<SeedData> {
   const data = await buildSeedData(run.options ?? DEFAULT_SEED_OPTIONS, resolver);
   log(`built dataset ${data.checksum.slice(0, 12)}: ${JSON.stringify(data.counts)}`);
   const queries = await loadQueryEmbeddings();
-  await writeSeed(run.db, data, queries);
-  log(`wrote ${Object.keys(data.counts).length} tables and ${queries.length} query embeddings`);
+  const written = await writeSeed(run.db, data, queries);
+  log(
+    written === "replaced"
+      ? `wrote ${Object.keys(data.counts).length} tables and ${queries.length} query embeddings`
+      : `actions exist on this dataset: kept every table, refreshed ${queries.length} query embeddings`,
+  );
   return data;
 }

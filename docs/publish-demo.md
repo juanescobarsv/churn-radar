@@ -1,6 +1,6 @@
 # Publishing the public demo (owner runbook)
 
-Commands only. Nothing here has been executed. The repository is now public and the demo is live at https://churn-radar-sigma.vercel.app; this runbook records how it was set up. All data is synthetic.
+The repository is public and the demo is live at https://churn-radar-sigma.vercel.app. This runbook lists the commands for setting it up or repeating the setup. All data is synthetic.
 
 Design: ADR-038 (proxy guard) and ADR-039 (isolation). "No writes" has one exception: the `demo_rate_limit` counter table, written through the `churn_rl` role.
 
@@ -32,6 +32,18 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON demo_rate_limit TO churn_rl;
 Check as the owner: `SELECT grantee, table_name, privilege_type FROM information_schema.role_table_grants WHERE grantee IN ('churn_demo','churn_rl') ORDER BY 1,2,3;` must show only SELECT for `churn_demo` and the four privileges on `demo_rate_limit` for `churn_rl`.
 
 Use the DIRECT (non-pooler) host in `DATABASE_URL`. The role-level `default_transaction_read_only` setting also holds on the pooler, and the app sets a read-only session itself (ADR-039); the direct host removes the dependence on either.
+
+Fill the approval queue (optional). The demo cannot propose or decide, so `/actions` is empty until this has run once. It files the recorded drafts of accounts 225 and 1446 through the real policy and service, then approves, rejects or leaves them as `human:demo-script`. A rerun changes nothing.
+
+```sh
+SEED_ALLOW_REMOTE=1 DATABASE_URL='<owner url>' DATABASE_URL_READONLY='<churn_ro url>' pnpm demo:actions
+```
+
+After a release that adds recorded queries (`packages/data/embeddings/queries.recorded.json`), reseed so `query_embeddings` has them. Until then account evidence falls back to the general query and a recorded Ask search with a new query is labelled "Full text only". The seed replaces the dataset tables in one transaction; once actions exist it only refreshes the query embeddings.
+
+```sh
+SEED_ALLOW_REMOTE=1 EMBEDDINGS_FROZEN=1 DATABASE_URL='<owner url>' DATABASE_URL_READONLY='<churn_ro url>' pnpm db:seed
+```
 
 ## 2. Vercel environment (Production)
 

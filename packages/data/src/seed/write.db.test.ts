@@ -79,4 +79,30 @@ describe("writeSeed", () => {
     expect(await count("account_scores")).toBe(data.accountScores.length);
     expect(await count("dataset_meta")).toBe(1);
   });
+
+  it(
+    "with actions: refreshes query embeddings on the same dataset, refuses another one",
+    { timeout: 60_000 },
+    async () => {
+      await writeSeed(db, data);
+      await pool.query(
+        `INSERT INTO actions (account_id, kind, payload, idempotency_key, proposed_by)
+         SELECT min(id), 'discount', '{}', 'seed-test', 'agent' FROM accounts`,
+      );
+      const queries = parseQueryFile(
+        JSON.stringify({
+          model: EMBEDDING_MODEL,
+          queries: [{ text: "export errors", embedding: fakeEmbedding(1) }],
+        }),
+        "recorded",
+      );
+      expect(await writeSeed(db, data, queries)).toBe("queries_only");
+      expect(await count("query_embeddings")).toBe(1);
+      expect(await count("actions")).toBe(1);
+      await expect(writeSeed(db, { ...data, checksum: "other" })).rejects.toThrow(
+        /another dataset/,
+      );
+      await pool.query("DELETE FROM actions");
+    },
+  );
 });
