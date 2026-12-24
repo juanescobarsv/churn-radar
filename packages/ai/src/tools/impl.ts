@@ -60,6 +60,9 @@ type Impl<N extends ToolName> = (
   rec: Recorder,
 ) => Promise<ToolOutput<N>>;
 
+const MRR_AT_RISK_DEFINITION =
+  "churn probability times MRR, summed over every active account; not only the high-risk ones";
+
 const get_kpis: Impl<"get_kpis"> = async (args, ctx, rec) => {
   const [r = {}] = await rec.rows(
     `WITH acc AS (
@@ -81,12 +84,18 @@ const get_kpis: Impl<"get_kpis"> = async (args, ctx, rec) => {
   const churned = num(row.churned);
   const atStart = active + churned - num(row.new_accounts);
   return {
+    definitions: {
+      accountsAtStart: "accounts active when the window opened",
+      logoChurnRate: "churnedAccounts / accountsAtStart",
+      mrrAtRiskCents: MRR_AT_RISK_DEFINITION,
+    },
     referenceDate: ctx.referenceDate,
     windowDays: args.window_days,
     activeAccounts: active,
     mrrCents: num(row.mrr_cents),
     newAccounts: num(row.new_accounts),
     churnedAccounts: churned,
+    accountsAtStart: atStart,
     logoChurnRate: atStart > 0 ? churned / atStart : 0,
     highRiskAccounts: num(row.high_risk),
     mrrAtRiskCents: num(row.at_risk),
@@ -115,6 +124,13 @@ const churn_by_segment: Impl<"churn_by_segment"> = async (args, ctx, rec) => {
     [ctx.referenceDate, args.window_days],
   );
   return {
+    definitions: {
+      accountsInWindow:
+        "activeAccounts + churnedAccounts: every account that was active at some point in the window",
+      churnRate:
+        "churnedAccounts / accountsInWindow; the denominator is accountsInWindow, never activeAccounts",
+      mrrAtRiskCents: MRR_AT_RISK_DEFINITION,
+    },
     dimension: args.dimension,
     windowDays: args.window_days,
     rows: rows.map((r) => {
@@ -125,6 +141,7 @@ const churn_by_segment: Impl<"churn_by_segment"> = async (args, ctx, rec) => {
         key: str(row.key),
         activeAccounts: active,
         churnedAccounts: churned,
+        accountsInWindow: active + churned,
         churnRate: active + churned > 0 ? churned / (active + churned) : 0,
         mrrCents: num(row.mrr_cents),
         mrrAtRiskCents: num(row.at_risk),

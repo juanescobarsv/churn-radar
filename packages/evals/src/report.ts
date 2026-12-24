@@ -129,7 +129,7 @@ function ablationSentence(rows: readonly AblationRow[]): string {
     return "The hybrid + rerank row has no committed result, so the comparison with the best single retriever is not available.";
   }
   return rerank >= bestValue
-    ? `Hybrid + rerank (recall@5 ${rerank.toFixed(3)}) beats the best single retriever, ${best?.label} (${bestValue.toFixed(3)}).`
+    ? `Hybrid + rerank (recall@5 ${rerank.toFixed(3)}) is ${(rerank - bestValue).toFixed(3)} above the best single retriever, ${best?.label} (${bestValue.toFixed(3)}). No interval is computed for retrieval; treat a gap this small as unproven.`
     : `Hybrid + rerank (recall@5 ${rerank.toFixed(3)}) does NOT beat the best single retriever, ${best?.label} (${bestValue.toFixed(3)}).`;
 }
 

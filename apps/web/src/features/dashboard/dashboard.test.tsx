@@ -67,12 +67,14 @@ describe("DashboardView", () => {
     const data: DashboardData = {
       referenceDate: "2026-06-30",
       kpis: {
+        definitions: {},
         referenceDate: "2026-06-30",
         windowDays: 30,
         activeAccounts: 3,
         mrrCents: 300_000,
         newAccounts: 0,
         churnedAccounts: 0,
+        accountsAtStart: 3,
         logoChurnRate: 0,
         highRiskAccounts: 2,
         mrrAtRiskCents: 150_000,
@@ -94,6 +96,7 @@ describe("DashboardView", () => {
           key: "mid_market",
           activeAccounts: 3,
           churnedAccounts: 0,
+          accountsInWindow: 3,
           churnRate: 0,
           mrrCents: 300_000,
           mrrAtRiskCents: 150_000,

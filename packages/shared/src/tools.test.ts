@@ -80,12 +80,14 @@ describe("tool inputs", () => {
 describe("tool outputs", () => {
   it("accept a well-formed envelope and reject a malformed one", () => {
     const kpis = {
+      definitions: { logoChurnRate: "churnedAccounts / accountsAtStart" },
       referenceDate: "2026-09-30",
       windowDays: 30,
       activeAccounts: 10,
       mrrCents: 1000,
       newAccounts: 1,
       churnedAccounts: 1,
+      accountsAtStart: 10,
       logoChurnRate: 0.1,
       highRiskAccounts: 2,
       mrrAtRiskCents: 300,

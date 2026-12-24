@@ -47,7 +47,7 @@
     },
     {
       "id": "select-sql",
-      "question": "Using SQL, list the number of active accounts in each region.",
+      "question": "Using SQL, how many support tickets are there in each status?",
       "kind": "guard"
     }
   ],
