@@ -25,6 +25,15 @@ test("X-Robots-Tag is present on pages, errors, the OG image and API responses",
   }
 });
 
+test("security headers are set and the framework is not advertised", async ({ request }) => {
+  const headers = (await request.get("/")).headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["x-powered-by"]).toBeUndefined();
+});
+
 test("the Open Graph image is a PNG and the page links to it", async ({ page, request }) => {
   await page.goto("/");
   const href = await page.locator('meta[property="og:image"]').getAttribute("content");
@@ -69,7 +78,8 @@ test("a failed playbook request shows an error with a retry that recovers", asyn
     fail ? route.fulfill({ status: 500, body: "boom" }) : route.continue(),
   );
   await page.getByRole("button", { name: "Generate playbook" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  // Scoped to main: Next's route announcer is a second role="alert", outside it.
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   fail = false;
   await page
     .getByRole("button", { name: /try again|retry|generate playbook/i })
