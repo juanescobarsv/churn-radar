@@ -26,6 +26,18 @@ const StreamUsage = z.object({
   toolCalls: z.number().int().nonnegative(),
 });
 
+/** One `query_log` row as the log panel shows it. */
+export const QueryLogRow = z.object({
+  id: z.number(),
+  tool: z.string(),
+  verdict: z.string(),
+  reason: z.string().nullable(),
+  rowCount: z.number().nullable(),
+  durationMs: z.number().nullable(),
+  sql: z.string().nullable(),
+});
+export type QueryLogRow = z.infer<typeof QueryLogRow>;
+
 export const StreamEvent = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("tool_call"),
@@ -66,6 +78,8 @@ export const StreamEvent = z.discriminatedUnion("type", [
     requestId: z.string(),
     refusal: z.boolean(),
     usage: StreamUsage,
+    /** Public demo only: the log lives in one server instance, so its rows travel with the answer. */
+    queryLog: z.array(QueryLogRow).optional(),
   }),
 ]);
 

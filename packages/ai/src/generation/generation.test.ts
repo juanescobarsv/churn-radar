@@ -4,7 +4,7 @@ import { LlmError } from "../llm/errors.js";
 import { createFakeProvider } from "../llm/providers/fake.js";
 import type { LlmRequest } from "../llm/types.js";
 import type { SearchResult, TicketHit } from "../retrieval/search.js";
-import { getAccountEvidence } from "./evidence.js";
+import { DEFAULT_EVIDENCE_QUERY, evidenceQueryFor, getAccountEvidence } from "./evidence.js";
 import { generatePlaybook, type PlaybookInput } from "./playbook.js";
 import { PROMPT_VERSIONS } from "./prompts.js";
 import { rerank } from "./rerank.js";
@@ -298,6 +298,43 @@ describe("getAccountEvidence", () => {
       expect(out.tickets).toHaveLength(7);
       expect(llm.requests).toHaveLength(0);
       expect(seen[0]).toMatchObject({ accountId: 42, mode: "hybrid" });
+    },
+    T,
+  );
+
+  it("picks the query from the strongest ticket driver, else the general one", () => {
+    const usage = { feature: "usage_trend", contribution: 9 };
+    const pricing = { feature: "tickets_pricing_objection_90d", contribution: 2 };
+    const exportBug = { feature: "tickets_export_bug_90d", contribution: 6 };
+    expect(evidenceQueryFor([usage, pricing, exportBug])).toContain("export");
+    expect(evidenceQueryFor([usage, { ...exportBug, contribution: -1 }])).toBe(
+      DEFAULT_EVIDENCE_QUERY,
+    );
+  });
+
+  it(
+    "falls back to the general query when the driver query has no vector",
+    async () => {
+      const seen: string[] = [];
+      const out = await getAccountEvidence(
+        {
+          pool,
+          embeddings,
+          llm: createFakeProvider([]),
+          search: (_p, _e, o) => {
+            seen.push(o.query);
+            return Promise.resolve(
+              o.query === DEFAULT_EVIDENCE_QUERY
+                ? result
+                : { mode: "fts_only" as const, belowFloor: true, results: [] },
+            );
+          },
+        },
+        42,
+        { query: "export error" },
+      );
+      expect(seen).toEqual(["export error", DEFAULT_EVIDENCE_QUERY]);
+      expect(out.tickets).toHaveLength(7);
     },
     T,
   );

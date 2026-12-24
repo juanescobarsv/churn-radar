@@ -1,6 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { getAccountEvidence, type AccountEvidence } from "@churn/ai/generation/evidence";
+import {
+  evidenceQueryFor,
+  getAccountEvidence,
+  type AccountEvidence,
+} from "@churn/ai/generation/evidence";
 import { generatePlaybook } from "@churn/ai/generation/playbook";
 import { LlmError } from "@churn/ai/llm/errors";
 import type { LlmProvider } from "@churn/ai/llm/types";
@@ -103,6 +107,7 @@ export async function loadAccountPage(id: number): Promise<AccountPageData | nul
   const ev = await getAccountEvidence(
     { pool: base.ro, embeddings: base.embeddings, llm: NO_MODEL },
     id,
+    { query: evidenceQueryFor(res.data.score?.contributions ?? []) },
   );
   const detail = await withAllContributions(base, res.data);
   return { detail, evidence: toEvidenceTickets(ev), belowFloor: ev.belowFloor };

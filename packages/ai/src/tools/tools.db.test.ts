@@ -157,7 +157,13 @@ describe("typed tools on the mini dataset (churn_ro)", () => {
     if (!r.ok) throw new Error(r.message);
     expect(r.data.rows.map((x) => x.key)).toEqual(["enterprise", "mid_market", "smb"]);
     const mid = r.data.rows.find((x) => x.key === "mid_market");
-    expect(mid).toMatchObject({ activeAccounts: 1, churnedAccounts: 1, churnRate: 0.5 });
+    expect(mid).toMatchObject({
+      activeAccounts: 1,
+      churnedAccounts: 1,
+      accountsInWindow: 2,
+      churnRate: 0.5,
+    });
+    expect(r.data.definitions.churnRate).toContain("accountsInWindow");
     const byPlan = await churnBySegment(ctx(), { dimension: "plan" });
     expect(byPlan.ok && byPlan.data.rows.map((x) => x.key)).toEqual(["growth", "scale", "starter"]);
   });

@@ -1,4 +1,4 @@
-import { getAccountEvidence } from "../../generation/evidence.js";
+import { DRIVER_EVIDENCE_QUERIES, getAccountEvidence } from "../../generation/evidence.js";
 import type { RecordTarget } from "../../llm/recorder.js";
 import { CURATED } from "../curated.js";
 import { openRecordContext, readDatasetChecksum } from "../context.js";
@@ -11,6 +11,8 @@ const target: RecordTarget = {
     const ctx = await openRecordContext(env);
     let failed = 0;
     try {
+      for (const query of Object.values(DRIVER_EVIDENCE_QUERIES)) await ctx.embeddings.embed(query);
+      await ctx.saveQueries();
       for (const id of CURATED.accounts) {
         try {
           const ev = await getAccountEvidence(
