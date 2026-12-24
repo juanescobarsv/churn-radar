@@ -72,8 +72,9 @@ async function seed(
 ): Promise<{ id: number; accountId: number; accountName: string }> {
   const account = await pickAccount(n);
   const { rows } = await pool.query<{ id: number }>(
-    `INSERT INTO actions (account_id, kind, payload, idempotency_key, proposed_by)
-     VALUES ($1, $2, $3, $4, 'agent') RETURNING id`,
+    // Dated yesterday, so test rows do not use up today's DAILY_ACTION_CAP.
+    `INSERT INTO actions (account_id, kind, payload, idempotency_key, proposed_by, created_at)
+     VALUES ($1, $2, $3, $4, 'agent', now() - interval '1 day') RETURNING id`,
     [account.id, kind, JSON.stringify(payload), `e2e:${randomUUID()}`],
   );
   const id = (rows[0] as { id: number }).id;
