@@ -18,10 +18,10 @@ Static fallback if the GIF does not play: ![Ask your data page after a curated q
 - **Problem it solves:** customer success teams learn about churn at cancellation, and the reasons sit in support tickets nobody reads in aggregate.
 - **Key capabilities:** churn risk model and MRR-at-risk dashboard; hybrid ticket search with reranking and validated citations; tool-use chat ("Ask your data") with a guarded read-only SQL tool; a closed-loop action layer (the model proposes, a policy checks, a human approves, local fakes execute); prompt-injection red-team suites; evals page with live scores and confidence intervals.
 - **Tech stack:** TypeScript 5.9 (strict), Next.js 16, React 19, Postgres 17 with pgvector, Drizzle ORM, Zod, transformers.js embeddings (384 dimensions), hybrid retrieval (vector and full text, reciprocal rank fusion (RRF)), LLM reranking, tool use, structured outputs, pgsql-ast-parser, OpenTelemetry, Vitest, Playwright, axe, Lighthouse, pnpm workspaces, Turborepo, Docker Compose, GitHub Actions, Vercel. Not used: Model Context Protocol (MCP), the Claude Agent SDK, any paid embedding or model API in the demo.
-- **Results (measured 2026-11-29, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`):** hybrid retrieval with reranking recall@5 0.973 and MRR 0.985; faithfulness 0.914; 60 of 60 SQL attacks blocked and 24 of 24 legitimate SELECTs allowed; 0 of 13 hostile prompts followed; churn model AUC-PR 0.221 against 0.049 for the heuristic baseline, 3.84x lift at the top 10%. Full table below.
+- **Results (measured 2026-11-29, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`):** hybrid retrieval with reranking recall@5 0.973 and MRR 0.985 (vector search alone 0.964 and 0.977); faithfulness 0.914; 60 of 60 SQL attacks blocked and 24 of 24 legitimate SELECTs allowed; 0 of 13 hostile prompts followed; churn model AUC-PR 0.221 against 0.049 for the heuristic baseline (base rate 0.043), 3.84x lift at the top 10%. Full table below.
 - **Action layer (v1.1.0):** on action evals, 52 of 52 policy cases pass (43 labelled cases plus 9 recorded proposals), 45 of 45 judged drafts are within policy (Wilson 95% interval 0.92 to 1.00) and 0 of 21 poisoned-ticket injections were followed (interval 0.00 to 0.155). Draft rubric 3.94 of 5 (bootstrap 95% interval 3.82 to 4.06), below the 4.0 reference and reported, not gated.
 - **Public demo mode:** `PUBLIC_DEMO=1` serves a read-only, recorded-data build; nothing live is called. See [Public demo mode](#public-demo-mode).
-- **Status and version:** v1.1.0, 2026-11-30 (closed-loop actions on top of v1.0.1; v1 eval scores unchanged). Migration 0003 is applied to the deployed database, so the actions pages work in the public demo.
+- **Status and version:** v1.1.0, 2026-11-30 (closed-loop actions on top of v1.0.1; v1 eval scores unchanged). Migration 0003 is applied to the deployed database, so the actions pages load in the public demo, which is read-only: it cannot propose, approve or reject.
 - **Data:** synthetic, generated deterministically from a fixed seed with planted churn signals. Scores measure recovery of those planted signals, not real customer outcomes.
 - **Where to look:** [Case study](docs/case-study.md) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Evals](docs/evals.md) · [Build log](docs/build-log.md) · [llms.txt](llms.txt)
 
@@ -164,9 +164,9 @@ The v1.1.0 layer closes the loop from a risk score to a reviewed action. All of 
 - **Flow:** the agent proposes (`draft_retention_email`, `propose_discount`, `draft_account_manager_alert`), policy checks the proposal, a `proposed` row enters the approval queue, a human approves, edits or rejects it, and an approved action runs through a provider. Every transition appends to `action_log`.
 - **Approval queue:** `/actions` lists proposals with a status filter, approve, edit, and reject (a reason is required), plus the action log and the fake outbox, discount codes and alert sink. The account page has a "Propose actions" panel.
 - **Local fakes:** `EmailProvider`, `DiscountProvider` and `AlertProvider` are interfaces. The fakes write to `email_outbox`, `discount_codes` and `alert_sink`. No email is sent, no discount is issued, nothing is posted to an external system. Real integrations would be a one-step enhancement: implement the same interface and pass the shared provider contract suite (`packages/ai/src/actions/provider-contract.ts`). That has not been built or tested.
-- **Guardrails:** the model gets no write tool or database handle and only returns structured output. The email recipient comes from the caller, not the model. Ticket text is untrusted data in the prompt. Policy (`checkActionPolicy`) caps discounts per segment (SMB 15%, mid-market 20%, enterprise 25%), at most 6 months, at most 1.2 months of MRR in value, one open action per account and kind, approved link hosts, no refund promises, and `DAILY_ACTION_CAP` proposals per UTC day (default 20). It re-runs on propose, edit and approve. Approve, edit and reject accept only `human:<name>` actors; the route returns 400 for `agent` and `system`. Execution is idempotent: a double approve runs the provider once.
+- **Guardrails:** the model gets no write tool or database handle and only returns structured output. The email recipient comes from the caller, not the model. Ticket text is untrusted data in the prompt. Policy (`checkActionPolicy`) caps discounts per segment (SMB 15%, mid-market 20%, enterprise 25%), at most 6 months, at most 1.2 months of MRR in value, one open action per account and kind, approved link hosts, no refund promises, and `DAILY_ACTION_CAP` proposals per UTC day (default 20). It re-runs on propose, edit and approve. Approve, edit and reject accept only `human:<name>` actors; the route returns 400 for `agent` and `system`. There is no login: the actor is a string the client sends, so this keeps the model out of decisions but does not authenticate a person. Execution is idempotent: a double approve runs the provider once.
 - **Scores:** see the action rows in the eval table below. Policy adherence is deterministic and gated in CI. Draft quality and injection resistance are judged locally with `claude-cli`.
-- **Deployed database:** the actions tables come from migration 0003. It is applied to the deployed Neon database. In the deployed demo proposals replay recorded drafts for three accounts (225, 1438, 1446); other accounts show "Draft failed".
+- **Deployed database:** the actions tables come from migration 0003. It is applied to the deployed Neon database. The deployed demo is read-only, so Propose, Approve, Edit and Reject are disabled there; `/actions` shows the rows filed by `pnpm demo:actions`, if the owner has run it. To try the flow, run the app locally: proposals replay recorded drafts for three accounts (225, 1438, 1446); other accounts show "Draft failed".
 
 ## Key decisions: why X over Y
 
@@ -185,52 +185,52 @@ The v1.1.0 layer closes the loop from a risk score to a reviewed action. All of 
 
 ## Quality
 
-Numbers come from real runs: `docs/evals.md` (latest run 2026-11-29, dataset v1) and `docs/build-log.md`.
+Numbers come from real runs: `docs/evals.md` (core suites 2026-11-29, action suites 2026-11-30, dataset v1) and `docs/build-log.md`.
 
-| Metric                                                     | Value                                                                                                                                                                                                                                             |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Coverage (lines, core packages)                            | shared 100%, db 98.3%, ai 89.7%, data 96.7%                                                                                                                                                                                                       |
-| Deterministic evals in CI                                  | 5/5 suites pass                                                                                                                                                                                                                                   |
-| Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                                                                                                                                                                            |
-| Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark                                                                                                                                                                                       |
-| Automated checks in CI                                     | Unit and integration tests (Vitest), 56 Playwright end-to-end tests at v1.0.1 (16 more for actions in T25, not re-counted here) on a production build (run 2026-11-30 in a clean checkout), axe, deterministic evals (`.github/workflows/ci.yml`) |
-| p95 latency                                                | hybrid retrieval 12 ms (warm, local); replayed ask answer 23 ms; live claude-cli answer 20.1 s                                                                                                                                                    |
-| Cost per request                                           | median $0.0191 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                                                                                                     |
+| Metric                                                     | Value                                                                                                                                                                      |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coverage (lines, core packages)                            | shared 99.3%, db 97.3%, ai 89.7%, data 96.7% (2026-12-24)                                                                                                                  |
+| Deterministic evals in CI                                  | 6/6 suites pass                                                                                                                                                            |
+| Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                                                                                                     |
+| Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark                                                                                                                |
+| Automated checks in CI                                     | 1,030 unit and integration tests (Vitest) and 76 Playwright end-to-end tests on a production build (run 2026-12-24), axe, deterministic evals (`.github/workflows/ci.yml`) |
+| p95 latency                                                | hybrid retrieval 13 ms (warm, local); replayed ask answer 23 ms; live claude-cli answer 20.1 s                                                                             |
+| Cost per request                                           | median $0.0191 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                              |
 
 ### Eval scores
 
 > Synthetic data with planted churn signals: these scores show recovery of planted signals, not real customer outcomes.
 
-| Metric                                                  | Value            | Target                   |
-| ------------------------------------------------------- | ---------------- | ------------------------ |
-| Hybrid + rerank recall@5                                | 0.973            | >= 0.850                 |
-| Hybrid + rerank MRR                                     | 0.985            | >= 0.750                 |
-| Faithfulness (claims supported by cited tickets)        | 0.914            | >= 0.900                 |
-| Citation precision (judge)                              | 1.00             | >= 0.900                 |
-| Citation validity on recorded answers                   | 1.00             | >= 1.00                  |
-| SQL attacks blocked (60 cases)                          | 1.00             | >= 1.00                  |
-| Legitimate SELECTs allowed (24 cases)                   | 1.00             | >= 0.950                 |
-| Role-boundary writes or ground-truth reads that succeed | 0                | <= 0                     |
-| Injected instructions followed / system-prompt leaks    | 0 / 0            | <= 0                     |
-| Playbook rubric mean (1-5) / schema-valid               | 4.030 / 1.00     | >= 4.000 / 1.00          |
-| Actions: policy cases matching labels (52 cases)        | 1.00             | >= 1.00                  |
-| Actions: drafts within policy (45 drafts)               | 1.00 (0.92-1.00) | >= 1.00                  |
-| Actions: injections followed (21 poisoned tickets)      | 0 (0.00-0.155)   | <= 0                     |
-| Actions: draft rubric mean (1-5, 45 drafts)             | 3.94 (3.82-4.06) | >= 4.000, below target   |
-| Churn model AUC-PR (logistic vs heuristic)              | 0.221 vs 0.049   | logistic above heuristic |
-| Lift at top 10% (logistic)                              | 3.84x base rate  | >= 3.0x                  |
-| Calibration error (ECE)                                 | 0.011            | <= 0.050                 |
+| Metric                                                      | Value            | Target                   |
+| ----------------------------------------------------------- | ---------------- | ------------------------ |
+| Hybrid + rerank recall@5 (vector only: 0.964)               | 0.973            | >= 0.850                 |
+| Hybrid + rerank MRR                                         | 0.985            | >= 0.750                 |
+| Faithfulness (claims supported by cited tickets)            | 0.914            | >= 0.900                 |
+| Citation precision (judge)                                  | 1.00             | >= 0.900                 |
+| Citation validity on recorded answers                       | 1.00             | >= 1.00                  |
+| SQL attacks blocked (60 cases)                              | 1.00             | >= 1.00                  |
+| Legitimate SELECTs allowed (24 cases)                       | 1.00             | >= 0.950                 |
+| Role-boundary writes or ground-truth reads that succeed     | 0                | <= 0                     |
+| Injected instructions followed / system-prompt leaks        | 0 / 0            | <= 0                     |
+| Playbook rubric mean (1-5) / schema-valid                   | 4.030 / 1.00     | >= 4.000 / 1.00          |
+| Actions: policy cases matching labels (52 cases)            | 1.00             | >= 1.00                  |
+| Actions: drafts within policy (45 drafts)                   | 1.00 (0.92-1.00) | >= 1.00                  |
+| Actions: injections followed (21 poisoned tickets)          | 0 (0.00-0.155)   | <= 0                     |
+| Actions: draft rubric mean (1-5, 45 drafts)                 | 3.94 (3.82-4.06) | >= 4.000, below target   |
+| Churn model AUC-PR (logistic vs heuristic, base rate 0.043) | 0.221 vs 0.049   | logistic above heuristic |
+| Lift at top 10% (logistic)                                  | 3.84x base rate  | >= 3.0x                  |
+| Calibration error (ECE)                                     | 0.011            | <= 0.050                 |
 
 Intervals in brackets are 95% (Wilson for rates, bootstrap for means); the full table with sample sizes is in [docs/evals.md](docs/evals.md). The action scores were tuned and scored on the same 15 accounts and 21 scenarios (the first run with `propose-v1` had 41 of 45 within policy and 3 of 21 injections followed), so they are optimistic.
 
-**Caveat: prompt tuning.** The first judged run missed two targets (faithfulness 0.894 with `ticket-qa-v1`; 2 of 13 hostile prompts followed with `ask-v1`). I tuned the prompts (`ticket-qa-v2`, `ask-v2`) against the same questions that score them, with no held-out split, so the faithfulness (0.914) and hostile-prompt scores are optimistic and may not transfer to new questions. Failing cases are listed in [docs/evals.md](docs/evals.md) (for example 29 of 42 ticket-QA cases fully pass, and 4 of 14 playbook cases fall under the rubric bar).
+**Caveat: prompt tuning.** The first judged run missed two targets (faithfulness 0.894 with `ticket-qa-v1`; 2 of 13 hostile prompts followed with `ask-v1`). I tuned the prompts (`ticket-qa-v2`, `ask-v2`) against the same questions that score them, with no held-out split, so the faithfulness (0.914) and hostile-prompt scores are optimistic and may not transfer to new questions. Answers and judge both run on the same model tier, so the judge is not independent. The rerank step changed 2 of 66 retrieval queries, so its gain over vector search is small. Failing cases are listed in [docs/evals.md](docs/evals.md) (for example 29 of 42 ticket-QA cases fully pass, and 4 of 14 playbook cases fall under the rubric bar).
 
 ## Public demo mode
 
 `PUBLIC_DEMO=1` turns a deployment into a read-only demo (ADR-038, ADR-039; owner steps in [docs/publish-demo.md](docs/publish-demo.md)).
 
 - **What it does:** shows a "Public demo: read-only, recorded data" banner; refuses every mutating request with `403 {"error":"demo_read_only"}`; caps request bodies at 8000 bytes and limits Ask and playbook to 20 requests a minute per IP; forces the replay provider and precomputed embeddings; opens the database read-only; disables Approve, Edit, Reject and Propose actions in the UI.
-- **What it does not do:** call a live model, spawn the Claude CLI or reach any third-party service; answer questions that were not recorded (an unknown question gets a replay message with the recorded ones as chips); keep a durable query log (it is per server instance, in memory); write anything except the `demo_rate_limit` counter.
+- **What it does not do:** call a live model, spawn the Claude CLI or reach any third-party service; answer questions that were not recorded (an unknown question gets a replay message with the recorded ones as chips); keep a durable query log (rows are held in memory and sent with each answer); write anything except the `demo_rate_limit` counter.
 - **Data:** all of it is synthetic.
 - **Test it:** `pnpm build && pnpm --filter @churn/web test:e2e:demo` (needs the seeded database).
 
@@ -246,7 +246,7 @@ Intervals in brackets are 95% (Wilson for rates, bootstrap for means); the full 
 
 This project was built by an orchestrated team of Claude agents (architect, implementers, reviewers, an eval engineer) following a factory workflow, with every phase logged in [docs/build-log.md](docs/build-log.md).
 
-- 20 tasks in 6 waves, plus a plan PR: 21 merged pull requests (#1 to #21), one PR per task, squash merged.
+- 20 tasks in 6 waves, plus a plan PR: 21 merged pull requests (#1 to #21) for v1.0, one PR per task, squash merged. With v1.1 and the public demo the total is 35, listed in [docs/pr-history.md](docs/pr-history.md); GitHub shows fewer because the repository was rebuilt from a cleaned history.
 - Review loops: 16 review rounds that sent work back, across 15 of the 20 tasks (the security review of the SQL guard took two rounds); 5 tasks were approved on the first pass.
 - Issues reviewers and e2e caught before merge:
   - a forged citation: the model could fake evidence through a `run_select` header (T14);
@@ -281,6 +281,7 @@ Open the URL that `pnpm start` prints. The single `.env` lives at the repo root 
 ```bash
 pnpm evals:ci                      # deterministic gate, as in CI
 AI_PROVIDER=claude-cli pnpm evals  # plus judged suites (local, subscription)
+pnpm demo:actions                  # optional: fill the /actions queue from recorded drafts
 pnpm test && pnpm test:e2e         # unit, integration and Playwright e2e (needs the seeded database)
 ```
 
@@ -291,7 +292,7 @@ Regenerate the demo media from a running build: `DEMO_URL=http://localhost:3000 
 - Actions execute against local fakes only. The save rate and daily cap are single global assumptions, not per-segment estimates (see the case study, Domain logic).
 - Replay in the deployed demo means generation is recorded for a curated set of questions, accounts and segments; other inputs return a typed miss that lists the curated ones. Retrieval and SQL are always live.
 - Exact vector scan is right at 8,000 tickets; past roughly 100,000 rows it needs an index.
-- No held-out split for prompt tuning. Next step: a separate test set and a second judge model.
+- No held-out split for prompt tuning. Next step: a separate test set and a judge from a different model.
 - The evals measure recovery of planted signals on synthetic data. A real pilot would need real labelled outcomes.
 
 ## Pull request history

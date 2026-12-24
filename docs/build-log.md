@@ -175,3 +175,11 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 
 - PRs #34 (guard, limits), #35 (replay only, read-only DB session, in-memory log), #36 (banner, e2e, runbook) merged on local gates; Actions is billing-blocked. Reviews: code-reviewer on each, security-reviewer on #34. One fix loop on #36: the e2e canary could not reach the CLI child env, now fixed with a control check.
 - Not verified: behaviour on Neon and Vercel (pooler handling of the read-only SET, x-forwarded-for trust). The owner runs docs/publish-demo.md; nothing was deployed or changed in Vercel, Neon or GitHub.
+
+## Audit fixes (2026-12-24)
+
+- Recorded Ask answers quoted the wrong denominator ("27 of 486 accounts (5.3%)": 486 is active accounts, the rate is over 513) and credited all MRR at risk to the high-risk accounts. `churn_by_segment` and `get_kpis` now return the denominator and a `definitions` field. All 10 curated questions were re-recorded once with `claude-cli` (claude-sonnet-5-6), prompts unchanged. `integrity.db.test.ts` recomputes the stated numbers from the tools for six of them; it fails on the old recordings.
+- The curated SQL question changed to one no typed tool answers, so `run_select` is exercised. The judged eval scores of 2026-11-29 and 2026-11-30 were not re-run; the live latency and cost row was measured with the earlier question and tool output.
+- Account evidence queries the top ticket driver. On the 9 curated accounts with a ticket driver, the share of the top 3 tickets on the driver's theme is 1.00, against 0.85 with the general query (one deterministic run). These are the accounts it was checked on, not a held-out set.
+- Demo: query log rows travel with the answer, the empty queue says why it is empty, `pnpm demo:actions` fills it. Markdown tables render. Security headers added.
+- CI: the failing e2e locator also matched Next's route announcer; it is scoped to `main` (40 of 40 repeats pass locally).

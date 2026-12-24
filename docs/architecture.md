@@ -359,7 +359,7 @@ Each model turn must be exactly one JSON object, one of:
 
 ### 6.4 Stream events (`@churn/shared/stream`)
 
-`tool_call`, `tool_result` (rows, ms, verdict, executed SQL for `run_select`), `notice` (`fts_only`, `rerank_skipped`, `replay`), `answer_delta`, `citations` (valid and stripped ids), `section` (playbooks), `error` (typed code), `done` (request id, usage). Transport is NDJSON over a POST route handler (ADR-022).
+`tool_call`, `tool_result` (rows, ms, verdict, executed SQL for `run_select`), `notice` (`fts_only`, `rerank_skipped`, `replay`), `answer_delta`, `citations` (valid and stripped ids), `section` (playbooks), `error` (typed code), `done` (request id, usage and, in the public demo, the request's query log rows). Transport is NDJSON over a POST route handler (ADR-022).
 
 ### 6.5 Guardrails (PRD numbering)
 
@@ -397,7 +397,7 @@ Each model turn must be exactly one JSON object, one of:
 - `POST /api/ask`, `POST /api/playbook`: same-origin NDJSON streams with Zod-validated bodies and a server deadline.
 - `/api/actions` (list, detail, propose, approve, edit, reject): same-origin, size-capped, Zod-validated; decisions accept only `human:<name>` actors.
 - `not-found`, `error`, `global-error`, per-route `loading`, `opengraph-image` (T20).
-- There is no ticket search page; free-text ticket search happens in `/ask` through `search_tickets` (ADR-026). No app-level auth (ADR-010); `X-Robots-Tag: noindex` stays on every response.
+- There is no ticket search page; free-text ticket search happens in `/ask` through `search_tickets` (ADR-026). No app-level auth (ADR-010); `X-Robots-Tag: noindex` is on every response except when `PUBLIC_DEMO=1` (`next.config.ts`), which also sets the security headers on every response.
 
 ## 8. Environment variables
 

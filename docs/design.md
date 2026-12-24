@@ -1,7 +1,7 @@
 # Precision Console: factory default design system
 
 Chosen 2026-11-29 (direction A from the design gallery, plus two ideas from direction C). Reference renders: `design/reference/directions.html`
-and `shot-*.png`. LOCAL and PRIVATE: never publish. Tokens live in `design/tokens.css`; copy it into each project's `apps/web/src/app/` and import it.
+and `shot-*.png`. Tokens live in `design/tokens.css`; copy it into each project's `apps/web/src/app/` and import it.
 
 ## Thesis
 An instrument engineers operate all day: restraint, density and precise numerals read as competence. Quiet hairline panels, one accent,

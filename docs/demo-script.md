@@ -1,6 +1,6 @@
 # Demo script (GIF and 60-second walkthrough)
 
-Both recordings are committed: [demo.gif](demo.gif) (about 9 s, under 3 MB) and [walkthrough.webm](walkthrough.webm) (about 60 s, under 10 MB). They are captured from a production build in replay mode with seeded synthetic data at 1280x800, light theme (dark for the evals page). The live deployment is private, so it is never recorded.
+Both recordings are committed: [demo.gif](demo.gif) (about 9 s, under 3 MB) and [walkthrough.webm](walkthrough.webm) (about 60 s, under 10 MB). They are captured from a production build in replay mode with seeded synthetic data at 1280x800, light theme (dark for the evals page). They show a local build, not the live deployment.
 
 Regenerate: `pnpm demo` in one terminal, then `DEMO_URL=http://localhost:3000 pnpm demo:media` in another (`gif` or `video` as an argument captures only one). The script is `scripts/capture-demo.mjs`; the GIF is encoded in JavaScript with pinned `gifenc` and `pngjs`, so no ffmpeg is needed. Needs the Playwright browser: `pnpm exec playwright install chromium`.
 
