@@ -14,6 +14,7 @@ import {
   BLOCKED_REF_NAMES,
   ANALYTICS_VIEWS,
   MAX_AST_DEPTH,
+  MAX_IDENTIFIER_BYTES,
   MAX_SQL_LENGTH,
   MAX_STRING_PIECES,
   OUTER_LIMIT,
@@ -648,11 +649,29 @@ function stringPieces(node: unknown, depth = 0): number {
   return total;
 }
 
+const IDENTIFIER_KEYS = new Set(["name", "alias", "schema", "table"]);
+
+/** The walker compares whole names, so every name must be one that Postgres keeps whole. */
+function checkIdentifiers(root: unknown): void {
+  const pending: unknown[] = [root];
+  while (pending.length > 0) {
+    const node = pending.pop();
+    if (typeof node !== "object" || node === null) continue;
+    for (const [k, v] of Object.entries(node)) {
+      if (typeof v !== "string") pending.push(v);
+      else if (IDENTIFIER_KEYS.has(k) && Buffer.byteLength(v) > MAX_IDENTIFIER_BYTES) {
+        reject("unsupported_node", `names are limited to ${MAX_IDENTIFIER_BYTES} bytes`);
+      }
+    }
+  }
+}
+
 function validateStatements(statements: Statement[]): { statement: Statement; ctx: Ctx } {
   if (statements.length === 0) reject("empty", "no statement");
   if (statements.length > 1) reject("multiple_statements", "exactly one statement is allowed");
   const statement = statements[0];
   if (!statement) reject("empty", "no statement");
+  checkIdentifiers(statement);
   const ctx: Ctx = { relations: new Set() };
   select(statement, { ctes: new Map(), level: null }, ctx, 0, false);
   if (stringPieces(statement) > MAX_STRING_PIECES) {

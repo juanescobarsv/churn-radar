@@ -372,3 +372,42 @@ describe("guardSelect: a qualified name must belong to its relation", () => {
     expect(guardSelect(sql)).toMatchObject({ ok: false, code: "function_not_allowed" });
   });
 });
+
+describe("guardSelect: identifier length", () => {
+  const V2 = "analytics.accounts";
+  const at63 = "a".repeat(63);
+  const x = `${at63}x`;
+  const y = `${at63}y`;
+  const wide = "\u00e9".repeat(32); // 32 characters, 64 bytes
+  it.each([
+    [
+      "a qualified name",
+      `SELECT (SELECT ${x}.row_to_json FROM ${V2} ${y} LIMIT 1) FROM (SELECT 1 AS row_to_json) ${x}`,
+    ],
+    ["a whole row", `SELECT ${x}::text FROM ${V2} ${y}`],
+    ["a table alias", `SELECT 1 FROM ${V2} ${x}`],
+    ["a subquery alias", `SELECT 1 FROM (SELECT 1) ${x}`],
+    ["a column alias", `SELECT id AS ${x} FROM ${V2}`],
+    ["a CTE name", `WITH ${x} AS (SELECT 1) SELECT 1`],
+    [
+      "a recursive CTE",
+      `WITH RECURSIVE r(${x}) AS (SELECT 1 UNION ALL SELECT 2 FROM r) SELECT 1 FROM r`,
+    ],
+    ["a column list", `SELECT 1 FROM (SELECT 1) s(${x})`],
+    ["a column reference", `SELECT ${x} FROM ${V2}`],
+    ["a qualifier", `SELECT ${x}.id FROM ${V2}`],
+    ["a USING column", `SELECT 1 FROM ${V2} a JOIN ${V2} b USING (${x})`],
+    ["a name over the limit in bytes only", `SELECT 1 FROM ${V2} "${wide}"`],
+  ])("rejects a name that is too long: %s", (_label, sql) => {
+    expect(guardSelect(sql)).toMatchObject({
+      ok: false,
+      code: "unsupported_node",
+      reason: "names are limited to 63 bytes",
+    });
+  });
+
+  it("allows a name of 63 bytes and a long string value", () => {
+    const sql = `SELECT ${at63}.id FROM ${V2} ${at63} WHERE name = '${"b".repeat(200)}'`;
+    expect(guardSelect(sql)).toMatchObject({ ok: true });
+  });
+});
