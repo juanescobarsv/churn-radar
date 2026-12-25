@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { isIPv6 } from "node:net";
 import { createOwnerPool } from "@churn/db";
 import type { Pool } from "pg";
-import { DEMO_RATE_LIMIT } from "./policy";
+import { DEMO_RATE_LIMIT, DEMO_READ_LIMIT } from "./policy";
 
 export interface RateResult {
   allowed: boolean;
@@ -11,7 +11,12 @@ export interface RateResult {
 
 const MAX_MEMORY_KEYS = 5_000;
 const PG_TIMEOUT_MS = 1_500;
-const memory = new Map<string, { windowStart: number; count: number }>();
+const processSecret = randomBytes(32).toString("hex");
+
+type Counters = Map<string, { windowStart: number; count: number }>;
+// One map per limit: page reads must not push out the counters of Ask and playbook.
+const askCounters: Counters = new Map();
+const readCounters: Counters = new Map();
 
 /**
  * The part of an address that identifies one client: an IPv6 connection usually owns a whole /64,
@@ -31,11 +36,15 @@ function clientNetwork(ip: string): string {
   return `${groups.slice(0, 4).join(":")}::/64`;
 }
 
-/** Raw addresses are never stored or logged: only this digest is. */
-export function ipKey(headers: Pick<Headers, "get">): string {
+/**
+ * Raw addresses are never stored or logged: only this keyed hash is, which cannot be matched to an
+ * address without the secret. Stored counters need a secret that every instance shares, so the
+ * proxy passes the counter connection string; without one, a random secret per process is enough.
+ */
+export function ipKey(headers: Pick<Headers, "get">, secret: string = processSecret): string {
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ip = forwarded || headers.get("x-real-ip")?.trim() || "unknown";
-  return createHash("sha256").update(clientNetwork(ip)).digest("hex");
+  return createHmac("sha256", secret).update(clientNetwork(ip)).digest("hex");
 }
 
 function windowOf(now: number): number {
@@ -55,7 +64,7 @@ function result(
   return { allowed: count <= max, retryAfterSec };
 }
 
-export function consumeMemory(key: string, now: number, max?: number): RateResult {
+function consume(memory: Counters, key: string, now: number, max?: number): RateResult {
   const windowStart = windowOf(now);
   const entry = memory.get(key);
   const count = entry?.windowStart === windowStart ? entry.count + 1 : 1;
@@ -66,6 +75,14 @@ export function consumeMemory(key: string, now: number, max?: number): RateResul
   }
   memory.set(key, { windowStart, count });
   return result(count, windowStart, now, max);
+}
+
+export function consumeMemory(key: string, now: number): RateResult {
+  return consume(askCounters, key, now);
+}
+
+export function consumeRead(key: string, now: number): RateResult {
+  return consume(readCounters, key, now, DEMO_READ_LIMIT);
 }
 
 /** Atomic upsert on the counter table. The role behind `pool` may touch only that table. */
@@ -125,6 +142,7 @@ export async function checkRateLimit(
 
 /** Test hook. */
 export function resetRateLimitMemory(): void {
-  memory.clear();
+  askCounters.clear();
+  readCounters.clear();
   warned = false;
 }

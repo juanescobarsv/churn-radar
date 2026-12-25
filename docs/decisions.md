@@ -175,3 +175,13 @@ At the deadline the server closed the stream without an event, and the page show
 
 Amends ADR-034. Mail clients turn bare domains and addresses into links, so the policy checks those too, except for the recipient's own address and common file names such as `usage.csv`. Refund wording includes other forms of "refund" and promises of credit. The check fails closed: a missing space after a full stop ("soon.Best") reads as a domain, and the message names the text that it found.
 Limits: the wording check is a word list, so other phrasing can pass. A person still approves every email, and the providers are local fakes. The 12 new eval cases were written with the change, so they show that it works as intended, not how often it misses.
+
+## ADR-044 The local app answers only to a loopback host name (2026-12-24)
+
+The local app has no login. `pnpm dev` and `pnpm start` now listen on 127.0.0.1 only, and with `PUBLIC_DEMO` off and `VERCEL` unset the proxy answers 403 `{"error":"forbidden_host"}` unless `Host` is `localhost`, `127.0.0.1` or `[::1]`. It ignores `x-forwarded-host`. The Origin checks in the routes compare with `Host`, so they depend on this. The public demo and Vercel deployments are not affected.
+Consequence: a local instance opened through a LAN name or a tunnel is refused. There is no opt-out, because the app is not safe to expose without the demo mode.
+
+## ADR-045 Client keys are keyed hashes, and each limit has its own counters (2026-12-24)
+
+Amends ADR-039. Client keys are an HMAC instead of a plain SHA-256: the space of IPv4 addresses is small enough to match plain hashes. The key is the counter connection string, a secret that all instances share, or a random value per process when the counters are in memory only. Counters restart once when this is deployed.
+In memory, page reads and Ask or playbook requests now use separate, bounded maps, so many page readers cannot push out the counter of a client that asks. No migration.

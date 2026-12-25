@@ -32,10 +32,10 @@ afterEach(() => {
 
 describe("proxy", () => {
   it(
-    "does nothing when the mode is off",
+    "passes a local request when the mode is off",
     async () => {
       setMode("0");
-      const res = await proxy(req("POST", "/api/actions/propose"));
+      const res = await proxy(req("POST", "/api/actions/propose", { host: "localhost" }));
       expect(res.status).toBe(200);
       expect(res.headers.get("x-middleware-next")).toBe("1");
     },
