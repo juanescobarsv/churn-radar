@@ -15,6 +15,8 @@ async function* numbers(count: number) {
 }
 
 describe("ndjson", () => {
+  afterEach(() => void vi.useRealTimers());
+
   it("round-trips events through a Response", async () => {
     const res = ndjsonResponse(numbers(3), { deadlineMs: 10_000 });
     expect(res.headers.get("content-type")).toContain("application/x-ndjson");
@@ -71,23 +73,28 @@ describe("ndjson", () => {
       if (seen.length === 2) ctl.abort();
     }
     expect(seen).toHaveLength(2);
-    await new Promise((r) => setTimeout(r, 100));
-    expect(closed).toBe(true);
+    await vi.waitFor(() => expect(closed).toBe(true), 10_000);
   }, 15_000);
 
-  it("ends the stream when the deadline passes", async () => {
+  it("ends the stream when the deadline passes, and not before", async () => {
+    vi.useFakeTimers();
     async function* slow() {
       yield { type: "n" as const, n: 1 };
       await new Promise(() => {});
     }
-    const t = Date.now();
     const res = ndjsonResponse(slow(), { deadlineMs: 150 });
-    const events = await collect(readNdjson(res.body, Event));
-    expect(events.map((e) => e.n)).toEqual([1]);
-    expect(Date.now() - t).toBeLessThan(1_000);
+    const ended = vi.fn();
+    const reading = collect(readNdjson(res.body, Event)).then(ended);
+    await vi.advanceTimersByTimeAsync(149);
+    expect(ended).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await reading;
+    expect(ended).toHaveBeenCalledWith([{ type: "n", n: 1 }]);
   }, 15_000);
 
   it("cancel closes immediately even when the source never resolves", async () => {
+    // The clock is stopped, so the deadline cannot be what closes the stream.
+    vi.useFakeTimers();
     async function* hung() {
       yield { type: "n" as const, n: 1 };
       await new Promise(() => {});
@@ -96,10 +103,8 @@ describe("ndjson", () => {
     const reader = res.body!.getReader();
     await reader.read();
     const pending = reader.read();
-    const t = Date.now();
     await reader.cancel();
-    await pending;
-    expect(Date.now() - t).toBeLessThan(1_000);
+    expect((await pending).done).toBe(true);
   }, 15_000);
 
   it("errors the stream when the source throws", async () => {
@@ -112,8 +117,6 @@ describe("ndjson", () => {
   }, 15_000);
 
   describe("deadline timer", () => {
-    afterEach(() => vi.useRealTimers());
-
     it("is not armed when the stream is never read", () => {
       vi.useFakeTimers();
       ndjsonResponse(numbers(3), { deadlineMs: 10_000 });

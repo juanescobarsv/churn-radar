@@ -65,9 +65,12 @@ describe("runReadonly on the churn_ro pool", () => {
   it("ends a result that streams past the deadline and leaves the pool usable", async () => {
     // The server finishes within its own limit here; the client is what has to give up.
     const slow = "SELECT repeat('x', 1000000) AS x FROM generate_series(1, 2000)";
+    await runReadonly(ro, "SELECT 1");
+    const open = ro.totalCount;
     const r = await runReadonly(ro, slow, { timeoutMs: 60_000, deadlineMs: 50 });
     expect(r).toMatchObject({ ok: false, verdict: "timeout" });
-    expect(r.durationMs).toBeLessThan(2_000);
+    // Dropping the connection is what stops the transfer.
+    expect(ro.totalCount).toBe(open - 1);
     expect(await runReadonly(ro, "SELECT 1 AS a")).toMatchObject({ ok: true, rows: [{ a: 1 }] });
   }, 20_000);
 
