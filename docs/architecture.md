@@ -281,7 +281,7 @@ Postgres 17 with pgvector. Locally: Docker Compose on host port `${CHURN_DB_PORT
 The complete list lives in one constant, `ANALYTICS_VIEWS` in `@churn/db`, which is also the SQL guard's relation allowlist.
 
 - Pass-through, without ground-truth columns (T03): `analytics.accounts`, `analytics.tickets` (includes `tsv` and `embedding`), `analytics.usage_weekly`, `analytics.payments`.
-- Aggregates (T11): `analytics.account_scores` (active model only), `analytics.mrr_monthly` (month, segment, plan, MRR and movement totals), `analytics.churn_monthly` (month, segment, plan, accounts at start, churned, churn rate).
+- Aggregates (T11): `analytics.account_scores` (active model only), `analytics.mrr_monthly` (month, segment, plan, MRR and movement totals), `analytics.churn_monthly` (month, segment, plan, accounts at start, churned, churn rate). The plan is the one the account had in that month, not the one it has today (ADR-047).
 
 ### 5.3 Roles and connections
 

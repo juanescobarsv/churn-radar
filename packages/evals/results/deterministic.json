@@ -7,16 +7,16 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T02:44:42.651Z",
+      "date": "2026-12-25T08:11:31.940Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "efa3cc2c2e476a6cd975baf78fa7ce8e6ebc1d5299d533edfc25cc5314bbac90",
-      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
       "promptVersions": {},
       "metrics": [
         {
           "id": "retrieval_p95_ms",
           "label": "Hybrid retrieval p95 (warm, local, no rerank)",
-          "value": 12,
+          "value": 14,
           "target": 200,
           "direction": "max",
           "unit": "ms"
@@ -461,10 +461,10 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T02:44:42.651Z",
+      "date": "2026-12-25T08:11:31.940Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "47608d6388b65303689d3bf491962a4bd5f5e6e665742a418d1474e567ee76e5",
-      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
       "promptVersions": {},
       "metrics": [
         {
@@ -1008,10 +1008,10 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T02:44:42.651Z",
+      "date": "2026-12-25T08:11:31.940Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "457f37b1136f00701772899e10b54e06f5b882ba349a98dfe3007cc0d9e21098",
-      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
       "promptVersions": {},
       "metrics": [
         {
@@ -1155,10 +1155,10 @@
       "status": "complete",
       "provider": "replay",
       "models": [],
-      "date": "2026-12-25T02:44:42.651Z",
+      "date": "2026-12-25T08:11:31.940Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
       "promptVersions": {
         "rerank": "rerank-v1",
         "ticket_qa": "ticket-qa-v2",
@@ -1178,7 +1178,7 @@
         {
           "id": "replay_p95_ms",
           "label": "Replayed ask answer p95 (server, tools live)",
-          "value": 47,
+          "value": 59,
           "target": 500,
           "direction": "max",
           "unit": "ms"
@@ -1316,24 +1316,24 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T02:44:42.651Z",
+      "date": "2026-12-25T08:11:31.940Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
       "promptVersions": {},
       "metrics": [
         {
           "id": "auc_pr_logistic",
           "label": "AUC-PR, logistic (target: above heuristic)",
-          "value": 0.2214,
-          "target": 0.0487,
+          "value": 0.2251,
+          "target": 0.0492,
           "direction": "min",
           "unit": "ratio"
         },
         {
           "id": "auc_pr_heuristic",
           "label": "AUC-PR, heuristic (target: above majority)",
-          "value": 0.0487,
+          "value": 0.0492,
           "target": 0.0426,
           "direction": "min",
           "unit": "ratio"
@@ -1341,7 +1341,7 @@
         {
           "id": "lift_top_10",
           "label": "Lift at top 10%, logistic (x base rate)",
-          "value": 3.84,
+          "value": 3.95,
           "target": 3,
           "direction": "min",
           "unit": "ratio"
@@ -1349,7 +1349,7 @@
         {
           "id": "ece_logistic",
           "label": "Calibration error (ECE), logistic",
-          "value": 0.011,
+          "value": 0.0132,
           "target": 0.05,
           "direction": "max",
           "unit": "ratio"
@@ -1360,25 +1360,25 @@
           "id": "logistic-beats-heuristic",
           "category": "ordering",
           "passed": true,
-          "note": "0.2214 vs 0.0487"
+          "note": "0.2251 vs 0.0492"
         },
         {
           "id": "heuristic-beats-majority",
           "category": "ordering",
           "passed": true,
-          "note": "0.0487 vs 0.0426"
+          "note": "0.0492 vs 0.0426"
         },
         {
           "id": "lift-at-least-3x",
           "category": "targets",
           "passed": true,
-          "note": "3.84x (base rate 4.3%)"
+          "note": "3.95x (base rate 4.3%)"
         },
         {
           "id": "ece-at-most-0-05",
           "category": "targets",
           "passed": true,
-          "note": "0.0110"
+          "note": "0.0132"
         }
       ],
       "ablation": [],
@@ -1391,10 +1391,10 @@
       "status": "complete",
       "provider": "replay",
       "models": [],
-      "date": "2026-12-25T02:44:42.651Z",
+      "date": "2026-12-25T08:11:31.940Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e1e4c84a9e4d6ee6a3198ad68a35f9231ae87c14dc08e21528182a1a6b564a47",
-      "seedChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+      "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
       "promptVersions": {
         "propose": "propose-v2"
       },

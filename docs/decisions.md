@@ -201,3 +201,11 @@ Consequence: a local instance opened through a LAN name or a tunnel is refused. 
 
 Amends ADR-038. Client keys are an HMAC instead of a plain SHA-256: the space of IPv4 addresses is small enough to match plain hashes. The key is the counter connection string, a secret that all instances share, or a random value per process when the counters are in memory only. Counters restart once when this is deployed.
 In memory, page reads and Ask or playbook requests now use separate, bounded maps, so many page readers cannot push out the counter of a client that asks. No migration.
+
+## ADR-047 Plan history in the monthly views, and three scoring corrections (2026-12-25)
+
+`mrr_monthly` and `churn_monthly` grouped every past month by the plan an account has today, so an upgrade moved its whole history. They now read the plan of each month from `subscriptions` (migration 0005). Totals across plans do not change. On the seeded data, October 2025 Growth MRR goes from $452,952 to $455,016 and January 2026 from $557,784 to $573,360. An upgrade moves MRR between plans without a movement row, so stock and flows reconcile across plans, not within one.
+Scoring: `days_since_activity` is removed, because the generator never produces an idle week and the feature had one value per snapshot date. The heuristic uses failed payments in its place. `early_adoption` is per seat, and an account whose first weeks were not observed gets the training mean plus `has_early_window = 0`, instead of zero. Lift at the top 10% shares tied scores instead of using row order, so the majority model scores 1.0 (was 0.83).
+Holdout, before and after: logistic AUC-PR 0.221 and 0.225, heuristic 0.049 and 0.049, lift 3.84 and 3.95, calibration error 0.011 and 0.013. The changes were chosen before they were measured, and measured once. The differences are small, and the heuristic is still a weak baseline.
+Known limits, not changed: the calibration error of the majority model is 0.001, so that gate does not separate a good model from a constant one; an account that churns can be positive on both holdout dates.
+Consequence: the seed checksum changes, so the database needs a reseed, and recordings and judged evals must be made again.

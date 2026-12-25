@@ -50,6 +50,17 @@ describe("seed pipeline on the default seed", () => {
     expect(logistic.ece).toBeLessThanOrEqual(0.05);
   });
 
+  it("has no feature with a single value on a snapshot date", { timeout: T }, async () => {
+    const data = await seedData();
+    const old = new Set(data.accounts.filter((a) => a.signupDate < "2026-09-01").map((a) => a.id));
+    const rows = data.accountFeatures.filter((f) => f.split === "current" && old.has(f.accountId));
+    const day = rows.filter((r) => r.snapshotDate === data.options.referenceDate);
+    for (const name of data.modelVersions[2]?.featureNames ?? []) {
+      const values = new Set(day.map((r) => (r.features as Record<string, number>)[name]));
+      expect(values.size, name).toBeGreaterThan(1);
+    }
+  });
+
   it("stores one active model and a score for every active account", { timeout: T }, async () => {
     const data = await seedData();
     expect(data.modelVersions.map((m) => m.kind)).toEqual(["majority", "heuristic", "logistic"]);

@@ -206,3 +206,8 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 ## Local host check and demo limits (2026-12-24)
 
 - A local instance listens on 127.0.0.1 and answers only to a loopback host name (ADR-044). Demo client keys are keyed hashes, and page reads are counted apart from Ask (ADR-045). No schema or seed change.
+
+## Metrics and scoring corrections (2026-12-25)
+
+- Plan history in the monthly views, two features, the heuristic and tied lift: ADR-047. Migration 0005, seed pipeline `seed-2`.
+- Deterministic evals re-run. The recordings and the judged suites were NOT made again: they need a live model. Until then 4 tests and the judged part of `evals:ci` fail, as they should.

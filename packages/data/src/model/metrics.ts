@@ -23,15 +23,34 @@ export function aucPr(scores: number[], labels: boolean[]): number {
   return ap;
 }
 
-/** Precision in the top 10% (ceil) of scores divided by the overall positive rate. */
+/**
+ * Precision in the top 10% (ceil) of scores divided by the overall positive rate. When equal scores
+ * straddle the cut, the open places count at that group's average, not in row order.
+ */
 export function liftAtTopDecile(scores: number[], labels: boolean[]): number {
   const n = scores.length;
   const base = labels.filter(Boolean).length / n;
   if (n === 0 || base === 0) return 0;
   const k = Math.ceil(n * 0.1);
-  const order = scores.map((s, i) => i).sort((a, b) => g(scores, b) - g(scores, a) || a - b);
-  const hits = order.slice(0, k).filter((i) => labels[i]).length;
-  return hits / k / base;
+  const cut = g(
+    [...scores].sort((a, b) => b - a),
+    k - 1,
+  );
+  let above = 0;
+  let aboveHits = 0;
+  let tied = 0;
+  let tiedHits = 0;
+  scores.forEach((s, i) => {
+    const hit = labels[i] ? 1 : 0;
+    if (s > cut) {
+      above++;
+      aboveHits += hit;
+    } else if (s === cut) {
+      tied++;
+      tiedHits += hit;
+    }
+  });
+  return (aboveHits + ((k - above) * tiedHits) / tied) / k / base;
 }
 
 /** Expected calibration error over equal-width probability bins. */

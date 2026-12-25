@@ -19,8 +19,8 @@ export const FEATURE_NAMES = [
   "seat_change",
   "failed_payments_90d",
   "early_adoption",
+  "has_early_window",
   "tenure_days",
-  "days_since_activity",
   ...TAGGED.map((t) => `tickets_${t}_90d`),
 ];
 
@@ -76,13 +76,13 @@ export function buildSnapshots(dataset: ModelDataset, snapshotDates: string[]): 
         weeks.filter((w) => w.start + 7 > snap - to && w.start + 7 <= snap - from).map((w) => w.v);
       const recent = mean(between(0, 28));
       const prior = mean(between(28, 56));
-      const active = weeks.filter((w) => w.v > 0).map((w) => w.start + 7);
 
       const seatsAt = (day: number) =>
         (subs.get(acct.id) ?? []).find(
           (x) => dayNum(x.startedAt) <= day && (x.endedAt === null || dayNum(x.endedAt) > day),
         )?.seats;
       const seatsNow = seatsAt(snap);
+      const seatsAtSignup = seatsAt(signup) ?? seatsNow ?? 1;
       const seatsBefore = seatsAt(snap - 90) ?? seatsNow;
 
       // A payment that is not "paid" had a failed first attempt on its due date, which is known at
@@ -103,9 +103,10 @@ export function buildSnapshots(dataset: ModelDataset, snapshotDates: string[]): 
         usage_trend: prior > 0 ? (recent - prior) / prior : recent > 0 ? 1 : 0,
         seat_change: seatsNow && seatsBefore ? seatsNow / seatsBefore - 1 : 0,
         failed_payments_90d: failed,
-        early_adoption: mean(early),
+        // Per seat, so a small healthy account does not look worse than a large struggling one.
+        early_adoption: mean(early) / seatsAtSignup,
+        has_early_window: early.length > 0 ? 1 : 0,
         tenure_days: snap - signup,
-        days_since_activity: active.length ? snap - Math.max(...active) : snap - signup,
       };
       for (const t of TAGGED) {
         features[`tickets_${t}_90d`] = recentTickets.filter((x) => x.theme === t).length;
@@ -121,6 +122,28 @@ export function buildSnapshots(dataset: ModelDataset, snapshotDates: string[]): 
     }
   }
   return out;
+}
+
+/**
+ * Accounts that signed up before the usage history starts, or a few days ago, have no early weeks.
+ * Zero would read as "no adoption at all", so they get the mean of the training rows that do have
+ * them; `has_early_window` keeps the two groups apart.
+ */
+export function imputeEarlyAdoption(split: SplitResult): SplitResult {
+  const seen = split.train.filter((s) => s.features.has_early_window === 1);
+  const fill = mean(seen.map((s) => s.features.early_adoption ?? 0));
+  const apply = (rows: Snapshot[]) =>
+    rows.map((s) =>
+      s.features.has_early_window === 1
+        ? s
+        : { ...s, features: { ...s.features, early_adoption: fill } },
+    );
+  return {
+    train: apply(split.train),
+    holdout: apply(split.holdout),
+    current: apply(split.current),
+    gap: apply(split.gap),
+  };
 }
 
 export interface SplitResult {

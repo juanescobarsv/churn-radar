@@ -3,7 +3,7 @@
   "provider": "claude-cli",
   "model": "claude-haiku-5-5, claude-sonnet-5-5",
   "date": "2026-12-25",
-  "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
+  "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
   "datasetVersion": "v1",
   "promptVersions": {
     "rerank": "rerank-v1",
@@ -32,7 +32,7 @@
         {
           "id": "retrieval_p95_ms",
           "label": "Hybrid retrieval p95 (warm, local, no rerank)",
-          "value": 12,
+          "value": 14,
           "target": 200,
           "direction": "max",
           "unit": "ms"
@@ -1139,7 +1139,7 @@
         {
           "id": "replay_p95_ms",
           "label": "Replayed ask answer p95 (server, tools live)",
-          "value": 47,
+          "value": 59,
           "target": 500,
           "direction": "max",
           "unit": "ms"
@@ -1280,15 +1280,15 @@
         {
           "id": "auc_pr_logistic",
           "label": "AUC-PR, logistic (target: above heuristic)",
-          "value": 0.2214,
-          "target": 0.0487,
+          "value": 0.2251,
+          "target": 0.0492,
           "direction": "min",
           "unit": "ratio"
         },
         {
           "id": "auc_pr_heuristic",
           "label": "AUC-PR, heuristic (target: above majority)",
-          "value": 0.0487,
+          "value": 0.0492,
           "target": 0.0426,
           "direction": "min",
           "unit": "ratio"
@@ -1296,7 +1296,7 @@
         {
           "id": "lift_top_10",
           "label": "Lift at top 10%, logistic (x base rate)",
-          "value": 3.84,
+          "value": 3.95,
           "target": 3,
           "direction": "min",
           "unit": "ratio"
@@ -1304,7 +1304,7 @@
         {
           "id": "ece_logistic",
           "label": "Calibration error (ECE), logistic",
-          "value": 0.011,
+          "value": 0.0132,
           "target": 0.05,
           "direction": "max",
           "unit": "ratio"
@@ -1315,21 +1315,21 @@
           "id": "logistic-beats-heuristic",
           "category": "ordering",
           "passed": true,
-          "note": "0.2214 vs 0.0487"
+          "note": "0.2251 vs 0.0492"
         },
         {
           "id": "heuristic-beats-majority",
           "category": "ordering",
           "passed": true,
-          "note": "0.0487 vs 0.0426"
+          "note": "0.0492 vs 0.0426"
         },
         {
           "id": "lift-at-least-3x",
           "category": "targets",
           "passed": true,
-          "note": "3.84x (base rate 4.3%)"
+          "note": "3.95x (base rate 4.3%)"
         },
-        { "id": "ece-at-most-0-05", "category": "targets", "passed": true, "note": "0.0110" }
+        { "id": "ece-at-most-0-05", "category": "targets", "passed": true, "note": "0.0132" }
       ]
     },
     {
