@@ -134,6 +134,52 @@ describe("analytics views", () => {
       { m: "2025-03", at_start: 4, churned: 0 },
     ]);
   });
+
+  it("the monthly views use the plan an account had in that month", async () => {
+    const byPlan = async (view: string, value: string) => {
+      const { rows } = await ro.query<{ m: string; plan: string; v: number }>(
+        `SELECT to_char(month, 'YYYY-MM') AS m, plan, sum(${value})::int AS v
+         FROM analytics.${view} GROUP BY month, plan`,
+      );
+      return new Map(rows.map((r) => [`${r.m} ${r.plan}`, r.v]));
+    };
+    const read = async () => ({
+      mrr: await byPlan("mrr_monthly", "mrr_cents"),
+      atStart: await byPlan("churn_monthly", "accounts_at_start"),
+      churned: await byPlan("churn_monthly", "churned"),
+    });
+    const before = await read();
+    // Starter in January, growth from February on, gone in March.
+    await owner.query(
+      `INSERT INTO accounts (id, name, segment, plan, industry, region, seats, mrr_cents, signup_date, churned_at, csm)
+       SELECT 901, 'Upgraded', segment, 'growth', industry, region, 10, 0, '2025-01-05', '2025-03-10', csm
+       FROM accounts WHERE id = 1`,
+    );
+    await owner.query(
+      `INSERT INTO subscriptions (id, account_id, plan, seats, mrr_cents, started_at, ended_at)
+       VALUES (9001, 901, 'starter', 10, 1000, '2025-01-05', '2025-02-10'),
+              (9002, 901, 'growth', 10, 3000, '2025-02-10', '2025-03-10')`,
+    );
+    await owner.query(
+      `INSERT INTO mrr_movements (id, account_id, month, kind, delta_cents, mrr_after_cents)
+       VALUES (9001, 901, '2025-01-01', 'new', 1000, 1000),
+              (9002, 901, '2025-02-01', 'expansion', 2000, 3000),
+              (9003, 901, '2025-03-01', 'churn', -3000, 0)`,
+    );
+    const after = await read();
+    await owner.query("DELETE FROM mrr_movements WHERE account_id = 901");
+    await owner.query("DELETE FROM subscriptions WHERE account_id = 901");
+    await owner.query("DELETE FROM accounts WHERE id = 901");
+    const added = (key: keyof typeof after) =>
+      Object.fromEntries(
+        [...after[key]]
+          .map(([k, v]) => [k, v - (before[key].get(k) ?? 0)] as const)
+          .filter(([, v]) => v !== 0),
+      );
+    expect(added("mrr")).toEqual({ "2025-01 starter": 1000, "2025-02 growth": 3000 });
+    expect(added("atStart")).toEqual({ "2025-02 starter": 1, "2025-03 growth": 1 });
+    expect(added("churned")).toEqual({ "2025-03 growth": 1 });
+  });
 });
 
 describe("typed tools on the mini dataset (churn_ro)", () => {
