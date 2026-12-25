@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isIPv6 } from "node:net";
 import { createOwnerPool } from "@churn/db";
 import type { Pool } from "pg";
 import { DEMO_RATE_LIMIT } from "./policy";
@@ -12,26 +13,49 @@ const MAX_MEMORY_KEYS = 5_000;
 const PG_TIMEOUT_MS = 1_500;
 const memory = new Map<string, { windowStart: number; count: number }>();
 
+/**
+ * The part of an address that identifies one client: an IPv6 connection usually owns a whole /64,
+ * so only that prefix counts. IPv4, and anything that is not an address, is used as it is.
+ */
+function clientNetwork(ip: string): string {
+  if (!isIPv6(ip) || ip.includes("%")) return ip;
+  // The URL parser gives one canonical spelling: lower case, no leading zeros, "::" for the gap.
+  const [head = "", tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::");
+  const left = head.split(":").filter(Boolean);
+  const right = (tail ?? "").split(":").filter(Boolean);
+  const groups = [...left, ...Array<string>(8 - left.length - right.length).fill("0"), ...right];
+  if (groups.slice(0, 5).every((g) => g === "0") && groups[5] === "ffff") {
+    const bytes = groups.slice(6).flatMap((g) => [parseInt(g, 16) >> 8, parseInt(g, 16) & 255]);
+    return bytes.join(".");
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 /** Raw addresses are never stored or logged: only this digest is. */
 export function ipKey(headers: Pick<Headers, "get">): string {
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ip = forwarded || headers.get("x-real-ip")?.trim() || "unknown";
-  return createHash("sha256").update(ip).digest("hex");
+  return createHash("sha256").update(clientNetwork(ip)).digest("hex");
 }
 
 function windowOf(now: number): number {
   return now - (now % DEMO_RATE_LIMIT.windowMs);
 }
 
-function result(count: number, windowStart: number, now: number): RateResult {
+function result(
+  count: number,
+  windowStart: number,
+  now: number,
+  max: number = DEMO_RATE_LIMIT.max,
+): RateResult {
   const retryAfterSec = Math.max(
     1,
     Math.ceil((windowStart + DEMO_RATE_LIMIT.windowMs - now) / 1000),
   );
-  return { allowed: count <= DEMO_RATE_LIMIT.max, retryAfterSec };
+  return { allowed: count <= max, retryAfterSec };
 }
 
-export function consumeMemory(key: string, now: number): RateResult {
+export function consumeMemory(key: string, now: number, max?: number): RateResult {
   const windowStart = windowOf(now);
   const entry = memory.get(key);
   const count = entry?.windowStart === windowStart ? entry.count + 1 : 1;
@@ -41,7 +65,7 @@ export function consumeMemory(key: string, now: number): RateResult {
     if (memory.size >= MAX_MEMORY_KEYS) memory.delete(memory.keys().next().value as string);
   }
   memory.set(key, { windowStart, count });
-  return result(count, windowStart, now);
+  return result(count, windowStart, now, max);
 }
 
 /** Atomic upsert on the counter table. The role behind `pool` may touch only that table. */

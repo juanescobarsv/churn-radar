@@ -7,18 +7,18 @@ import { DEMO_MAX_BODY_BYTES, evaluateDemoRequest, type DemoDecision } from "./p
 const API_DIR = fileURLToPath(new URL("../../app/api", import.meta.url));
 const T = 10_000;
 
-type Outcome = "allow" | "deny" | "limit-check";
+type Outcome = "read-limit" | "deny" | "limit-check";
 
 /** Every exported route handler and what the demo does with it. A new route must be added here. */
 const EXPECTED: Record<string, Outcome> = {
-  "GET /api/actions": "allow",
-  "GET /api/actions/[id]": "allow",
+  "GET /api/actions": "read-limit",
+  "GET /api/actions/[id]": "read-limit",
   "POST /api/actions/propose": "deny",
   "POST /api/actions/[id]/approve": "deny",
   "POST /api/actions/[id]/edit": "deny",
   "POST /api/actions/[id]/reject": "deny",
-  "GET /api/ai-usage": "allow",
-  "GET /api/ask/log": "allow",
+  "GET /api/ai-usage": "read-limit",
+  "GET /api/ask/log": "read-limit",
   "POST /api/ask": "limit-check",
   "POST /api/playbook": "limit-check",
 };
@@ -127,7 +127,7 @@ describe("deny rules", () => {
     "allows safe methods on pages and refuses the rest",
     () => {
       for (const m of ["GET", "HEAD", "OPTIONS"])
-        expect(decide(m, "/accounts").action).toBe("allow");
+        expect(decide(m, "/accounts").action).toBe("read-limit");
       for (const m of ["POST", "PUT", "PATCH", "DELETE"]) {
         expect(decide(m, "/accounts", withBody).action).toBe("deny");
       }

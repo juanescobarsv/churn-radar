@@ -364,7 +364,7 @@ Each model turn must be exactly one JSON object, one of:
 ### 6.5 Guardrails (PRD numbering)
 
 1. User text only reaches the model. No user string is ever concatenated into SQL; the model acts only through typed tools.
-2. `run_select` takes model-written SQL only. `guardSelect` parses it with `pgsql-ast-parser`, fails closed on anything it cannot parse, allows exactly one `SELECT` over `analytics` views in `ANALYTICS_VIEWS` (CTE names aside), allowlisted unqualified functions only, no `INTO`, no locking clause, no DML in CTEs. The SQL that runs is the re-serialized AST wrapped in an outer `LIMIT`, never the model's string (ADR-018).
+2. `run_select` takes model-written SQL only. `guardSelect` parses it with `pgsql-ast-parser`, fails closed on anything it cannot parse, allows exactly one `SELECT` over `analytics` views in `ANALYTICS_VIEWS` (CTE names aside), allowlisted unqualified functions only, no `INTO`, no locking clause, no DML in CTEs, no aggregate that collects rows into one cell. The executor also has its own deadline, because `statement_timeout` does not cover reading the result. The SQL that runs is the re-serialized AST wrapped in an outer `LIMIT`, never the model's string (ADR-018).
 3. `churn_ro` and the read-only transaction are the backstop (5.3). Every tool query is written to `query_log`.
 4. Ticket bodies and tool results are wrapped by `wrapUntrusted` in blocks whose delimiters carry a per-request nonce, and the system prompt says they are data. The seed plants at least 10 poisoned tickets of four kinds.
 5. Citations must be ids returned by tools in the same request; others are stripped and reported. Model output renders through `SafeMarkdown`: no raw HTML, no images, relative links only. Ticket text is always escaped.
@@ -426,7 +426,7 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 - One `ai_calls` row per provider call, grouped by `request_id`, so cost per chat answer is a sum over a request. Replay rows carry the recorded token counts and are labelled by provider.
 - Cost is an API-equivalent estimate from a dated price table in `@churn/ai/ops`; actual spend is $0.
 - One OTel span per call through `@opentelemetry/api`. The SDK and OTLP exporter are registered in `instrumentation.ts` only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
-- Budget guard (ADR-024): atomic reserve on `daily_budget` per (day, bucket) before every live call. Limits are calls per day and estimated USD per day. Buckets: `app`, `eval`. Replay is exempt.
+- Budget guard (ADR-024): atomic reserve on `daily_budget` per (day, bucket) before every live call. Limits are calls per day and estimated USD per day. The reserve holds an estimate (full output allowance plus the prompt) and the settle replaces it with the actual cost on the day of the reservation. Buckets: `app`, `eval`. Replay is exempt.
 
 ## 10. Testing and evals
 

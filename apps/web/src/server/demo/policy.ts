@@ -2,9 +2,14 @@
 
 export const DEMO_MAX_BODY_BYTES = 8_000;
 export const DEMO_RATE_LIMIT = { max: 20, windowMs: 60_000 } as const;
+/**
+ * Pages and read routes per window and address. Looser than the POST limit because one page view
+ * is many requests: Next prefetches every visible link.
+ */
+export const DEMO_READ_LIMIT = 300;
 
 export type DemoDecision =
-  | { action: "allow" }
+  | { action: "read-limit" }
   | { action: "deny"; status: 403; error: "demo_read_only" }
   | { action: "too_large"; status: 413; error: "payload_too_large" }
   | { action: "limit-check" };
@@ -57,12 +62,12 @@ export function evaluateDemoRequest(req: DemoRequest): DemoDecision {
   if (req.headers.get("next-action") !== null) return DENY;
 
   if (path !== "/api" && !path.startsWith("/api/")) {
-    return SAFE_METHODS.has(method) ? { action: "allow" } : DENY;
+    return SAFE_METHODS.has(method) ? { action: "read-limit" } : DENY;
   }
 
   const lookup = method === "HEAD" ? "GET" : method;
   const rule = API_ALLOWLIST.find((r) => r.method === lookup && r.pattern.test(path));
   if (!rule) return DENY;
   if (method === "POST" && !bodyWithinCap(req.headers)) return TOO_LARGE;
-  return rule.limited ? { action: "limit-check" } : { action: "allow" };
+  return rule.limited ? { action: "limit-check" } : { action: "read-limit" };
 }

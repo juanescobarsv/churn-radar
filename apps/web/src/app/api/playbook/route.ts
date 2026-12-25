@@ -1,4 +1,5 @@
 import { PLAYBOOK_DEADLINE_MS, PlaybookRequest } from "@/features/accounts/schema";
+import { isSameOrigin } from "@/features/actions/http";
 import { playbookEvents } from "@/features/accounts/server";
 import { ndjsonResponse } from "@/lib/ndjson";
 
@@ -9,18 +10,6 @@ const MAX_BODY_BYTES = 2_000;
 
 function bad(message: string, status = 400): Response {
   return Response.json({ error: message }, { status });
-}
-
-/** The browser's Origin must name the host it called; `request.url` can carry an internal host. */
-function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  try {
-    return host !== null && new URL(origin).host === host;
-  } catch {
-    return false;
-  }
 }
 
 /** Same-origin NDJSON stream of a playbook or an evidence summary. */

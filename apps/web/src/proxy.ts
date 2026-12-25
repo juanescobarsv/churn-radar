@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getEnv, isPublicDemo } from "@/server/env";
-import { evaluateDemoRequest } from "@/server/demo/policy";
-import { checkRateLimit, ipKey } from "@/server/demo/rate-limit";
+import { DEMO_READ_LIMIT, evaluateDemoRequest } from "@/server/demo/policy";
+import { checkRateLimit, consumeMemory, ipKey } from "@/server/demo/rate-limit";
 
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -19,14 +19,17 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       { status: decision.status, headers: NO_STORE },
     );
   }
-  if (decision.action === "limit-check") {
-    const result = await checkRateLimit(ipKey(request.headers), getEnv().DATABASE_URL_RATELIMIT);
-    if (!result.allowed) {
-      return NextResponse.json(
-        { error: "rate_limited" },
-        { status: 429, headers: { ...NO_STORE, "retry-after": String(result.retryAfterSec) } },
-      );
-    }
+  const key = ipKey(request.headers);
+  // Reads are counted in memory only: a database write per page view would cost more than it saves.
+  const result =
+    decision.action === "limit-check"
+      ? await checkRateLimit(key, getEnv().DATABASE_URL_RATELIMIT)
+      : consumeMemory(`read:${key}`, Date.now(), DEMO_READ_LIMIT);
+  if (!result.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { ...NO_STORE, "retry-after": String(result.retryAfterSec) } },
+    );
   }
   return NextResponse.next();
 }

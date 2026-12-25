@@ -1,4 +1,5 @@
 import { ndjsonResponse } from "@/lib/ndjson";
+import { isSameOrigin } from "@/features/actions/http";
 import { ASK_DEADLINE_MS, AskBody, askEvents } from "@/features/ask/server";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ function json(body: unknown, status: number): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!isSameOrigin(request)) return json({ error: "cross_origin" }, 403);
   let raw: unknown;
   try {
     raw = await request.json();
