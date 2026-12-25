@@ -21,7 +21,12 @@ import {
   type GenerateCoreOptions,
 } from "../generator/core.js";
 import { monthStartDay, fromDay, toDay } from "../generator/dates.js";
-import { buildSnapshots, FEATURE_NAMES, splitSnapshots } from "../model/features.js";
+import {
+  buildSnapshots,
+  FEATURE_NAMES,
+  imputeEarlyAdoption,
+  splitSnapshots,
+} from "../model/features.js";
 import { aucPr, expectedCalibrationError, liftAtTopDecile } from "../model/metrics.js";
 import {
   contributions,
@@ -39,7 +44,7 @@ import {
 } from "../tickets/generate.js";
 import { EMBEDDING_MODEL, ticketText, type EmbeddingResolver } from "./cache.js";
 
-export const SEED_PIPELINE_VERSION = "seed-1";
+export const SEED_PIPELINE_VERSION = "seed-2";
 
 export type SeedOptions = Pick<GenerateCoreOptions, "accountCount" | "months"> & {
   seed: number;
@@ -178,7 +183,7 @@ export async function buildSeedData(
     })),
   };
   const snapshots = buildSnapshots(modelData, snapshotDates(core));
-  const split = splitSnapshots(snapshots);
+  const split = imputeEarlyAdoption(splitSnapshots(snapshots));
   const trainRows = split.train.map((s) => ({ features: s.features, label: s.label === true }));
   const majority = fitMajority(trainRows);
   const heuristic = fitHeuristic();

@@ -281,7 +281,7 @@ Postgres 17 with pgvector. Locally: Docker Compose on host port `${CHURN_DB_PORT
 The complete list lives in one constant, `ANALYTICS_VIEWS` in `@churn/db`, which is also the SQL guard's relation allowlist.
 
 - Pass-through, without ground-truth columns (T03): `analytics.accounts`, `analytics.tickets` (includes `tsv` and `embedding`), `analytics.usage_weekly`, `analytics.payments`.
-- Aggregates (T11): `analytics.account_scores` (active model only), `analytics.mrr_monthly` (month, segment, plan, MRR and movement totals), `analytics.churn_monthly` (month, segment, plan, accounts at start, churned, churn rate).
+- Aggregates (T11): `analytics.account_scores` (active model only), `analytics.mrr_monthly` (month, segment, plan, MRR and movement totals), `analytics.churn_monthly` (month, segment, plan, accounts at start, churned, churn rate). The plan is the one the account had in that month, not the one it has today (ADR-047).
 
 ### 5.3 Roles and connections
 
@@ -407,7 +407,7 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 - `DATABASE_URL_READONLY`: must be the `churn_ro` role. All analytics reads, retrieval and tools.
 - `DATABASE_URL_TEST`, `DATABASE_URL_TEST_READONLY`: server used by integration tests, which get one disposable database per package (`churn_test_<package>`). Tests never use the two variables above.
 - `AI_PROVIDER`: `replay` (default), `claude-cli`, `api`.
-- `AI_MODEL_FAST` (default `haiku`), `AI_MODEL_SMART` (default `sonnet`).
+- `AI_MODEL_FAST` (default `haiku`), `AI_MODEL_SMART` (default `sonnet`; `.env.example` pins `claude-sonnet-5-5`, see ADR-047).
 - `CLAUDE_CLI_PATH` (default `claude`), `CLAUDE_CLI_TIMEOUT_MS` (default 60000).
 - `ANTHROPIC_API_KEY_DEMO`: only for `AI_PROVIDER=api`; never required, never passed to the CLI.
 - `EMBEDDING_PROVIDER`: `precomputed` (default), `local`, `fake`.

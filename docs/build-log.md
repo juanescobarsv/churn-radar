@@ -215,3 +215,10 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - A reply with thousands of unmatched braces no longer takes seconds to reject.
 - Checked and not a problem: 40 nested parentheses parse in about 1 ms, so no limit was added before the parser.
 - No schema, seed, prompt or dataset change, so no reseed and no new recordings. The eval corpus is still 60 attacks and 24 legitimate queries; the new cases are unit tests.
+
+## Metrics and scoring corrections (2026-12-25)
+
+- Plan history in the monthly views, two features, the heuristic and tied lift: ADR-047. Migration 0005, seed pipeline `seed-2`.
+- Everything recorded again and every suite scored again with `claude-cli` on 2026-12-25 (models in ADR-047). Faithfulness goes from 0.914 to 0.944. The playbook rubric goes from 4.03 to 4.00, which is exactly the target, and the action draft rubric from 3.94 to 3.85, below the 4.0 reference. The median cost per answer goes from $0.0191 to $0.0270. No prompt changed and no suite was repeated, so these differences include run-to-run noise.
+- The first playbook recording used `claude-sonnet-5-6` and 6 of 13 playbooks failed validation; it was made again with `claude-sonnet-5-5`.
+- The check on recorded answers now accepts an exact amount in cents and a percentage with two decimals, as well as the rounded forms.

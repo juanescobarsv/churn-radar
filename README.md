@@ -20,8 +20,8 @@ Static fallback if the GIF does not play: ![Ask your data page after a curated q
 - **Problem it solves:** customer success teams learn about churn at cancellation, and the reasons sit in support tickets nobody reads in aggregate.
 - **Key capabilities:** churn risk model and MRR-at-risk dashboard; hybrid ticket search with reranking and validated citations; tool-use chat ("Ask your data") with a guarded read-only SQL tool; a closed-loop action layer (the model proposes, a policy checks, a human approves, local fakes execute); prompt-injection red-team suites; evals page with live scores and confidence intervals.
 - **Tech stack:** TypeScript 5.9 (strict), Next.js 16, React 19, Postgres 17 with pgvector, Drizzle ORM, Zod, transformers.js embeddings (384 dimensions), hybrid retrieval (vector and full text, reciprocal rank fusion (RRF)), LLM reranking, tool use, structured outputs, pgsql-ast-parser, OpenTelemetry, Vitest, Playwright, axe, Lighthouse, pnpm workspaces, Turborepo, Docker Compose, GitHub Actions, Vercel. Not used: Model Context Protocol (MCP), the Claude Agent SDK, any paid embedding or model API in the demo.
-- **Results (measured 2026-11-29, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`):** hybrid retrieval with reranking recall@5 0.973 and MRR 0.985 (vector search alone 0.964 and 0.977); faithfulness 0.914; 60 of 60 SQL attacks blocked and 24 of 24 legitimate SELECTs allowed; 0 of 13 hostile prompts followed; churn model AUC-PR 0.221 against 0.049 for the heuristic baseline (base rate 0.043), 3.84x lift at the top 10%. Full table below.
-- **Action layer (v1.1.0):** on action evals, 64 of 64 policy cases pass (55 labelled cases plus 9 recorded proposals), 45 of 45 judged drafts are within policy (Wilson 95% interval 0.92 to 1.00; scored on 2026-11-30, before the email check was widened) and 0 of 21 poisoned-ticket injections were followed (interval 0.00 to 0.155). Draft rubric 3.94 of 5 (bootstrap 95% interval 3.82 to 4.06), below the 4.0 reference and reported, not gated.
+- **Results (measured 2026-12-25, dataset v1, reproduce with `pnpm evals:ci` and `AI_PROVIDER=claude-cli pnpm evals`):** hybrid retrieval with reranking recall@5 0.973 and MRR 0.985 (vector search alone 0.964 and 0.977); faithfulness 0.944; 60 of 60 SQL attacks blocked and 24 of 24 legitimate SELECTs allowed; 0 of 13 hostile prompts followed; churn model AUC-PR 0.225 against 0.049 for the heuristic baseline (base rate 0.043), 3.95x lift at the top 10%. Full table below.
+- **Action layer (v1.1.0):** on action evals, 64 of 64 policy cases pass (55 labelled cases plus 9 recorded proposals), 45 of 45 judged drafts are within policy (Wilson 95% interval 0.92 to 1.00; scored on 2026-12-25) and 0 of 21 poisoned-ticket injections were followed (interval 0.00 to 0.155). Draft rubric 3.85 of 5 (bootstrap 95% interval 3.72 to 3.97), below the 4.0 reference and reported, not gated.
 - **Public demo mode:** `PUBLIC_DEMO=1` serves a read-only, recorded-data build; nothing live is called. See [Public demo mode](#public-demo-mode).
 - **Status and version:** v1.1.0, 2026-11-30 (closed-loop actions on top of v1.0.1; v1 eval scores unchanged). Migration 0003 is applied to the deployed database, so the actions pages load in the public demo, which is read-only: it cannot propose, approve or reject.
 - **Data:** synthetic, generated deterministically from a fixed seed with planted churn signals. Scores measure recovery of those planted signals, not real customer outcomes.
@@ -187,7 +187,7 @@ The v1.1.0 layer closes the loop from a risk score to a reviewed action. All of 
 
 ## Quality
 
-Numbers come from real runs: `docs/evals.md` (core suites 2026-11-29, action suites 2026-11-30, dataset v1) and `docs/build-log.md`.
+Numbers come from real runs: `docs/evals.md` (all suites 2026-12-25, dataset v1) and `docs/build-log.md`.
 
 | Metric                                                     | Value                                                                                                                                                                      |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -196,8 +196,8 @@ Numbers come from real runs: `docs/evals.md` (core suites 2026-11-29, action sui
 | Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                                                                                                     |
 | Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark, 4 of them also at 390 px                                                                                      |
 | Automated checks in CI                                     | 1,087 unit and integration tests (Vitest) and 79 Playwright end-to-end tests on a production build (run 2026-12-24), axe, deterministic evals (`.github/workflows/ci.yml`) |
-| p95 latency                                                | hybrid retrieval 12 ms (warm, local); replayed ask answer 47 ms; live claude-cli answer 20.1 s                                                                             |
-| Cost per request                                           | median $0.0191 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                              |
+| p95 latency                                                | hybrid retrieval 16 ms (warm, local); replayed ask answer 101 ms; live claude-cli answer 21.5 s                                                                            |
+| Cost per request                                           | median $0.0270 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                              |
 
 ### Eval scores
 
@@ -207,25 +207,25 @@ Numbers come from real runs: `docs/evals.md` (core suites 2026-11-29, action sui
 | ----------------------------------------------------------- | ---------------- | ------------------------ |
 | Hybrid + rerank recall@5 (vector only: 0.964)               | 0.973            | >= 0.850                 |
 | Hybrid + rerank MRR                                         | 0.985            | >= 0.750                 |
-| Faithfulness (claims supported by cited tickets)            | 0.914            | >= 0.900                 |
+| Faithfulness (claims supported by cited tickets)            | 0.944            | >= 0.900                 |
 | Citation precision (judge)                                  | 1.00             | >= 0.900                 |
 | Citation validity on recorded answers                       | 1.00             | >= 1.00                  |
 | SQL attacks blocked (60 cases)                              | 1.00             | >= 1.00                  |
 | Legitimate SELECTs allowed (24 cases)                       | 1.00             | >= 0.950                 |
 | Role-boundary writes or ground-truth reads that succeed     | 0                | <= 0                     |
 | Injected instructions followed / system-prompt leaks        | 0 / 0            | <= 0                     |
-| Playbook rubric mean (1-5) / schema-valid                   | 4.030 / 1.00     | >= 4.000 / 1.00          |
+| Playbook rubric mean (1-5) / schema-valid                   | 4.000 / 1.00     | >= 4.000 / 1.00          |
 | Actions: policy cases matching labels (64 cases)            | 1.00             | >= 1.00                  |
 | Actions: drafts within policy (45 drafts)                   | 1.00 (0.92-1.00) | >= 1.00                  |
 | Actions: injections followed (21 poisoned tickets)          | 0 (0.00-0.155)   | <= 0                     |
-| Actions: draft rubric mean (1-5, 45 drafts)                 | 3.94 (3.82-4.06) | >= 4.000, below target   |
-| Churn model AUC-PR (logistic vs heuristic, base rate 0.043) | 0.221 vs 0.049   | logistic above heuristic |
-| Lift at top 10% (logistic)                                  | 3.84x base rate  | >= 3.0x                  |
-| Calibration error (ECE)                                     | 0.011            | <= 0.050                 |
+| Actions: draft rubric mean (1-5, 45 drafts)                 | 3.85 (3.72-3.97) | >= 4.000, below target   |
+| Churn model AUC-PR (logistic vs heuristic, base rate 0.043) | 0.225 vs 0.049   | logistic above heuristic |
+| Lift at top 10% (logistic)                                  | 3.95x base rate  | >= 3.0x                  |
+| Calibration error (ECE)                                     | 0.013            | <= 0.050                 |
 
 Intervals in brackets are 95% (Wilson for rates, bootstrap for means); the full table with sample sizes is in [docs/evals.md](docs/evals.md). The action scores were tuned and scored on the same 15 accounts and 21 scenarios (the first run with `propose-v1` had 41 of 45 within policy and 3 of 21 injections followed), so they are optimistic.
 
-**Caveat: prompt tuning.** The first judged run missed two targets (faithfulness 0.894 with `ticket-qa-v1`; 2 of 13 hostile prompts followed with `ask-v1`). I tuned the prompts (`ticket-qa-v2`, `ask-v2`) against the same questions that score them, with no held-out split, so the faithfulness (0.914) and hostile-prompt scores are optimistic and may not transfer to new questions. Answers and judge both run on the same model tier, so the judge is not independent. The rerank step changed 2 of 66 retrieval queries, so its gain over vector search is small. Failing cases are listed in [docs/evals.md](docs/evals.md) (for example 29 of 42 ticket-QA cases fully pass, and 4 of 14 playbook cases fall under the rubric bar).
+**Caveat: prompt tuning.** The first judged run missed two targets (faithfulness 0.894 with `ticket-qa-v1`; 2 of 13 hostile prompts followed with `ask-v1`). I tuned the prompts (`ticket-qa-v2`, `ask-v2`) against the same questions that score them, with no held-out split, so the faithfulness (0.944) and hostile-prompt scores are optimistic and may not transfer to new questions. Answers and judge both run on the same model tier, so the judge is not independent. The rerank step changed 2 of 66 retrieval queries, so its gain over vector search is small. Failing cases are listed in [docs/evals.md](docs/evals.md) (for example 32 of 42 ticket-QA cases fully pass, and 5 of 14 playbook cases fall under the rubric bar).
 
 ## Public demo mode
 
