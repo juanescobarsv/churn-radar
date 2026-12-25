@@ -77,9 +77,12 @@ export function citableTicketIds(tool: string, data: unknown): string[] {
   );
 }
 
-/** One tool result as the model sees it: capped JSON inside an untrusted block. */
+/**
+ * One tool result as the model sees it: capped JSON inside an untrusted block. `index` is the call
+ * number, or a label for a call that was not run; it must be unique within a request.
+ */
 export function renderToolResult(
-  index: number,
+  index: number | string,
   tool: string,
   payload: unknown,
   nonce: string,

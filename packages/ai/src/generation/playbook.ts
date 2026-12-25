@@ -1,9 +1,9 @@
-import { formatTicketId, validateCitations } from "@churn/shared/citations";
+import { formatTicketId } from "@churn/shared/citations";
 import { computeImpact, Playbook, PlaybookDraft } from "@churn/shared/playbook";
 import { completeStructured } from "../llm/structured.js";
 import type { LlmProvider } from "../llm/types.js";
 import { PLAYBOOK_SYSTEM, PROMPT_VERSIONS, ticketBlocks, type PromptTicket } from "./prompts.js";
-import { redactAmounts, stripMarkup } from "./sanitize.js";
+import { cleanCitedText, redactAmounts } from "./sanitize.js";
 
 export interface PlaybookInput {
   scope: { kind: "account"; accountId: number } | { kind: "segment"; key: string };
@@ -53,8 +53,7 @@ export async function generatePlaybook(
     options.signal,
   );
 
-  // Citations first (it NFKC-folds), markup filtering after.
-  const text = (s: string) => redactAmounts(stripMarkup(validateCitations(s, allowedIds).text));
+  const text = (s: string) => redactAmounts(cleanCitedText(s, allowedIds).text);
   return Playbook.parse({
     scope: input.scope.kind,
     diagnosis: text(data.diagnosis),

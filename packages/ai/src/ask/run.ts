@@ -1,10 +1,9 @@
-import { validateCitations } from "@churn/shared/citations";
 import { STREAM_ERROR_CODES, type StreamErrorCode, type StreamEvent } from "@churn/shared/stream";
 import { LlmError } from "../llm/errors.js";
 import { chunkText } from "../llm/providers/replay.js";
 import { completeStructured } from "../llm/structured.js";
 import type { LlmMessage, LlmProvider, LlmUsage } from "../llm/types.js";
-import { stripMarkup } from "../generation/sanitize.js";
+import { cleanCitedText } from "../generation/sanitize.js";
 import { logQuery } from "../guard/query-log.js";
 import { newNonce } from "../guard/untrusted.js";
 import type { ToolContext } from "../tools/context.js";
@@ -75,6 +74,7 @@ export async function* runAsk(deps: AskDeps, question: string): AsyncGenerator<S
   };
   const allowedIds = new Set<string>();
   let toolCalls = 0;
+  let skippedCalls = 0;
   let step = 0;
   let forced = false;
   const messages: LlmMessage[] = [{ role: "user", content: `Question: ${text}` }];
@@ -117,9 +117,8 @@ export async function* runAsk(deps: AskDeps, question: string): AsyncGenerator<S
             reason: "model_refusal",
           });
         }
-        const checked = validateCitations(data.answer, allowedIds);
-        const answer = stripMarkup(checked.text);
-        for (const chunk of chunkText(answer, MAX_ANSWER_CHUNKS)) {
+        const checked = cleanCitedText(data.answer, allowedIds);
+        for (const chunk of chunkText(checked.text, MAX_ANSWER_CHUNKS)) {
           yield { type: "answer_delta", text: chunk };
         }
         yield { type: "citations", valid: checked.valid, stripped: checked.stripped };
@@ -144,7 +143,7 @@ export async function* runAsk(deps: AskDeps, question: string): AsyncGenerator<S
         if (i >= room) {
           results.push(
             renderToolResult(
-              index,
+              `skipped-${++skippedCalls}`,
               call.tool,
               {
                 ok: false,
