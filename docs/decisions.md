@@ -96,6 +96,8 @@ The Precision Console primitives are written directly on the design tokens inste
 
 Refines ADR-007 to match the PRD: `daily_budget` is keyed by (day, bucket) and tracks live calls and API-equivalent cost. A live call is refused when calls reach `DAILY_LLM_CALL_LIMIT` (300; the `eval` bucket has its own limit) or cost reaches `DAILY_BUDGET_USD` (2). The reserve is one atomic statement before the call; replay is exempt and keeps working when the budget is exhausted. Actual spend is $0 because live calls run on the subscription.
 
+Updated 2026-12-24: the reserve also holds an estimated cost, so parallel calls cannot pass the dollar budget together, and the settle corrects that estimate on the day the call was reserved, even when it ends after midnight UTC. The estimate leaves out what a provider adds to the prompt, so one call can still end slightly above it.
+
 ## ADR-025 Money figures in playbooks are computed by the server (2026-11-29)
 
 The model writes the diagnosis, actions and risks; MRR at risk and expected saved MRR are computed from the account's probability, MRR and the save-rate assumption and overwrite whatever the model produced. Evidence ticket ids must come from the retrieved set. This keeps every dollar value traceable to the seed, as the PRD's honesty rule requires, and removes a class of unsupported claims from the rubric.
@@ -148,6 +150,8 @@ The approve, edit and reject routes accept only an actor matching `human:<name>`
 
 `PUBLIC_DEMO=1` turns the deployment into a read-only demo. `apps/web/src/proxy.ts` (Node runtime, every path except `_next/static`, `_next/image` and the favicon) calls the pure `evaluateDemoRequest`. Pages allow GET, HEAD and OPTIONS only; any request with a `next-action` header is refused; under `/api` an explicit table of method and pattern is the only way through, so a new route is refused until someone lists it (a test globs the route files and fails on an unlisted one). Refusals are `403 {"error":"demo_read_only"}`; POSTs need a `content-length` of 8000 or less (`413 payload_too_large`); `POST /api/ask` and `/api/playbook` allow 20 per minute per IP via the `demo_rate_limit` table (sha256 of the IP, `DATABASE_URL_RATELIMIT` role, in-memory fallback logged once).
 Mutating entry points found: `POST /api/actions/propose` and `POST /api/actions/[id]/{approve,edit,reject}` (403 at the proxy); `POST /api/ask` and `/api/playbook` look like reads but write `query_log` (owner pool) and, with a live provider, `ai_calls` and `daily_budget` (forced replay and a no-op log follow in the next PR); server actions: none exist, the header rule covers future ones; seed, db-setup, embed, record and evals are CLI scripts with no HTTP route. A grep of `apps/web/src` and `packages/ai/src` for insert, update and delete found no other writer (no saved views, imports or counters; `theme.ts` is browser storage). Rejected: per-route checks, which a new route would silently skip.
+
+Updated 2026-12-24: pages and read routes are limited too, at 300 per minute, in memory per instance. Every limit counts an IPv6 /64 as one client.
 
 ## ADR-039 Public demo isolation: no model, no network, no writes (2026-12-02)
 

@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { proxy } from "@/proxy";
 import { resetEnvCache } from "@/server/env";
-import { DEMO_RATE_LIMIT } from "./policy";
+import { DEMO_RATE_LIMIT, DEMO_READ_LIMIT } from "./policy";
 import { resetRateLimitMemory } from "./rate-limit";
 
 const T = 10_000;
@@ -75,6 +75,21 @@ describe("proxy", () => {
         req("POST", "/api/ask", { ...headers, "x-forwarded-for": "198.51.100.1" }),
       );
       expect(other.status).toBe(200);
+    },
+    T * 3,
+  );
+
+  it(
+    "applies the looser read limit to pages without touching the Ask allowance",
+    async () => {
+      setMode("1");
+      const headers = { "x-forwarded-for": "203.0.113.60" };
+      for (let i = 0; i < DEMO_READ_LIMIT; i++) {
+        expect((await proxy(req("GET", "/accounts/1", headers))).status).toBe(200);
+      }
+      expect((await proxy(req("GET", "/tickets/1", headers))).status).toBe(429);
+      const ask = await proxy(req("POST", "/api/ask", { ...headers, "content-length": "20" }));
+      expect(ask.status).toBe(200);
     },
     T * 3,
   );

@@ -183,3 +183,9 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - Account evidence queries the top ticket driver. On the 9 curated accounts with a ticket driver, the share of the top 3 tickets on the driver's theme is 1.00, against 0.85 with the general query (one deterministic run). These are the accounts it was checked on, not a held-out set.
 - Demo: query log rows travel with the answer, the empty queue says why it is empty, `pnpm demo:actions` fills it. Markdown tables render. Security headers added.
 - CI: the failing e2e locator also matched Next's route announcer; it is scoped to `main` (40 of 40 repeats pass locally).
+
+## Hardening (2026-12-24)
+
+- SQL guard: `array_agg`, `string_agg` and `ARRAY(SELECT ...)` are no longer accepted, `||` and `overlay` count fully in the string budget, and a recursive CTE cannot concatenate. No recorded answer used any of them. The executor gives up one second after `statement_timeout` and destroys the connection.
+- Budget: the reserve holds an estimated cost and the settle corrects it on the day of the reservation.
+- `/api/ask` refuses cross-origin requests, as `/api/playbook` already did. Demo reads are limited and IPv6 clients are counted per /64. The local database listens on loopback only.

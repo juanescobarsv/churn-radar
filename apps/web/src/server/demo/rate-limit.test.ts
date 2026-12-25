@@ -28,6 +28,19 @@ describe("ipKey", () => {
   );
 });
 
+describe("ipKey for IPv6", () => {
+  const key = (ip: string) => ipKey(new Headers({ "x-forwarded-for": ip }));
+  it("groups one /64, whatever the notation, and separates two", () => {
+    expect(key("2001:db8:1:2::1")).toBe(key("2001:DB8:1:2:ffff:0:0:9"));
+    expect(key("2001:db8:1:2::1")).toBe(key("2001:0db8:0001:0002::"));
+    expect(key("2001:db8:1:2::1")).not.toBe(key("2001:db8:1:3::1"));
+  });
+  it("treats an IPv4-mapped address as its IPv4 address", () => {
+    expect(key("::ffff:203.0.113.9")).toBe(key("203.0.113.9"));
+    expect(key("::ffff:203.0.113.9")).not.toBe(key("::ffff:203.0.113.10"));
+  });
+});
+
 describe("in-memory window", () => {
   it(
     "allows the limit, refuses the next call and resets in the next window",

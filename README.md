@@ -229,7 +229,7 @@ Intervals in brackets are 95% (Wilson for rates, bootstrap for means); the full 
 
 `PUBLIC_DEMO=1` turns a deployment into a read-only demo (ADR-038, ADR-039; owner steps in [docs/publish-demo.md](docs/publish-demo.md)).
 
-- **What it does:** shows a "Public demo: read-only, recorded data" banner; refuses every mutating request with `403 {"error":"demo_read_only"}`; caps request bodies at 8000 bytes and limits Ask and playbook to 20 requests a minute per IP; forces the replay provider and precomputed embeddings; opens the database read-only; disables Approve, Edit, Reject and Propose actions in the UI.
+- **What it does:** shows a "Public demo: read-only, recorded data" banner; refuses every mutating request with `403 {"error":"demo_read_only"}`; caps request bodies at 8000 bytes and limits Ask and playbook to 20 requests a minute, and page reads to 300, per client (an IPv4 address or an IPv6 /64); forces the replay provider and precomputed embeddings; opens the database read-only; disables Approve, Edit, Reject and Propose actions in the UI.
 - **What it does not do:** call a live model, spawn the Claude CLI or reach any third-party service; answer questions that were not recorded (an unknown question gets a replay message with the recorded ones as chips); keep a durable query log (rows are held in memory and sent with each answer); write anything except the `demo_rate_limit` counter.
 - **Data:** all of it is synthetic.
 - **Test it:** `pnpm build && pnpm --filter @churn/web test:e2e:demo` (needs the seeded database).
