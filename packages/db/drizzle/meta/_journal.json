@@ -36,6 +36,13 @@
       "when": 1796250769858,
       "tag": "0004_demo_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798182000000,
+      "tag": "0005_plan_history",
+      "breakpoints": true
     }
   ]
 }
