@@ -201,3 +201,9 @@ Consequence: a local instance opened through a LAN name or a tunnel is refused. 
 
 Amends ADR-038. Client keys are an HMAC instead of a plain SHA-256: the space of IPv4 addresses is small enough to match plain hashes. The key is the counter connection string, a secret that all instances share, or a random value per process when the counters are in memory only. Counters restart once when this is deployed.
 In memory, page reads and Ask or playbook requests now use separate, bounded maps, so many page readers cannot push out the counter of a client that asks. No migration.
+
+## ADR-046 The SQL guard resolves names, and citations are checked on the final text (2026-12-25)
+
+Amends ADR-018. The guard now tracks the columns of every relation in the query, so `x.name` passes only when `name` is a column of `x`. Before, a name declared anywhere in the query was enough. The budget that limits string growth also counts arrays and rows, and a whole row cannot be used as a value. The read-only role, the 2 s timeout and the result caps were already in place and still apply.
+Cost: a few valid shapes are refused with a reason that the model can act on, such as `SELECT a FROM analytics.accounts a`. All 24 legitimate eval queries and the recorded query still pass.
+Citations and markup are now cleaned together until neither step changes the text (`cleanCitedText`). Before, removing markup ran after the citation check and could join text into a ticket id that nobody had checked.

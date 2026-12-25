@@ -206,3 +206,12 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 ## Local host check and demo limits (2026-12-24)
 
 - A local instance listens on 127.0.0.1 and answers only to a loopback host name (ADR-044). Demo client keys are keyed hashes, and page reads are counted apart from Ask (ADR-045). No schema or seed change.
+
+## Guard and citation hardening (2026-12-25)
+
+- SQL guard name resolution, growth budget and citation order: ADR-046. The new unit tests failed on the old code.
+- Read-only executor: a limit on the wait for a connection (10 s), a cap on JSON cells, and a result budget counted in bytes.
+- Ask: calls that were not run get their own label, and `account_detail` reports all the rows it read instead of only the tickets.
+- A reply with thousands of unmatched braces no longer takes seconds to reject.
+- Checked and not a problem: 40 nested parentheses parse in about 1 ms, so no limit was added before the parser.
+- No schema, seed, prompt or dataset change, so no reseed and no new recordings. The eval corpus is still 60 attacks and 24 legitimate queries; the new cases are unit tests.
