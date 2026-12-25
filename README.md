@@ -195,7 +195,7 @@ Numbers come from real runs: `docs/evals.md` (core suites 2026-11-29, action sui
 | Deterministic evals in CI                                  | 6/6 suites pass                                                                                                                                                            |
 | Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                                                                                                     |
 | Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark, 4 of them also at 390 px                                                                                      |
-| Automated checks in CI                                     | 1,045 unit and integration tests (Vitest) and 78 Playwright end-to-end tests on a production build (run 2026-12-24), axe, deterministic evals (`.github/workflows/ci.yml`) |
+| Automated checks in CI                                     | 1,074 unit and integration tests (Vitest) and 78 Playwright end-to-end tests on a production build (run 2026-12-24), axe, deterministic evals (`.github/workflows/ci.yml`) |
 | p95 latency                                                | hybrid retrieval 12 ms (warm, local); replayed ask answer 47 ms; live claude-cli answer 20.1 s                                                                             |
 | Cost per request                                           | median $0.0191 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                              |
 
