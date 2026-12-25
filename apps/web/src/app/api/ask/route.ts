@@ -1,6 +1,6 @@
 import { ndjsonResponse } from "@/lib/ndjson";
 import { isSameOrigin } from "@/features/actions/http";
-import { ASK_DEADLINE_MS, AskBody, askEvents } from "@/features/ask/server";
+import { ASK_DEADLINE_MS, ASK_TIMEOUT_EVENT, AskBody, askEvents } from "@/features/ask/server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -22,7 +22,11 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const events = await askEvents(body.data.question, request.signal);
     if (!events) return json({ error: "not_seeded" }, 503);
-    return ndjsonResponse(events, { deadlineMs: ASK_DEADLINE_MS });
+    return ndjsonResponse(events, {
+      deadlineMs: ASK_DEADLINE_MS,
+      onDeadline: (last) =>
+        last?.type === "done" || last?.type === "error" ? undefined : ASK_TIMEOUT_EVENT,
+    });
   } catch (err) {
     console.error("ask route failed", err instanceof Error ? err.message : "unknown");
     return json({ error: "internal_error" }, 500);

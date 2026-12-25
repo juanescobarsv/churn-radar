@@ -41,6 +41,36 @@ describe("query log rows sent with the answer", () => {
   }, 15_000);
 });
 
+describe("a stream that stops early", () => {
+  const usage = { inputTokens: 0, outputTokens: 0, modelCalls: 1, toolCalls: 0 };
+  const delta = { type: "answer_delta", text: "Growth" };
+  const ask = async (events: object[]) => {
+    const body = events.map((e) => `${JSON.stringify(e)}\n`).join("");
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response(body)));
+    render(<AskClient questions={["Q1"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Q1" }));
+    await waitFor(() => screen.getByText("Growth"));
+    await waitFor(() => expect(screen.queryByText("Asking...")).toBeNull());
+  };
+
+  it("shows an error when neither done nor error arrived", async () => {
+    await ask([delta]);
+    expect(screen.getByText(/stopped before it was complete/)).toBeTruthy();
+  }, 15_000);
+
+  it("shows the server's timeout message once", async () => {
+    await ask([delta, { type: "error", code: "timeout", message: "Took too long." }]);
+    expect(screen.getByText("Took too long.")).toBeTruthy();
+    expect(screen.queryByText(/stopped before it was complete/)).toBeNull();
+  }, 15_000);
+
+  it("shows no error on a complete answer", async () => {
+    await ask([delta, { type: "done", requestId: "r", refusal: false, usage, queryLog: [] }]);
+    expect(screen.queryByText(/stopped before it was complete/)).toBeNull();
+    expect(screen.queryByText("Request failed")).toBeNull();
+  }, 15_000);
+});
+
 describe("demo wording on a replay miss", () => {
   it.each([
     [true, DEMO_COPY],

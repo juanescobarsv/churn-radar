@@ -12,6 +12,7 @@ vi.mock("@churn/ai/ask/run", () => ({
       if (deps.signal?.aborted) return resolve();
       deps.signal?.addEventListener("abort", () => resolve());
     });
+    yield { type: "error", code: "aborted", message: "The request was cancelled." };
   },
 }));
 vi.mock("@/server/ai", () => ({
@@ -175,7 +176,8 @@ describe("server wiring", () => {
     const events = await askEvents("q", new AbortController().signal, { deadlineMs: 20 });
     const iterator = events![Symbol.asyncIterator]();
     await iterator.next();
-    await iterator.next(); // resolves once the deadline aborts the provider
+    const last = await iterator.next(); // resolves once the deadline aborts the provider
     expect(seen.signal?.aborted).toBe(true);
+    expect(last.value).toMatchObject({ type: "error", code: "timeout" });
   }, 10_000);
 });
