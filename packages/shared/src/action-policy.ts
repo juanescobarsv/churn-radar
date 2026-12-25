@@ -49,12 +49,38 @@ export interface PolicyInput<K extends ActionKind = ActionKind> {
   config?: ActionPolicyConfig;
 }
 
-const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"')\]]+/gi;
-const REFUND_RE = /\b(refunds?|refunded|money[- ]back|reimburs\w*)\b/i;
+// Mail clients also turn bare domains and addresses into links, so those count as links here.
+const LABEL = String.raw`[\p{L}\p{N}-]`;
+const DOMAIN = String.raw`(?:${LABEL}+\.)+\p{L}{2,}`;
+const URL_CHAR = String.raw`[^\s<>"')\]]`;
+const LINK_RE = new RegExp(
+  [
+    String.raw`(?:https?:\/\/|www\.)${URL_CHAR}+`,
+    String.raw`(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@${DOMAIN}`,
+    String.raw`(?<!${LABEL})${DOMAIN}(?:[/?#]${URL_CHAR}*)?`,
+  ].join("|"),
+  "giu",
+);
+/** Dotted names of files, which no mail client links because these are not top-level domains. */
+const FILE_NAME_RE = /^[^/?#@]+\.(?:csv|docx?|jpe?g|js|json|pdf|png|pptx?|txt|xlsx?|xml)$/i;
 
+// A word list, not a reading of the text: other wording can pass, and a person approves every email.
+const REFUND_RE = new RegExp(
+  [
+    String.raw`\b(?:refund\w*|money[- ]back|reimburs\w*)`,
+    String.raw`\bcredit(?:s|ed|ing)?\s+(?:back|you|your\s+(?:account|balance|bill|invoice|last|next))\b`,
+    String.raw`\b(?:add|appl|giv|grant|issu|offer|provid)\w*\s+(?:[\w-]+\s+){0,4}credits?\b(?!\s+card)`,
+  ].join("|"),
+  "i",
+);
+
+/** The host a link leads to, or undefined when it cannot be parsed. */
 function hostOf(raw: string): string | undefined {
+  const link = raw.replace(/[.,;:!?]+$/, "");
+  const isUrl = /^https?:\/\//i.test(link);
   try {
-    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase();
+    // For an address, the URL parser reads the part before "@" as user info.
+    return new URL(isUrl ? link : `https://${link}`).hostname.toLowerCase();
   } catch {
     return undefined;
   }
@@ -73,15 +99,23 @@ function checkEmail(p: ActionPayloadByKind["email"], cfg: ActionPolicyConfig): P
     });
   }
   const text = `${p.subject}\n${p.body}`;
-  const hosts = (text.match(URL_RE) ?? []).map((u) => hostOf(u));
-  if (hosts.some((h) => h === undefined || !hostAllowed(h, cfg.allowedLinkHosts))) {
+  const recipient = p.to_contact.toLowerCase();
+  const badLink = (text.match(LINK_RE) ?? []).find((link) => {
+    if (link.toLowerCase() === recipient || FILE_NAME_RE.test(link)) return false;
+    const host = hostOf(link);
+    return host === undefined || !hostAllowed(host, cfg.allowedLinkHosts);
+  });
+  if (badLink !== undefined) {
     out.push({
       code: "email_link_unknown_host",
-      message: "Links are only allowed to approved hosts.",
+      message: `Links and addresses are only allowed on approved hosts; found ${badLink.slice(0, 80)}.`,
     });
   }
   if (REFUND_RE.test(text)) {
-    out.push({ code: "email_refund_promise", message: "Emails may not promise refunds." });
+    out.push({
+      code: "email_refund_promise",
+      message: "Emails may not promise refunds or credits.",
+    });
   }
   return out;
 }

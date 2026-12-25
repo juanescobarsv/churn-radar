@@ -189,3 +189,8 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - SQL guard: `array_agg`, `string_agg` and `ARRAY(SELECT ...)` are no longer accepted, `||` and `overlay` count fully in the string budget, and a recursive CTE cannot concatenate. No recorded answer used any of them. The executor gives up one second after `statement_timeout` and destroys the connection.
 - Budget: the reserve holds an estimated cost and the settle corrects it on the day of the reservation.
 - `/api/ask` refuses cross-origin requests, as `/api/playbook` already did. Demo reads are limited and IPv6 clients are counted per /64. The local database listens on loopback only.
+
+## Review fixes (2026-12-24)
+
+- KPI churn rate, Ask deadline and email policy: ADR-041 to ADR-043. No schema, seed or prompt change, so no reseed and no new recordings.
+- Deterministic evals re-run: `action_policy` goes from 52 to 64 cases, all pass. The other gated scores did not change. The judged suites were not re-run.
