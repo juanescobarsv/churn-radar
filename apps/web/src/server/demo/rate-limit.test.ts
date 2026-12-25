@@ -1,6 +1,13 @@
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEMO_RATE_LIMIT } from "./policy";
-import { checkRateLimit, consumeMemory, ipKey, resetRateLimitMemory } from "./rate-limit";
+import {
+  checkRateLimit,
+  consumeMemory,
+  consumeRead,
+  ipKey,
+  resetRateLimitMemory,
+} from "./rate-limit";
 
 const T = 10_000;
 const NOW = 1_800_000_000_000;
@@ -26,6 +33,14 @@ describe("ipKey", () => {
     },
     T,
   );
+});
+
+describe("ipKey secret", () => {
+  it("gives another key for another secret, and never the plain hash", () => {
+    const h = new Headers({ "x-real-ip": "198.51.100.4" });
+    expect(ipKey(h, "a")).not.toBe(ipKey(h, "b"));
+    expect(ipKey(h)).not.toBe(createHash("sha256").update("198.51.100.4").digest("hex"));
+  });
 });
 
 describe("ipKey for IPv6", () => {
@@ -68,6 +83,15 @@ describe("in-memory window", () => {
     },
     T,
   );
+});
+
+describe("page reads and Ask", () => {
+  it("are counted apart, so many readers cannot reset an Ask counter", async () => {
+    for (let i = 0; i < DEMO_RATE_LIMIT.max; i++) await checkRateLimit("k", undefined, NOW);
+    for (let i = 0; i < 6_000; i++) consumeRead(`reader-${i}`, NOW);
+    expect((await checkRateLimit("k", undefined, NOW)).allowed).toBe(false);
+    expect(consumeRead("k", NOW).allowed).toBe(true);
+  });
 });
 
 describe("checkRateLimit fallback", () => {

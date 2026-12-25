@@ -278,7 +278,7 @@ pnpm db:setup            # migrations, then the deterministic seed
 pnpm build && pnpm start
 ```
 
-Open the URL that `pnpm start` prints. The single `.env` lives at the repo root (loaded by `apps/web/src/lib/root-env.ts`). To try live answers, set `AI_PROVIDER=claude-cli` in `.env` and make sure `claude` is logged in. To run the evals and the tests:
+Open http://localhost:3000. The app has no login, so a local instance listens on 127.0.0.1 only and answers only to `localhost`, `127.0.0.1` or `[::1]` (ADR-044). The single `.env` lives at the repo root (loaded by `apps/web/src/lib/root-env.ts`). To try live answers, set `AI_PROVIDER=claude-cli` in `.env` and make sure `claude` is logged in. To run the evals and the tests:
 
 ```bash
 pnpm evals:ci                      # deterministic gate, as in CI

@@ -250,7 +250,7 @@ export const dailyBudget = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.bucket] })],
 );
 
-/** Per-IP request counter for the public demo. `key` is a sha256 hash, never a raw address. */
+/** Per-IP request counter for the public demo. `key` is a keyed hash, never a raw address. */
 export const demoRateLimit = pgTable(
   "demo_rate_limit",
   {

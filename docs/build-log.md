@@ -202,3 +202,7 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 
 - KPI churn rate, Ask deadline and email policy: ADR-041 to ADR-043. No schema, seed or prompt change, so no reseed and no new recordings.
 - Deterministic evals re-run: `action_policy` goes from 52 to 64 cases, all pass. The other gated scores did not change. The judged suites were not re-run.
+
+## Local host check and demo limits (2026-12-24)
+
+- A local instance listens on 127.0.0.1 and answers only to a loopback host name (ADR-044). Demo client keys are keyed hashes, and page reads are counted apart from Ask (ADR-045). No schema or seed change.
