@@ -183,7 +183,7 @@ sequenceDiagram
 
 ### 3.4 Record and replay
 
-- `pnpm record --target ask|playbook|evidence` runs the real features against the seeded local database through `claude-cli`, wrapped in a recorder that writes one JSON file per target under `packages/ai/src/llm/fixtures/`.
+- `pnpm record --target ask|playbook|evidence|propose` runs the real features against the seeded local database through `claude-cli`, wrapped in a recorder that writes one JSON file per target under `packages/ai/src/llm/fixtures/`.
 - A fixture is keyed by session identity, not by prompt bytes: `sha256(feature | promptVersion | input | step)`, where `input` is the normalized user-level input (the question, `account:<id>`, `segment:<key>`, or the search query plus filters). Tool results are never part of the key, so replay does not depend on byte-identical SQL output (ADR-017).
 - In replay the loop still executes every recorded tool call live against the database. The recorded final answer is then checked by the citation validator against the live results.
 - Each fixture stores `datasetChecksum`, `promptVersion`, provider, model and `recordedAt`. CI fails if a fixture's checksum or prompt version is stale, or if any curated input does not replay to completion.
@@ -220,7 +220,7 @@ flowchart LR
 
 - The model returns a payload only. It holds no write tool and no database handle, and the email recipient is passed by the caller. Ticket text enters the prompt as untrusted data.
 - Statuses: `proposed` to `approved` or `rejected`, then `approved` to `executed` or `failed`. Other transitions are refused. A proposal is keyed per account, kind and UTC day, and takes an advisory lock so the daily cap (`DAILY_ACTION_CAP`, default 20) and the one-open-action rule hold under parallel calls.
-- Migration 0003 adds `actions`, `action_log`, `email_outbox`, `discount_codes` and `alert_sink`. The deployed database needs it applied; it is not applied by this documentation change.
+- Migration 0003 adds `actions`, `action_log`, `email_outbox`, `discount_codes` and `alert_sink`. It is applied to the deployed database.
 - A real provider implements the same interface and must pass `packages/ai/src/actions/provider-contract.ts`, the suite the fakes already pass. No real integration exists.
 
 ## 4. Package layout
@@ -285,8 +285,8 @@ The complete list lives in one constant, `ANALYTICS_VIEWS` in `@churn/db`, which
 
 ### 5.3 Roles and connections
 
-- Owner (`DATABASE_URL`): migrations, seed, and the app's own writes to `ai_calls`, `query_log`, `daily_budget`. It is never used to run a tool query.
-- `churn_ro` (`DATABASE_URL_READONLY`): `USAGE` on schema `analytics` and `SELECT` on its views (default privileges cover views added later). No privileges on `public`, no `CREATE`, no `TEMPORARY`. Role defaults: `default_transaction_read_only = on`, `statement_timeout = 2s`.
+- Owner (`DATABASE_URL`): migrations, seed, and the app's own writes to `ai_calls`, `query_log`, `daily_budget` and the actions tables. It is never used to run a tool query.
+- `churn_ro` (`DATABASE_URL_READONLY`): `USAGE` on schema `analytics` and `SELECT` on its views (default privileges cover views added later). On `public` it has `SELECT` on `actions` and `action_log` only (migration 0003), and the SQL guard does not allow those tables to the chat. No `CREATE`, no `TEMPORARY`. Role defaults: `default_transaction_read_only = on`, `statement_timeout = 2s`.
 - Privileges are the boundary, not the settings: a session could switch `default_transaction_read_only` off, so writes must fail on permissions alone, and the guard's function allowlist blocks `set_config` (ADR-014).
 - Every tool query runs as `BEGIN TRANSACTION READ ONLY`, `SET LOCAL statement_timeout`, the query, `ROLLBACK`. This holds on a pooled Neon connection, where session settings do not persist.
 - `createReadonlyPool` and `server/env.ts` both reject a read-only URL whose user is not `churn_ro`, and nothing falls back to the owner URL.
@@ -298,7 +298,7 @@ The complete list lives in one constant, `ANALYTICS_VIEWS` in `@churn/db`, which
 
 ```ts
 type ProviderName = "replay" | "claude-cli" | "anthropic-api" | "fake";
-type Feature = "rerank" | "ticket_qa" | "playbook" | "ask" | "judge";
+type Feature = "rerank" | "ticket_qa" | "playbook" | "propose" | "ask" | "judge";
 type ModelTier = "fast" | "smart"; // haiku | sonnet
 
 interface LlmRequest {
@@ -332,7 +332,7 @@ interface LlmProvider {
 - Providers return whole responses. Streaming to the browser happens at the event level (section 6.4); replay emits the recorded answer in at most 24 chunks with `REPLAY_CHUNK_DELAY_MS` between them.
 - `claude-cli` (ADR-016): `spawn` without a shell, prompt on stdin, neutral working directory, built-in tools and MCP disabled, one turn, 60 s timeout with kill, and `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_API_KEY_DEMO` removed from the child environment so a call can never bill an API key.
 - Live providers refuse to run when `CI` is set. CI makes no live model calls.
-- `withAccounting(provider)` wraps every provider: budget check for live calls, one `ai_calls` row, one OTel span, API-equivalent cost from a dated price table.
+- `withAccounting(provider)` wraps the live providers in the app and in the judged evals: budget check, one `ai_calls` row, one OTel span, API-equivalent cost from a dated price table.
 
 ### 6.2 Features
 
@@ -416,6 +416,8 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 - `REPLAY_CHUNK_DELAY_MS` (default 8; 0 in tests).
 - `OTEL_EXPORTER_OTLP_ENDPOINT`: unset means no exporter is loaded.
 - `CHURN_DB_PORT` (default 5434): host port for Docker Compose.
+- `PUBLIC_DEMO`: `1` turns the deployment into the read-only demo (ADR-038, ADR-039).
+- `DATABASE_URL_RATELIMIT`: role for the demo's request counter; unset means counters in memory per instance.
 - `SEED_ALLOW_REMOTE`: must be `1` to seed a non-local host (Neon at ship time).
 - `SEEDED_DB`: `1` enables test suites that need the fully seeded database (CI).
 - `DAILY_ACTION_CAP` (default 20): proposals per UTC day.
@@ -423,7 +425,7 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 
 ## 9. Observability, cost and budget
 
-- One `ai_calls` row per provider call, grouped by `request_id`, so cost per chat answer is a sum over a request. Replay rows carry the recorded token counts and are labelled by provider.
+- One `ai_calls` row per live provider call, grouped by `request_id`, so cost per chat answer is a sum over a request. Replay calls and `pnpm record` write no row.
 - Cost is an API-equivalent estimate from a dated price table in `@churn/ai/ops`; actual spend is $0.
 - One OTel span per call through `@opentelemetry/api`. The SDK and OTLP exporter are registered in `instrumentation.ts` only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
 - Budget guard (ADR-024): atomic reserve on `daily_budget` per (day, bucket) before every live call. Limits are calls per day and estimated USD per day. The reserve holds an estimate (full output allowance plus the prompt) and the settle replaces it with the actual cost on the day of the reservation. Buckets: `app`, `eval`. Replay is exempt.
@@ -431,8 +433,8 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 ## 10. Testing and evals
 
 - Unit and integration: Vitest in every package. Database tests use that package's test database with a small fixture dataset from `@churn/db/testing` and fake embeddings. The fake provider is the default in tests.
-- E2E: Playwright, three flow specs (`exec-dashboard`, `account-playbook`, `ask-data`), production build, seeded database, `AI_PROVIDER=replay`, `EMBEDDING_PROVIDER=precomputed`.
-- Deterministic evals gate CI: retrieval without rerank (vector, full text, hybrid), SQL guard corpus, role-level write attempts, citation validity on recorded answers, churn metrics, seed checksum, and a threshold check on committed LLM-judged scores.
+- E2E: Playwright, three main flow specs (`exec-dashboard`, `account-playbook`, `ask-data`) plus specs for actions, accessibility, pages, the shell, failure handling and the local host check, production build, seeded database, `AI_PROVIDER=replay`, `EMBEDDING_PROVIDER=precomputed`.
+- Deterministic evals gate CI: retrieval without rerank (vector, full text, hybrid), SQL guard corpus, role-level write attempts, citation validity on recorded answers, churn metrics, action policy adherence, seed checksum, and a threshold check on committed LLM-judged scores.
 - LLM-judged evals run locally through `claude-cli` in the `eval` bucket: rerank row of the ablation, faithfulness, citation precision, injection, playbook rubric. Results are committed with provider, model and date and rendered to `docs/evals.md` and `/evals`.
 - Eval labels are selectors over the ground-truth tables, not hard-coded ticket ids, so datasets survive a regenerated seed (ADR-027).
 
@@ -449,11 +451,11 @@ Where each PRD metric is measured:
 
 ## 11. Deployment and privacy
 
-- Vercel project with root `apps/web`, a public read-only demo (ADR-009 records the original Deployment Protection decision). `vercel.json` builds workspace packages first. Environment: `AI_PROVIDER=replay`, `EMBEDDING_PROVIDER=precomputed`, `DATABASE_URL`, `DATABASE_URL_READONLY` (a `churn_ro` URL with a generated password, injected with the factory script).
+- Vercel project with root `apps/web`, a public read-only demo (ADR-009 records the original Deployment Protection decision). `vercel.json` builds workspace packages first. Environment: `AI_PROVIDER=replay`, `EMBEDDING_PROVIDER=precomputed`, `DATABASE_URL`, `DATABASE_URL_READONLY` (a `churn_ro` URL with a generated password), `DATABASE_URL_RATELIMIT` and `PUBLIC_DEMO=1`. In the demo `DATABASE_URL` is a role that can only read (`docs/publish-demo.md`).
 - Neon is seeded from the same commit as the deployment: `SEED_ALLOW_REMOTE=1 EMBEDDINGS_FROZEN=1 pnpm db:setup`. Because the dataset, the embedding cache and the fixtures are all committed, the deployed demo answers exactly what was recorded.
 - Outbound network calls: none in the deployed app. Locally, `claude-cli` prompts (which include synthetic ticket text) and the one-time model download when `EMBEDDING_PROVIDER=local` or `pnpm embed` runs. OTLP export only if the endpoint is set.
 - Node 22 per ADR-004 (the PRD mentions 24); CI reads `.nvmrc`.
 
 ## 12. Decision index
 
-ADR-011 packages and dependency direction. ADR-012 plan sizing. ADR-013 local Postgres port and test databases. ADR-014 read-only boundary. ADR-015 tool-loop protocol. ADR-016 claude-cli invocation. ADR-017 replay keying. ADR-018 SQL guard parser. ADR-019 retrieval. ADR-020 embedding cache. ADR-021 scoring at seed time. ADR-022 streaming transport. ADR-023 UI stack and charts. ADR-024 budget guard. ADR-025 server-computed money. ADR-026 routes and scope trims. ADR-027 eval design. ADR-028 driver and Vercel build. ADR-034 closed-loop actions. ADR-035 append-only log and idempotent execution. ADR-036 pure policy and provider fakes. ADR-037 human-only decisions.
+ADR-011 packages and dependency direction. ADR-012 plan sizing. ADR-013 local Postgres port and test databases. ADR-014 read-only boundary. ADR-015 tool-loop protocol. ADR-016 claude-cli invocation. ADR-017 replay keying. ADR-018 SQL guard parser. ADR-019 retrieval. ADR-020 embedding cache. ADR-021 scoring at seed time. ADR-022 streaming transport. ADR-023 UI stack and charts. ADR-024 budget guard. ADR-025 server-computed money. ADR-026 routes and scope trims. ADR-027 eval design. ADR-028 driver and Vercel build. ADR-034 closed-loop actions. ADR-035 append-only log and idempotent execution. ADR-036 pure policy and provider fakes. ADR-037 human-only decisions. ADR-038 and ADR-039 public demo guard and isolation. ADR-040 demo query log. ADR-041 KPI churn rate. ADR-042 Ask stream end. ADR-043 email policy. ADR-044 local host check. ADR-045 demo client keys and counters.

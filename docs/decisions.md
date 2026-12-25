@@ -28,6 +28,8 @@ Anthropic has no embeddings API and credits are off the table. Embeddings come f
 
 The demo is private behind Vercel Deployment Protection, so per-IP rate limiting adds little. A `daily_budget` counter table plus `DAILY_BUDGET_USD` (default 2) is checked before each paid model call.
 
+Updated 2026-12-24: the demo is public since ADR-038, which adds a per-client rate limit. The budget guard stays (ADR-024).
+
 ## ADR-008 Project `.claude/` carries agents and build/enhance skills only (2026-11-28)
 
 Agents and the `build-project` / `enhance-project` skills are copied from the factory. No project `.claude/settings.json` (it triggers a trust prompt that blocks the headless handoff); permissions live in global settings.
@@ -36,9 +38,13 @@ Agents and the `build-project` / `enhance-project` skills are copied from the fa
 
 Vercel project `churn-radar` with `rootDirectory: apps/web` and `ssoProtection.deploymentType: all`. Env vars `DATABASE_URL` (sensitive), `AI_PROVIDER=replay`, `DAILY_BUDGET_USD=2` for production and preview. `DATABASE_URL_READONLY` is added once the read-only role migration exists.
 
+Superseded 2026-12-24 in part: Deployment Protection is off and the demo is public and read-only (ADR-038).
+
 ## ADR-010 PRD assumptions accepted at scaffold, two overruled (2026-11-28)
 
 PRD assumptions A1-A7 stand except: A5 (architect proposed TypeScript 6.0.x) is replaced by ADR-002's 5.9.3 pin, and A7 keeps OpenTelemetry spans for AI calls in must-scope per the factory default stack (OpenAPI stays nice-to-have because the UI uses server actions). No app-level auth (A1) is a deliberate default-stack deviation: Vercel Deployment Protection is the gate for a private, single-viewer demo.
+
+Updated 2026-12-24: Deployment Protection is no longer the gate. The public demo refuses writes (ADR-038), and a local instance answers only to a loopback host name (ADR-044).
 
 ## ADR-011 Packages and dependency direction (2026-11-29)
 
@@ -55,6 +61,8 @@ Host port 5432 is used by another project, so Docker Compose maps `${CHURN_DB_PO
 ## ADR-014 Read-only boundary is role privileges (2026-11-29)
 
 `DATABASE_URL_READONLY` is only ever the `churn_ro` role; the env schema and the pool factory reject any other user and nothing falls back to the owner URL. `churn_ro` has `SELECT` on `analytics` views and nothing else. `default_transaction_read_only` and `statement_timeout` are role defaults, but a session can change them, so tests prove writes fail on permissions alone and the SQL guard blocks `set_config`. Each tool query runs in an explicit read-only transaction with `SET LOCAL statement_timeout`, which also holds on Neon's pooled connections. The dashboard reads through the same typed queries as the chat; the owner connection stays for migrations, seed and the app's log tables, and a third least-privilege app role is out of scope (the PRD specifies two connection strings).
+
+Updated 2026-12-24: since migration 0003 `churn_ro` can also read `public.actions` and `public.action_log`. It still cannot write, and the SQL guard refuses both tables, so the chat cannot read them.
 
 ## ADR-015 App-owned tool loop with a JSON step protocol (2026-11-29)
 
@@ -88,6 +96,8 @@ Features, labels, the three models and the scores are computed in memory by the 
 
 `/api/ask` and `/api/playbook` are same-origin POST route handlers that stream newline-delimited JSON events validated by a shared Zod schema; server actions cannot stream incrementally without extra machinery. Providers return whole responses, so streaming happens at the event level (tool calls, sections, answer chunks) and behaves the same for replay and live. Dashboard assumptions (top k, save rate) are URL parameters rendered on the server. The handlers sit behind Deployment Protection and are not a public API.
 
+Updated 2026-12-24: the handlers are no longer behind Deployment Protection. In the public demo the proxy guard and rate limit of ADR-038 cover them.
+
 ## ADR-023 Hand-built primitives, Recharts 3, react-markdown (2026-11-29)
 
 The Precision Console primitives are written directly on the design tokens instead of shadcn/ui (a deviation from the default stack): the set is small and the system forbids the shadows and radii shadcn ships with. Charts use Recharts 3 (PRD) as lazy client islands with token colors, fixed heights and a text alternative. Model output renders through `react-markdown` without raw HTML, with images disallowed and only relative links kept; citations become links to `/tickets/[id]`.
@@ -105,6 +115,8 @@ The model writes the diagnosis, actions and risks; MRR at risk and expected save
 ## ADR-026 Routes and scope trims (2026-11-29)
 
 Routes are `/`, `/accounts/[id]`, `/segments/[key]`, `/tickets/[id]`, `/ask` and `/evals`. There is no ticket search page: Ticket Q&A surfaces as the cited evidence summary on the account page, and free-text ticket search goes through `search_tickets` in `/ask`. Query log and AI usage are panels on `/ask` and in the shell rather than a separate ops page. Gradient boosting, nDCG, the MCP server, OpenAPI and the cohort heatmap stay nice-to-have and are not planned.
+
+Updated 2026-12-24: v1.1.0 added `/actions` (ADR-034).
 
 ## ADR-027 Eval design and gating (2026-11-29)
 
@@ -138,6 +150,8 @@ The agent only returns structured proposals (email, discount, alert). Server cod
 
 `action_log` is insert-only: update and delete are revoked from the app role and a trigger blocks them for every role. Each transition runs in one transaction that locks the action row (`FOR NO KEY UPDATE`, so the provider insert on another connection can still take its foreign-key lock) and appends its log entry, so a double approve, a concurrent approve and a repeated `execute` run the provider once. A repeated propose with the same idempotency key returns the first row. Proposals take a transaction-level advisory lock so the daily cap and the one-open-action rule hold under parallel calls.
 
+Corrected 2026-12-24: no update or delete privilege is revoked from the app role, because the app writes as the table owner. The triggers are the protection (update, delete and truncate); the owner could drop them. Only `churn_ro` is limited to `SELECT`.
+
 ## ADR-036 Policy is pure, re-checked server-side, and providers are fakes (2026-11-30)
 
 `checkActionPolicy` in `packages/shared` is a pure function (segment discount limits, duration, share of MRR, one open action per account and kind, daily cap of 20 proposals). It runs at propose, edit and approve, so an edit or a direct write cannot bypass it. `EmailProvider`, `DiscountProvider` and `AlertProvider` are interfaces; the fakes write to `email_outbox`, `discount_codes` and `alert_sink` and send nothing. One contract suite runs against every implementation, so a real provider drops in behind the same interface.
@@ -152,6 +166,8 @@ The approve, edit and reject routes accept only an actor matching `human:<name>`
 Mutating entry points found: `POST /api/actions/propose` and `POST /api/actions/[id]/{approve,edit,reject}` (403 at the proxy); `POST /api/ask` and `/api/playbook` look like reads but write `query_log` (owner pool) and, with a live provider, `ai_calls` and `daily_budget` (forced replay and a no-op log follow in the next PR); server actions: none exist, the header rule covers future ones; seed, db-setup, embed, record and evals are CLI scripts with no HTTP route. A grep of `apps/web/src` and `packages/ai/src` for insert, update and delete found no other writer (no saved views, imports or counters; `theme.ts` is browser storage). Rejected: per-route checks, which a new route would silently skip.
 
 Updated 2026-12-24: pages and read routes are limited too, at 300 per minute, in memory per instance. Every limit counts an IPv6 /64 as one client.
+
+Updated 2026-12-24: client keys are now keyed hashes, not a plain sha256 (ADR-045).
 
 ## ADR-039 Public demo isolation: no model, no network, no writes (2026-12-02)
 
@@ -173,15 +189,15 @@ At the deadline the server closed the stream without an event, and the page show
 
 ## ADR-043 Email policy covers links and wording that the first version missed (2026-12-24)
 
-Amends ADR-034. Mail clients turn bare domains and addresses into links, so the policy checks those too, except for the recipient's own address and common file names such as `usage.csv`. Refund wording includes other forms of "refund" and promises of credit. The check fails closed: a missing space after a full stop ("soon.Best") reads as a domain, and the message names the text that it found.
+Amends ADR-036. Mail clients turn bare domains and addresses into links, so the policy checks those too, except for the recipient's own address and common file names such as `usage.csv`. Refund wording includes other forms of "refund" and promises of credit. The check fails closed: a missing space after a full stop ("soon.Best") reads as a domain, and the message names the text that it found.
 Limits: the wording check is a word list, so other phrasing can pass. A person still approves every email, and the providers are local fakes. The 12 new eval cases were written with the change, so they show that it works as intended, not how often it misses.
 
 ## ADR-044 The local app answers only to a loopback host name (2026-12-24)
 
-The local app has no login. `pnpm dev` and `pnpm start` now listen on 127.0.0.1 only, and with `PUBLIC_DEMO` off and `VERCEL` unset the proxy answers 403 `{"error":"forbidden_host"}` unless `Host` is `localhost`, `127.0.0.1` or `[::1]`. It ignores `x-forwarded-host`. The Origin checks in the routes compare with `Host`, so they depend on this. The public demo and Vercel deployments are not affected.
+The local app has no login. `pnpm dev` and `pnpm start` now listen on 127.0.0.1 only, and with `PUBLIC_DEMO` off and `VERCEL` unset the proxy answers 403 `{"error":"forbidden_host"}` unless `Host` is `localhost`, `127.0.0.1` or `[::1]`. It ignores `x-forwarded-host`. The Origin checks in the routes compare with `x-forwarded-host` or, without it, `Host`, so they depend on this. The public demo and Vercel deployments are not affected.
 Consequence: a local instance opened through a LAN name or a tunnel is refused. There is no opt-out, because the app is not safe to expose without the demo mode.
 
 ## ADR-045 Client keys are keyed hashes, and each limit has its own counters (2026-12-24)
 
-Amends ADR-039. Client keys are an HMAC instead of a plain SHA-256: the space of IPv4 addresses is small enough to match plain hashes. The key is the counter connection string, a secret that all instances share, or a random value per process when the counters are in memory only. Counters restart once when this is deployed.
+Amends ADR-038. Client keys are an HMAC instead of a plain SHA-256: the space of IPv4 addresses is small enough to match plain hashes. The key is the counter connection string, a secret that all instances share, or a random value per process when the counters are in memory only. Counters restart once when this is deployed.
 In memory, page reads and Ask or playbook requests now use separate, bounded maps, so many page readers cannot push out the counter of a client that asks. No migration.
