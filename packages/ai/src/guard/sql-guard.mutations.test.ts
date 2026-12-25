@@ -116,6 +116,9 @@ const QUOTING: Record<string, Mutator> = {
 
 const ROUNDS = 6;
 
+// Thousands of real parses under coverage: 2 to 5 s on a CI runner, against Vitest's 5 s default.
+const SLOW = { timeout: 30_000 };
+
 describe("guardSelect: mutated attacks stay blocked", () => {
   it("the unmutated list is blocked with the expected codes (baseline)", () => {
     for (const [sql, code] of ATTACKS) {
@@ -151,7 +154,7 @@ describe("guardSelect: mutated attacks stay blocked", () => {
     });
   }
 
-  it("never lets a mutated attack through, however mutators are chained", () => {
+  it("never lets a mutated attack through, however mutators are chained", SLOW, () => {
     const all = [...Object.values(LEXICAL), ...Object.values(QUOTING)];
     const next = rng(31337);
     for (const [sql] of ATTACKS) {
@@ -169,7 +172,7 @@ describe("guardSelect: lexical mutations of legitimate queries stay allowed", ()
   // Guards the mutators themselves: if they only ever produced garbage, the tests above would
   // pass for the wrong reason.
   const legit = [...LEGIT, ...EVERY_VIEW].map(([, sql]) => sql);
-  it("keeps the verdict and the guarded SQL's relations", () => {
+  it("keeps the verdict and the guarded SQL's relations", SLOW, () => {
     const next = rng(2026);
     for (const sql of legit) {
       const base = guardSelect(sql);
