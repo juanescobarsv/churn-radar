@@ -93,10 +93,10 @@ export function predict(model: ChurnModel, features: Features): number {
     case "majority":
       return model.rate;
     case "heuristic": {
-      // Recency (days idle, saturating at 60) and a usage drop (trend below zero).
-      const idle = clamp01((features.days_since_activity ?? 0) / 60);
+      // Failed payments (three invoices fall due in 90 days) and a usage drop (trend below zero).
+      const unpaid = clamp01((features.failed_payments_90d ?? 0) / 3);
       const drop = clamp01(-(features.usage_trend ?? 0));
-      return clamp01(0.5 * idle + 0.5 * drop);
+      return clamp01(0.5 * unpaid + 0.5 * drop);
     }
     case "logistic": {
       const z = standardized(model, features);

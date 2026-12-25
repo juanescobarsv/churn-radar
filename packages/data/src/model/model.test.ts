@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { FEATURE_NAMES, addDays, buildSnapshots, splitSnapshots } from "./features.js";
+import {
+  FEATURE_NAMES,
+  addDays,
+  buildSnapshots,
+  imputeEarlyAdoption,
+  splitSnapshots,
+} from "./features.js";
 import { aucPr, expectedCalibrationError, liftAtTopDecile } from "./metrics.js";
 import {
   contributions,
@@ -82,11 +88,8 @@ describe("buildSnapshots", () => {
     expect(s1.features.failed_payments_90d).toBe(1);
     expect(s1.features.tickets_export_bug_90d).toBe(1);
     expect(s1.features.usage_trend).toBeCloseTo(-0.75);
-    expect(s1.features.early_adoption).toBe(50);
-    expect(s1.features.days_since_activity).toBe(0);
-    expect(
-      pick(buildSnapshots(dataset(), ["2025-07-03"]), 2, "2025-07-03").features.days_since_activity,
-    ).toBe(3);
+    expect(s1.features.early_adoption).toBe(5); // 50 key actions a week, 10 seats at signup
+    expect(s1.features.has_early_window).toBe(1);
     expect(s1.features.tenure_days).toBe(175);
     expect(pick(snaps, 2, "2025-06-30").label).toBe(false);
     // Account 1 has churned by December; its window for account 2 is incomplete, so unlabelled.
@@ -120,6 +123,43 @@ describe("buildSnapshots", () => {
     };
     const after = buildSnapshots(changed, [date]);
     expect(after.map((s) => s.features)).toEqual(before.map((s) => s.features));
+  });
+});
+
+describe("early adoption", () => {
+  // Same usage per seat; account 1 signed up before the usage history starts.
+  const data = (): ModelDataset => ({
+    referenceDate: "2025-12-31",
+    accounts: [
+      { id: 1, signupDate: "2024-01-01", churnedAt: null },
+      { id: 2, signupDate: "2025-01-06", churnedAt: null },
+      { id: 3, signupDate: "2025-01-06", churnedAt: null },
+    ],
+    subscriptions: [10, 10, 200].map((seats, i) => ({
+      accountId: i + 1,
+      seats,
+      startedAt: i === 0 ? "2024-01-01" : "2025-01-06",
+      endedAt: null,
+    })),
+    payments: [],
+    usageWeekly: [50, 50, 1000].flatMap((keyActions, i) =>
+      Array.from({ length: 45 }, (_, w) => ({
+        accountId: i + 1,
+        weekStart: addDays("2025-01-06", 7 * w),
+        keyActions,
+      })),
+    ),
+    tickets: [],
+  });
+
+  it("is per seat, and an account without early weeks is neither lowest nor highest", () => {
+    const dates = ["2025-03-01", "2025-07-01", "2025-08-01"];
+    const { holdout } = imputeEarlyAdoption(splitSnapshots(buildSnapshots(data(), dates), 2));
+    const at = (id: number) => pick(holdout, id, "2025-08-01").features;
+    expect(at(2).early_adoption).toBe(5);
+    expect(at(3).early_adoption).toBe(5);
+    expect(at(1).early_adoption).toBe(5);
+    expect([1, 2, 3].map((id) => at(id).has_early_window)).toEqual([0, 1, 1]);
   });
 });
 
@@ -167,6 +207,12 @@ describe("metrics", () => {
     const labels = scores.map((_, i) => i === 0 || i === 4);
     expect(liftAtTopDecile(scores, labels)).toBeCloseTo(1 / 0.2, 10);
   });
+  it("liftAtTopDecile does not depend on the row order of equal scores", () => {
+    const labels = Array.from({ length: 100 }, (_, i) => i < 5);
+    expect(liftAtTopDecile(Array(100).fill(0.5) as number[], labels)).toBeCloseTo(1, 10);
+    const someTied = labels.map((_, i) => (i < 5 ? 0.9 : 0.1));
+    expect(liftAtTopDecile(someTied, labels)).toBeCloseTo(10, 10);
+  });
   it("expectedCalibrationError matches hand-computed ECE", () => {
     // bin 0.1: |0 - 0.1| * 0.5 = 0.05; bin 0.9: |0.5 - 0.9| * 0.5 = 0.2
     expect(expectedCalibrationError([0.1, 0.1, 0.9, 0.9], [false, false, true, false])).toBeCloseTo(
@@ -177,7 +223,7 @@ describe("metrics", () => {
 });
 
 describe("models", () => {
-  const names = ["usage_trend", "failed_payments_90d", "days_since_activity", "seat_change"];
+  const names = ["usage_trend", "failed_payments_90d", "tenure_days", "seat_change"];
   const rows = (): TrainingRow[] => {
     let s = 12345;
     const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
@@ -191,7 +237,7 @@ describe("models", () => {
         features: {
           usage_trend: usage,
           failed_payments_90d: failed,
-          days_since_activity: idle,
+          tenure_days: idle,
           seat_change: seat,
         },
         label: rnd() < 1 / (1 + Math.exp(-logit)),
@@ -223,14 +269,14 @@ describe("models", () => {
     const c = contributions(model, {
       usage_trend: -1,
       failed_payments_90d: 3,
-      days_since_activity: 50,
+      tenure_days: 50,
       seat_change: -0.5,
     });
     expect(c).toHaveLength(names.length);
     const x = {
       usage_trend: -1,
       failed_payments_90d: 3,
-      days_since_activity: 50,
+      tenure_days: 50,
       seat_change: -0.5,
     };
     const trainRows = rows();
