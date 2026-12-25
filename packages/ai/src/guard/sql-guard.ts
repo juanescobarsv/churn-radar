@@ -10,7 +10,6 @@ import {
   ALLOWED_CAST_TYPES,
   ALLOWED_FUNCTIONS,
   ALLOWED_KEYWORDS,
-  ANALYTICS_COLUMNS,
   ANALYTICS_SCHEMA,
   BLOCKED_REF_NAMES,
   ANALYTICS_VIEWS,
@@ -18,6 +17,7 @@ import {
   MAX_SQL_LENGTH,
   MAX_STRING_PIECES,
   OUTER_LIMIT,
+  VIEW_COLUMNS,
 } from "./allowlist.js";
 
 export const GUARD_CODES = [
@@ -56,20 +56,29 @@ function reject(code: GuardCode, reason: string): never {
 
 // Loosely typed on purpose: the walker trusts nothing about shape and checks each property.
 type Node = Record<string, unknown>;
-type Scope = ReadonlySet<string>;
+type Columns = ReadonlySet<string>;
+/** The FROM items of one SELECT, by the name a qualifier uses, inside the enclosing SELECTs. */
+interface Level {
+  items: Map<string, Columns[]>;
+  outer: Level | null;
+}
+interface Scope {
+  /** CTEs in view and the columns each returns. */
+  ctes: ReadonlyMap<string, Columns>;
+  level: Level | null;
+}
 interface Ctx {
   relations: Set<string>;
-  /** Names the query itself introduces (aliases, derived columns); allowed after a qualifier. */
-  declared: Set<string>;
-  /** Names used as `qualifier.name`, checked once the whole query has been walked. */
-  qualified: Set<string>;
 }
 
 const FUNCTIONS: ReadonlySet<string> = new Set(ALLOWED_FUNCTIONS);
 const CAST_TYPES: ReadonlySet<string> = new Set(ALLOWED_CAST_TYPES);
 const KEYWORDS: ReadonlySet<string> = new Set(ALLOWED_KEYWORDS);
 const VIEWS: ReadonlySet<string> = new Set(ANALYTICS_VIEWS);
-const COLUMNS: ReadonlySet<string> = new Set(ANALYTICS_COLUMNS);
+const COLUMNS: ReadonlyMap<string, Columns> = new Map(
+  Object.entries(VIEW_COLUMNS).map(([view, columns]) => [view, new Set(columns)]),
+);
+const NO_COLUMNS: Columns = new Set();
 const BLOCKED_REFS: ReadonlySet<string> = new Set(BLOCKED_REF_NAMES);
 const SELECT_LIKE = new Set(["select", "union", "union all", "values", "with", "with recursive"]);
 const DML = new Set(["insert", "update", "delete"]);
@@ -106,9 +115,52 @@ function checkDepth(depth: number): void {
   if (depth > MAX_AST_DEPTH) reject("too_deep", "query is nested too deeply");
 }
 
+// Names --------------------------------------------------------------------------------------
+
+/** Every relation in view under `name`, at any level. */
+function bindings(level: Level | null, name: string): Columns[] {
+  const out: Columns[] = [];
+  for (let l = level; l !== null; l = l.outer) out.push(...(l.items.get(name) ?? []));
+  return out;
+}
+
+/**
+ * The columns `qualifier.<name>` can mean. When a name is reused by an enclosing SELECT, only what
+ * every candidate has counts, so the answer never depends on which one Postgres picks.
+ */
+function columnsOf(level: Level | null, qualifier: string): Columns | null {
+  const [first, ...rest] = bindings(level, qualifier);
+  if (!first) return null;
+  return new Set([...first].filter((c) => rest.every((r) => r.has(c))));
+}
+
+/** The name Postgres gives an unaliased output column, or null when the guard does not track it. */
+function outputName(e: unknown): string | null {
+  if (!isNode(e)) return null;
+  if (e.type === "ref") return typeof e.name === "string" ? e.name : null;
+  if (e.type === "cast") return outputName(e.operand);
+  if (e.type === "call" && isNode(e.function)) {
+    return typeof e.function.name === "string" ? e.function.name : null;
+  }
+  return null;
+}
+
+function names(v: unknown): Columns | null {
+  const list = optArray(v, "column names");
+  if (list.length === 0) return null;
+  return new Set(list.map((n) => str(asNode(n, "column name").name, "column name")));
+}
+
 // Statements ---------------------------------------------------------------------------------
 
-function select(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number, nested: boolean): void {
+/** Checks a query and returns the names of its output columns. */
+function select(
+  nodeIn: unknown,
+  outerScope: Scope,
+  ctx: Ctx,
+  depth: number,
+  nested: boolean,
+): Columns {
   checkDepth(depth);
   const node = asNode(nodeIn, "statement");
   const type = str(node.type, "statement type");
@@ -150,100 +202,152 @@ function select(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number, nested: 
       if (optArray(node.columns, "columns").length === 0) {
         reject("unsupported_node", "a SELECT needs at least one column");
       }
+      // FROM first: the other clauses are checked against the relations it brings into view.
+      const level: Level = { items: new Map(), outer: outerScope.level };
+      const scope: Scope = { ctes: outerScope.ctes, level };
+      for (const f of optArray(node.from, "from")) from(f, outerScope, scope, ctx, d);
+      const columns = new Set<string>();
       for (const c of optArray(node.columns, "columns")) {
         const col = asNode(c, "column");
         only(col, ["expr", "alias"], "column");
+        const star = starOf(col.expr);
+        if (star) {
+          for (const n of star.all ? allColumns(level) : (columnsOf(level, star.table) ?? [])) {
+            columns.add(n);
+          }
+          continue;
+        }
         expr(col.expr, scope, ctx, d);
-        declareColumn(col, ctx);
+        const alias = isNode(col.alias) ? col.alias.name : outputName(col.expr);
+        if (typeof alias === "string") columns.add(alias);
       }
-      for (const f of optArray(node.from, "from")) from(f, scope, ctx, d);
       optExpr(node.where, scope, ctx, d);
-      for (const e of optArray(node.groupBy, "groupBy")) expr(e, scope, ctx, d);
+      for (const e of optArray(node.groupBy, "groupBy")) sortKey(e, columns, scope, ctx, d);
       optExpr(node.having, scope, ctx, d);
-      orderBy(node.orderBy, scope, ctx, d);
-      if (Array.isArray(node.distinct)) for (const e of node.distinct) expr(e, scope, ctx, d);
+      orderBy(node.orderBy, scope, ctx, d, columns);
+      if (Array.isArray(node.distinct)) {
+        for (const e of node.distinct) sortKey(e, columns, scope, ctx, d);
+      }
       if (node.limit !== undefined && node.limit !== null) {
         const lim = asNode(node.limit, "limit");
         only(lim, ["limit", "offset"], "LIMIT");
         optExpr(lim.limit, scope, ctx, d);
         optExpr(lim.offset, scope, ctx, d);
       }
-      return;
+      return columns;
     }
     case "union":
-    case "union all":
+    case "union all": {
       only(node, ["type", "left", "right"], "UNION");
-      select(node.left, scope, ctx, d, nested);
-      select(node.right, scope, ctx, d, nested);
-      return;
-    case "values":
+      const columns = select(node.left, outerScope, ctx, d, nested);
+      select(node.right, outerScope, ctx, d, nested);
+      return columns;
+    }
+    case "values": {
       only(node, ["type", "values"], "VALUES");
+      const columns = new Set<string>();
       for (const row of asArray(node.values, "values")) {
-        for (const e of asArray(row, "values row")) expr(e, scope, ctx, d);
+        for (const [i, e] of asArray(row, "values row").entries()) {
+          expr(e, outerScope, ctx, d);
+          columns.add(`column${i + 1}`);
+        }
       }
-      return;
+      return columns;
+    }
     case "with": {
       only(node, ["type", "bind", "in"], "WITH");
       // Postgres lets each CTE see only the ones before it; the body sees all of them.
-      const visible = new Set(scope);
+      const ctes = new Map(outerScope.ctes);
+      const visible: Scope = { ctes, level: outerScope.level };
       for (const b of asArray(node.bind, "WITH bindings")) {
         const bind = asNode(b, "WITH binding");
         only(bind, ["alias", "statement"], "WITH binding");
         const alias = asNode(bind.alias, "CTE alias");
         only(alias, ["name", "columns"], "CTE alias");
-        select(bind.statement, visible, ctx, d, true);
-        declareNames(alias.columns, ctx);
-        visible.add(str(alias.name, "CTE name"));
+        const columns = select(bind.statement, visible, ctx, d, true);
+        ctes.set(str(alias.name, "CTE name"), names(alias.columns) ?? columns);
       }
-      select(node.in, visible, ctx, d, nested);
-      return;
+      return select(node.in, visible, ctx, d, nested);
     }
     case "with recursive": {
       only(node, ["type", "alias", "columnNames", "bind", "in"], "WITH RECURSIVE");
       const alias = asNode(node.alias, "CTE alias");
       only(alias, ["name"], "CTE alias");
-      declareNames(node.columnNames, ctx);
       if (stringPieces(node.bind) > 0) {
-        reject("string_growth", "string concatenation is not allowed in a recursive CTE");
+        reject("string_growth", "building strings or arrays is not allowed in a recursive CTE");
       }
-      const visible = new Set(scope).add(str(alias.name, "CTE name"));
-      select(node.bind, visible, ctx, d, true);
-      select(node.in, visible, ctx, d, nested);
+      const name = str(alias.name, "CTE name");
+      const within = (columns: Columns): Scope => ({
+        ctes: new Map(outerScope.ctes).set(name, columns),
+        level: outerScope.level,
+      });
+      const bind = asNode(node.bind, "recursive CTE");
+      let columns = names(node.columnNames);
+      if (bind.type === "union" || bind.type === "union all") {
+        // The first arm names the columns and cannot refer to the CTE itself.
+        only(bind, ["type", "left", "right"], "UNION");
+        const first = select(bind.left, within(NO_COLUMNS), ctx, d + 1, true);
+        columns ??= first;
+        select(bind.right, within(columns), ctx, d + 1, true);
+      } else {
+        const all = select(bind, within(NO_COLUMNS), ctx, d, true);
+        columns ??= all;
+      }
+      return select(node.in, within(columns), ctx, d, nested);
+    }
+  }
+  reject("not_select", `${type} is not a SELECT`);
+}
+
+/** `*` or `x.*` as a whole select-list item; anywhere else it would stand for an entire row. */
+function starOf(e: unknown): { all: true } | { all: false; table: string } | null {
+  if (!isNode(e) || e.type !== "ref" || e.name !== "*") return null;
+  only(e, ["type", "name", "table"], "column reference");
+  if (e.table === undefined) return { all: true };
+  return { all: false, table: qualifier(e.table) };
+}
+
+function allColumns(level: Level): string[] {
+  return [...level.items.values()].flat().flatMap((c) => [...c]);
+}
+
+/** Checks a table qualifier and returns the relation name it uses. */
+function qualifier(v: unknown): string {
+  const t = asNode(v, "table qualifier");
+  only(t, ["name", "schema"], "table qualifier");
+  if (t.schema !== undefined && t.schema !== ANALYTICS_SCHEMA) {
+    reject("relation_not_allowed", "column qualified with a non-analytics schema");
+  }
+  return str(t.name, "table qualifier");
+}
+
+/** ORDER BY, GROUP BY and DISTINCT ON may name an output column, even one named like a relation. */
+function sortKey(e: unknown, output: Columns, scope: Scope, ctx: Ctx, depth: number): void {
+  if (isNode(e) && e.type === "ref" && e.table === undefined && typeof e.name === "string") {
+    if (output.has(e.name) && !BLOCKED_REFS.has(e.name)) {
+      only(e, ["type", "name"], "column reference");
       return;
     }
   }
+  expr(e, scope, ctx, depth);
 }
 
-function declareColumn(col: Node, ctx: Ctx): void {
-  if (isNode(col.alias)) {
-    if (typeof col.alias.name === "string") ctx.declared.add(col.alias.name);
-    return;
-  }
-  // Unaliased: Postgres names the output column after a plain reference or a function call.
-  const e = col.expr;
-  if (isNode(e) && e.type === "ref" && e.table === undefined && typeof e.name === "string") {
-    ctx.declared.add(e.name);
-  }
-  if (isNode(e) && e.type === "call" && isNode(e.function) && typeof e.function.name === "string") {
-    ctx.declared.add(e.function.name);
-  }
-}
-
-function declareNames(v: unknown, ctx: Ctx): void {
-  for (const n of optArray(v, "column names")) {
-    if (isNode(n) && typeof n.name === "string") ctx.declared.add(n.name);
-  }
-}
-
-function orderBy(v: unknown, scope: Scope, ctx: Ctx, depth: number): void {
+function orderBy(
+  v: unknown,
+  scope: Scope,
+  ctx: Ctx,
+  depth: number,
+  output: Columns = NO_COLUMNS,
+): void {
   for (const o of optArray(v, "orderBy")) {
     const ob = asNode(o, "ORDER BY item");
     only(ob, ["by", "order", "nulls"], "ORDER BY item");
-    expr(ob.by, scope, ctx, depth);
+    sortKey(ob.by, output, scope, ctx, depth);
   }
 }
 
-function from(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number): void {
+/** `outer` is what the item sees; `scope` is the SELECT it belongs to and gets the new name. */
+function from(nodeIn: unknown, outer: Scope, scope: Scope, ctx: Ctx, depth: number): void {
   checkDepth(depth);
   const node = asNode(nodeIn, "FROM item");
   switch (node.type) {
@@ -251,10 +355,11 @@ function from(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number): void {
       only(node, ["type", "name", "lateral", "join"], "table reference");
       const name = asNode(node.name, "table name");
       only(name, ["name", "schema", "alias", "columnNames"], "table name");
-      declareNames(name.columnNames, ctx);
       const rel = str(name.name, "table name");
+      let columns: Columns | undefined;
       if (name.schema === undefined) {
-        if (!scope.has(rel)) {
+        columns = scope.ctes.get(rel);
+        if (!columns) {
           reject(
             "relation_not_allowed",
             `relation "${rel}" must be schema-qualified as ${ANALYTICS_SCHEMA}.<view>`,
@@ -269,26 +374,38 @@ function from(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number): void {
           );
         }
         ctx.relations.add(rel);
+        columns = COLUMNS.get(rel);
       }
+      bind(scope, name.alias ?? rel, names(name.columnNames) ?? columns ?? NO_COLUMNS);
       join(node.join, scope, ctx, depth);
       return;
     }
-    case "statement":
+    case "statement": {
       only(
         node,
         ["type", "statement", "alias", "lateral", "columnNames", "db", "join"],
         "subquery in FROM",
       );
-      declareNames(node.columnNames, ctx);
-      select(node.statement, scope, ctx, depth + 1, true);
+      // Only a LATERAL subquery sees the items before it.
+      const columns = select(node.statement, node.lateral ? scope : outer, ctx, depth + 1, true);
+      if (node.alias !== undefined) {
+        bind(scope, node.alias, names(node.columnNames) ?? columns);
+      }
       join(node.join, scope, ctx, depth);
       return;
+    }
     case "call":
       reject("relation_not_allowed", "functions in FROM are not allowed");
       return;
     default:
       reject("unsupported_node", "unsupported FROM item");
   }
+}
+
+function bind(scope: Scope, alias: unknown, columns: Columns): void {
+  const items = scope.level?.items;
+  const name = str(alias, "relation alias");
+  items?.set(name, [...(items.get(name) ?? []), columns]);
 }
 
 function join(v: unknown, scope: Scope, ctx: Ctx, depth: number): void {
@@ -339,13 +456,25 @@ function expr(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number): void {
       if (node.table === undefined && BLOCKED_REFS.has(refName)) {
         reject("function_not_allowed", `"${refName}" is not allowed`);
       }
-      if (node.table !== undefined && refName !== "*") ctx.qualified.add(refName);
-      if (node.table !== undefined) {
-        const t = asNode(node.table, "table qualifier");
-        only(t, ["name", "schema"], "table qualifier");
-        if (t.schema !== undefined && t.schema !== ANALYTICS_SCHEMA) {
-          reject("relation_not_allowed", "column qualified with a non-analytics schema");
+      if (refName === "*") {
+        reject("unsupported_node", "* is only allowed in the select list and in count(*)");
+      }
+      if (node.table === undefined) {
+        // A relation name that is not also one of its columns stands for the whole row.
+        const columns = columnsOf(scope.level, refName);
+        if (columns && !columns.has(refName)) {
+          reject("unsupported_node", `"${refName}" is a whole row here; name its columns instead`);
         }
+        return;
+      }
+      const table = qualifier(node.table);
+      const viaSchema = isNode(node.table) && node.table.schema !== undefined;
+      const columns = viaSchema ? COLUMNS.get(table) : columnsOf(scope.level, table);
+      if (!columns?.has(refName)) {
+        reject(
+          "function_not_allowed",
+          `"${refName}" is not a known column of "${table}" (attribute-style function calls are not allowed)`,
+        );
       }
       return;
     }
@@ -450,7 +579,12 @@ function expr(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number): void {
       if (!FUNCTIONS.has(name)) {
         reject("function_not_allowed", `function "${name}" is not on the allowlist`);
       }
-      for (const a of asArray(node.args, "arguments")) sub(a);
+      for (const a of asArray(node.args, "arguments")) {
+        // count(*) and count(x) read no more than whether the row exists.
+        const star = name === "count" ? starOf(a) : null;
+        const row = name === "count" && isNode(a) && a.type === "ref" && a.table === undefined;
+        if (!star && !(row && columnsOf(scope.level, String(a.name)))) sub(a);
+      }
       orderBy(node.orderBy, scope, ctx, d);
       optExpr(node.filter, scope, ctx, d);
       if (node.withinGroup !== undefined && node.withinGroup !== null) {
@@ -482,11 +616,16 @@ function strip(ast: unknown): string {
   });
 }
 
+const LITERALS = new Set(["integer", "numeric", "string", "boolean", "null", "constant"]);
+/** An element that is not a literal can hold a whole earlier value, so it counts like `||`. */
+const elementPieces = (v: unknown): number =>
+  Array.isArray(v) ? 2 * v.filter((e) => !(isNode(e) && LITERALS.has(String(e.type)))).length : 0;
+
 /**
- * Bounds string growth: nested `concat`, `||` and `overlay` can build a cell far larger than the
- * executor's cap before it is applied. Every piece they join counts once across the whole
- * statement (`||` and `overlay` join two), so doubling tricks such as
- * `concat(concat(a, a), concat(a, a))` nested a few levels deep are rejected.
+ * Bounds string growth: joined strings, arrays and rows can build a cell far larger than the
+ * executor's cap before it is applied. Every piece counts across the whole statement, CTEs
+ * included, so growth that repeats over a few levels is rejected. The right side of IN is only
+ * compared, never returned, so its list is free.
  */
 function stringPieces(node: unknown, depth = 0): number {
   if (depth > MAX_AST_DEPTH * 4 || node === null || typeof node !== "object") return 0;
@@ -497,6 +636,11 @@ function stringPieces(node: unknown, depth = 0): number {
     if (n.function.name === "concat") total += Array.isArray(n.args) ? n.args.length : 1;
   } else if ((n.type === "binary" && n.op === "||") || n.type === "overlay") {
     total += 2;
+  } else if (n.type === "array" || n.type === "list") {
+    total += elementPieces(n.expressions);
+  }
+  if (n.type === "binary" && (n.op === "IN" || n.op === "NOT IN") && isNode(n.right)) {
+    if (n.right.type === "list") total -= elementPieces(n.right.expressions);
   }
   for (const [k, v] of Object.entries(n)) {
     if (k !== "_location") total += stringPieces(v, depth + 1);
@@ -509,18 +653,13 @@ function validateStatements(statements: Statement[]): { statement: Statement; ct
   if (statements.length > 1) reject("multiple_statements", "exactly one statement is allowed");
   const statement = statements[0];
   if (!statement) reject("empty", "no statement");
-  const ctx: Ctx = { relations: new Set(), declared: new Set(), qualified: new Set() };
-  select(statement, new Set(), ctx, 0, false);
+  const ctx: Ctx = { relations: new Set() };
+  select(statement, { ctes: new Map(), level: null }, ctx, 0, false);
   if (stringPieces(statement) > MAX_STRING_PIECES) {
-    reject("string_growth", "too many concatenated strings (concat, ||, overlay) in one query");
-  }
-  for (const name of ctx.qualified) {
-    if (!COLUMNS.has(name) && !ctx.declared.has(name) && !/^column\d+$/.test(name)) {
-      reject(
-        "function_not_allowed",
-        `"${name}" after a qualifier is not a known column (attribute-style function calls are not allowed)`,
-      );
-    }
+    reject(
+      "string_growth",
+      "too many joined strings, arrays or rows (concat, ||, overlay, ARRAY, row) in one query",
+    );
   }
   return { statement, ctx };
 }

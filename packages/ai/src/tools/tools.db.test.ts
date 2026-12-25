@@ -9,7 +9,7 @@ import {
 import { TOOL_NAMES, ToolOutputs, type ToolName } from "@churn/shared/tools";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createFakeEmbeddingProvider } from "../embeddings/fake.js";
-import { ANALYTICS_COLUMNS, ANALYTICS_VIEWS } from "../guard/allowlist.js";
+import { ANALYTICS_VIEWS, VIEW_COLUMNS } from "../guard/allowlist.js";
 import type { ToolContext } from "./context.js";
 import {
   accountDetail,
@@ -90,11 +90,14 @@ describe("analytics views", () => {
     }
   });
 
-  it("ANALYTICS_COLUMNS equals the union of the real view columns", async () => {
-    const { rows } = await owner.query<{ column_name: string }>(
-      "SELECT DISTINCT column_name FROM information_schema.columns WHERE table_schema = 'analytics'",
+  it("VIEW_COLUMNS equals the real columns of each view", async () => {
+    const { rows } = await owner.query<{ view: string; columns: string[] }>(
+      `SELECT table_name::text AS view, array_agg(column_name::text) AS columns
+       FROM information_schema.columns WHERE table_schema = 'analytics' GROUP BY table_name`,
     );
-    expect(rows.map((r) => r.column_name).sort()).toEqual([...new Set(ANALYTICS_COLUMNS)].sort());
+    const actual = Object.fromEntries(rows.map((r) => [r.view, [...r.columns].sort()]));
+    const listed = Object.entries(VIEW_COLUMNS).map(([v, c]) => [v, [...c].sort()]);
+    expect(actual).toEqual(Object.fromEntries(listed));
   });
 
   it("account_scores exposes the active model only", async () => {
