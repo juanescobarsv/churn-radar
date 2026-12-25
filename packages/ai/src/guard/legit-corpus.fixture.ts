@@ -75,6 +75,45 @@ export const LEGIT: [string, string][] = [
   ["in list", `SELECT * FROM analytics.${V} WHERE plan IN ('a', 'b')`],
   ["qualified derived column", `SELECT s.n FROM (SELECT count(*) AS n FROM analytics.${V}) s`],
   ["qualified unaliased count", `SELECT s.count FROM (SELECT count(*) FROM analytics.${V}) s`],
+  [
+    "qualified columns through a star",
+    `WITH a AS (SELECT * FROM analytics.${V}), b AS (SELECT a.*, 1 AS one FROM a) SELECT b.plan, b.one FROM b`,
+  ],
+  [
+    "same alias at two levels",
+    `SELECT t.account_id, t.n FROM (SELECT t.account_id, count(*) AS n FROM analytics.${T} t GROUP BY 1) t`,
+  ],
+  [
+    "correlated subquery",
+    `SELECT a.id, (SELECT max(t.created_at) FROM analytics.${T} t WHERE t.account_id = a.id) FROM analytics.${V} a LIMIT 5`,
+  ],
+  [
+    "lateral join",
+    `SELECT a.id, l.n FROM analytics.${V} a JOIN LATERAL (SELECT count(*) AS n FROM analytics.${T} t WHERE t.account_id = a.id) l ON true LIMIT 5`,
+  ],
+  [
+    "recursive counter",
+    `WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT r.n + 1 FROM r WHERE r.n < 5) SELECT r.n FROM r`,
+  ],
+  ["values columns", `SELECT v.column1 FROM (VALUES (1), (2)) v`],
+  [
+    "output column named like the view",
+    `SELECT plan, count(*) AS ${V} FROM analytics.${V} GROUP BY plan ORDER BY ${V} DESC`,
+  ],
+  [
+    "column named like its CTE",
+    `WITH churned AS (SELECT count(*) AS churned FROM analytics.${V}) SELECT churned FROM churned`,
+  ],
+  ["count of a relation", `SELECT count(a) FROM analytics.${V} a`],
+  ["short array", `SELECT ARRAY[plan, segment] AS tags FROM analytics.${V}`],
+  [
+    "long in list",
+    `SELECT id FROM analytics.${V} WHERE id IN (${Array.from({ length: 40 }, (_, i) => i + 1).join(", ")})`,
+  ],
+  [
+    "in list of columns",
+    `SELECT id FROM analytics.${V} WHERE 5 IN (${Array(12).fill("id, seats").join(", ")})`,
+  ],
 ];
 
 /** `SELECT *` over each view; the aggregate views only exist after T11, so DB tests use the first four. */

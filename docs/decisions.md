@@ -202,6 +202,12 @@ Consequence: a local instance opened through a LAN name or a tunnel is refused. 
 Amends ADR-038. Client keys are an HMAC instead of a plain SHA-256: the space of IPv4 addresses is small enough to match plain hashes. The key is the counter connection string, a secret that all instances share, or a random value per process when the counters are in memory only. Counters restart once when this is deployed.
 In memory, page reads and Ask or playbook requests now use separate, bounded maps, so many page readers cannot push out the counter of a client that asks. No migration.
 
+## ADR-046 The SQL guard resolves names, and citations are checked on the final text (2026-12-25)
+
+Amends ADR-018. The guard now tracks the columns of every relation in the query, so `x.name` passes only when `name` is a column of `x`. Before, a name declared anywhere in the query was enough. The budget that limits string growth also counts arrays and rows, and a whole row cannot be used as a value. The read-only role, the 2 s timeout and the result caps were already in place and still apply.
+Cost: a few valid shapes are refused with a reason that the model can act on, such as `SELECT a FROM analytics.accounts a`. All 24 legitimate eval queries and the recorded query still pass.
+Citations and markup are now cleaned together until neither step changes the text (`cleanCitedText`). Before, removing markup ran after the citation check and could join text into a ticket id that nobody had checked.
+
 ## ADR-047 Plan history in the monthly views, and three scoring corrections (2026-12-25)
 
 `mrr_monthly` and `churn_monthly` grouped every past month by the plan an account has today, so an upgrade moved its whole history. They now read the plan of each month from `subscriptions` (migration 0005). Totals across plans do not change. On the seeded data, October 2025 Growth MRR goes from $452,952 to $455,016 and January 2026 from $557,784 to $573,360. An upgrade moves MRR between plans without a movement row, so stock and flows reconcile across plans, not within one.
@@ -209,4 +215,4 @@ Scoring: `days_since_activity` is removed, because the generator never produces 
 Holdout, before and after: logistic AUC-PR 0.221 and 0.225, heuristic 0.049 and 0.049, lift 3.84 and 3.95, calibration error 0.011 and 0.013. The changes were chosen before they were measured, and measured once. The differences are small, and the heuristic is still a weak baseline.
 Known limits, not changed: the calibration error of the majority model is 0.001, so that gate does not separate a good model from a constant one; an account that churns can be positive on both holdout dates.
 Consequence: the seed checksum changes, so a deployed database needs a reseed. All recordings and judged evals were made again on 2026-12-25 with unchanged prompts, and each judged suite ran once. Judged suites and playbooks use `claude-sonnet-5-5` and `claude-haiku-5-5`, the models of the earlier scores, so the scores can be compared. The other recordings use the current `sonnet` and `haiku` aliases.
-Finding: with `claude-sonnet-5-6`, the current `sonnet` alias, 6 of 13 playbooks failed schema validation after the one retry. The recorded playbooks do not have this problem. Live playbooks need `AI_MODEL_SMART=claude-sonnet-5-5` until the prompt or the schema is changed.
+Finding: with `claude-sonnet-5-6`, the current `sonnet` alias, 6 of 13 playbooks failed schema validation after the one retry. The recorded playbooks do not have this problem. Live playbooks need `AI_MODEL_SMART=claude-sonnet-5-5`, which `.env.example` sets, until the prompt or the schema is changed.

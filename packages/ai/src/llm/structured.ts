@@ -11,9 +11,14 @@ export interface StructuredSchema<T> {
 /** The retry has its own replay step so a recorded fixture can hold both attempts. */
 export const RETRY_STEP_OFFSET = 100;
 
+/** Each opening brace can cost a scan of the whole reply, so the number of tries is bounded. */
+const MAX_JSON_STARTS = 200;
+
 /** Returns the first balanced top-level JSON object in `text`, or null. */
 export function extractFirstJsonObject(text: string): string | null {
+  let starts = 0;
   for (let start = text.indexOf("{"); start !== -1; start = text.indexOf("{", start + 1)) {
+    if (++starts > MAX_JSON_STARTS) return null;
     let depth = 0;
     let inString = false;
     let escaped = false;

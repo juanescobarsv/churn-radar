@@ -74,6 +74,34 @@ afterAll(async () => {
 });
 
 describe("runAsk with the fake provider (mini dataset)", () => {
+  it("checks citations on the text the user sees, after markup is removed", async () => {
+    const llm = createFakeProvider([final("See [T-<b></b>99999] and T-![a](b)88888.")]);
+    const events = await collectAsk(deps(llm), "q");
+    const answer = ofType(events, "answer_delta")
+      .map((e) => e.text)
+      .join("");
+    expect(answer).not.toMatch(/T-\d/);
+    expect(ofType(events, "citations")[0]).toEqual({
+      type: "citations",
+      valid: [],
+      stripped: ["T-99999", "T-88888"],
+    });
+  });
+
+  it("gives every tool result in a request its own label", async () => {
+    const one = { tool: "top_at_risk", args: { limit: 1 } };
+    const llm = createFakeProvider([
+      calls(...Array.from({ length: MAX_CALLS_PER_TURN + 2 }, () => one)),
+      calls(one),
+      final("Done."),
+    ]);
+    await collectAsk(deps(llm), "q");
+    const sent = (llm.requests.at(-1)?.messages ?? []).map((m) => m.content).join("\n");
+    const ids = [...sent.matchAll(/<<<UNTRUSTED[^>]*\bid=(\S+)/g)].map((m) => m[1]);
+    expect(ids).toHaveLength(MAX_CALLS_PER_TURN + 3);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("two-tool happy path: streams calls and results, validates citations, reports usage", async () => {
     const ids = await knownTicketIds();
     const cited = ids[0] as string;

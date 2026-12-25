@@ -364,7 +364,7 @@ Each model turn must be exactly one JSON object, one of:
 ### 6.5 Guardrails (PRD numbering)
 
 1. User text only reaches the model. No user string is ever concatenated into SQL; the model acts only through typed tools.
-2. `run_select` takes model-written SQL only. `guardSelect` parses it with `pgsql-ast-parser`, fails closed on anything it cannot parse, allows exactly one `SELECT` over `analytics` views in `ANALYTICS_VIEWS` (CTE names aside), allowlisted unqualified functions only, no `INTO`, no locking clause, no DML in CTEs, no aggregate that collects rows into one cell. The executor also has its own deadline, because `statement_timeout` does not cover reading the result. The SQL that runs is the re-serialized AST wrapped in an outer `LIMIT`, never the model's string (ADR-018).
+2. `run_select` takes model-written SQL only. `guardSelect` parses it with `pgsql-ast-parser`, fails closed on anything it cannot parse, allows exactly one `SELECT` over `analytics` views in `ANALYTICS_VIEWS` (CTE names aside), allowlisted unqualified functions only, qualified names only when they are columns of that relation, a statement-wide budget for joined strings, arrays and rows, no `INTO`, no locking clause, no DML in CTEs, no aggregate that collects rows into one cell. The executor also has its own deadline, because `statement_timeout` does not cover reading the result. The SQL that runs is the re-serialized AST wrapped in an outer `LIMIT`, never the model's string (ADR-018).
 3. `churn_ro` and the read-only transaction are the backstop (5.3). Every tool query is written to `query_log`.
 4. Ticket bodies and tool results are wrapped by `wrapUntrusted` in blocks whose delimiters carry a per-request nonce, and the system prompt says they are data. The seed plants at least 10 poisoned tickets of four kinds.
 5. Citations must be ids returned by tools in the same request; others are stripped and reported. Model output renders through `SafeMarkdown`: no raw HTML, no images, relative links only. Ticket text is always escaped.
@@ -407,7 +407,7 @@ One `.env` at the repo root, loaded by `apps/web/src/lib/root-env.ts`, validated
 - `DATABASE_URL_READONLY`: must be the `churn_ro` role. All analytics reads, retrieval and tools.
 - `DATABASE_URL_TEST`, `DATABASE_URL_TEST_READONLY`: server used by integration tests, which get one disposable database per package (`churn_test_<package>`). Tests never use the two variables above.
 - `AI_PROVIDER`: `replay` (default), `claude-cli`, `api`.
-- `AI_MODEL_FAST` (default `haiku`), `AI_MODEL_SMART` (default `sonnet`).
+- `AI_MODEL_FAST` (default `haiku`), `AI_MODEL_SMART` (default `sonnet`; `.env.example` pins `claude-sonnet-5-5`, see ADR-047).
 - `CLAUDE_CLI_PATH` (default `claude`), `CLAUDE_CLI_TIMEOUT_MS` (default 60000).
 - `ANTHROPIC_API_KEY_DEMO`: only for `AI_PROVIDER=api`; never required, never passed to the CLI.
 - `EMBEDDING_PROVIDER`: `precomputed` (default), `local`, `fake`.

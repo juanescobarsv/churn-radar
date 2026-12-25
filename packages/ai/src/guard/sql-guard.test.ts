@@ -299,6 +299,12 @@ describe("guardSelect: string growth", () => {
   // Doubling tree: 2^depth leaves from a handful of characters of SQL.
   const doubling = (depth: number): string =>
     depth === 0 ? "name" : `concat(${doubling(depth - 1)}, ${doubling(depth - 1)})`;
+  /** Each CTE reads the one before it, so every step sits at the same nesting depth. */
+  const chain = (n: number, step: (previous: string) => string): string =>
+    `WITH c0 AS (SELECT name AS x FROM analytics.accounts)${Array.from(
+      { length: n },
+      (_, i) => `, c${i + 1} AS (SELECT ${step(`c${i}`)} AS x FROM c${i})`,
+    ).join("")} SELECT x FROM c${n}`;
   const cases: [string, string][] = [
     ["nested concat doubling", `SELECT ${doubling(5)} FROM analytics.accounts`],
     ["long || chain", `SELECT ${Array(20).fill("name").join(" || ")} FROM analytics.accounts`],
@@ -314,15 +320,94 @@ describe("guardSelect: string growth", () => {
       "concatenation inside a recursive CTE",
       "WITH RECURSIVE r(x) AS (SELECT 'a' UNION ALL SELECT x || x FROM r) SELECT x FROM r",
     ],
+    ["arrays built over a CTE chain", chain(12, () => "(ARRAY[x, x])::text")],
+    ["rows built over a CTE chain", chain(12, () => "((x, x))::text")],
+    ["one-element arrays over a CTE chain", chain(12, () => "(ARRAY[x])::text")],
+    [
+      "an array inside a recursive CTE",
+      "WITH RECURSIVE r(x) AS (SELECT 'a' UNION ALL SELECT (ARRAY[x, x])::text FROM r) SELECT x FROM r",
+    ],
   ];
   it.each(cases)("rejects %s", (_n, sql) => {
     const r = guardSelect(sql);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe("string_growth");
   });
+  it("rejects a whole row used as a value", () => {
+    for (const step of [(p: string) => `${p}::text`, (p: string) => `(${p}.*)::text`]) {
+      expect(guardSelect(chain(1, step))).toMatchObject({ ok: false, code: "unsupported_node" });
+    }
+    expect(guardSelect("SELECT a FROM analytics.accounts a").ok).toBe(false);
+  });
   it("allows ordinary concatenation", () => {
     expect(
       guardSelect("SELECT name || ' (' || plan || ')' AS label FROM analytics.accounts").ok,
     ).toBe(true);
+  });
+});
+
+describe("guardSelect: a qualified name must belong to its relation", () => {
+  const fn = "row_to_json";
+  const V2 = "analytics.accounts";
+  it.each([
+    ["the select list", `SELECT 1 AS ${fn}, t.${fn} FROM ${V2} t`],
+    ["a joined subquery", `SELECT t.${fn} FROM ${V2} t, (SELECT 1 AS ${fn}) x`],
+    ["a CTE", `WITH x AS (SELECT 1 AS ${fn}) SELECT t.${fn} FROM ${V2} t, x`],
+    [
+      "a recursive CTE column list",
+      `WITH RECURSIVE x(${fn}) AS (SELECT 1 UNION ALL SELECT 2 FROM x) SELECT t.${fn} FROM ${V2} t, x`,
+    ],
+    [
+      "a sibling that a plain subquery cannot see",
+      `SELECT (SELECT y.v FROM (SELECT 1 AS ${fn}) x, (SELECT x.${fn} AS v) y) FROM ${V2} x`,
+    ],
+    [
+      "a CTE named like the view",
+      `WITH accounts AS (SELECT 1 AS ${fn}) SELECT ${V2}.${fn} FROM accounts`,
+    ],
+    ["a renamed column", `SELECT x.${fn} FROM (SELECT 1 AS ${fn}) x(n)`],
+    ["a column of another view", `SELECT t.body FROM ${V2} t`],
+    ["an unknown qualifier", `SELECT z.id FROM ${V2} t`],
+  ])("rejects a name declared only by %s", (_label, sql) => {
+    expect(guardSelect(sql)).toMatchObject({ ok: false, code: "function_not_allowed" });
+  });
+});
+
+describe("guardSelect: identifier length", () => {
+  const V2 = "analytics.accounts";
+  const at63 = "a".repeat(63);
+  const x = `${at63}x`;
+  const y = `${at63}y`;
+  const wide = "\u00e9".repeat(32); // 32 characters, 64 bytes
+  it.each([
+    [
+      "a qualified name",
+      `SELECT (SELECT ${x}.row_to_json FROM ${V2} ${y} LIMIT 1) FROM (SELECT 1 AS row_to_json) ${x}`,
+    ],
+    ["a whole row", `SELECT ${x}::text FROM ${V2} ${y}`],
+    ["a table alias", `SELECT 1 FROM ${V2} ${x}`],
+    ["a subquery alias", `SELECT 1 FROM (SELECT 1) ${x}`],
+    ["a column alias", `SELECT id AS ${x} FROM ${V2}`],
+    ["a CTE name", `WITH ${x} AS (SELECT 1) SELECT 1`],
+    [
+      "a recursive CTE",
+      `WITH RECURSIVE r(${x}) AS (SELECT 1 UNION ALL SELECT 2 FROM r) SELECT 1 FROM r`,
+    ],
+    ["a column list", `SELECT 1 FROM (SELECT 1) s(${x})`],
+    ["a column reference", `SELECT ${x} FROM ${V2}`],
+    ["a qualifier", `SELECT ${x}.id FROM ${V2}`],
+    ["a USING column", `SELECT 1 FROM ${V2} a JOIN ${V2} b USING (${x})`],
+    ["a name over the limit in bytes only", `SELECT 1 FROM ${V2} "${wide}"`],
+  ])("rejects a name that is too long: %s", (_label, sql) => {
+    expect(guardSelect(sql)).toMatchObject({
+      ok: false,
+      code: "unsupported_node",
+      reason: "names are limited to 63 bytes",
+    });
+  });
+
+  it("allows a name of 63 bytes and a long string value", () => {
+    const sql = `SELECT ${at63}.id FROM ${V2} ${at63} WHERE name = '${"b".repeat(200)}'`;
+    expect(guardSelect(sql)).toMatchObject({ ok: true });
   });
 });

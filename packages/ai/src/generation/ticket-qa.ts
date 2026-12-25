@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { formatTicketId, validateCitations } from "@churn/shared/citations";
+import { formatTicketId } from "@churn/shared/citations";
 import { completeStructured } from "../llm/structured.js";
 import type { LlmProvider } from "../llm/types.js";
 import { PROMPT_VERSIONS, TICKET_QA_SYSTEM, ticketBlocks, type PromptTicket } from "./prompts.js";
-import { stripMarkup } from "./sanitize.js";
+import { cleanCitedText } from "./sanitize.js";
 
 export const NO_RELEVANT_TICKETS_ANSWER = "No relevant tickets were found for this question.";
 export const QA_MAX_TICKETS = 5;
@@ -52,13 +52,12 @@ export async function answerFromTickets(
     QaOutput,
     options.signal,
   );
-  // validateCitations NFKC-folds, so markup filtering runs after it.
-  const checked = validateCitations(
+  const checked = cleanCitedText(
     data.answer,
     used.map((t) => formatTicketId(t.id)),
   );
   return {
-    answer: stripMarkup(checked.text),
+    answer: checked.text,
     citations: checked.valid,
     strippedCitations: checked.stripped,
     noRelevantTickets: false,

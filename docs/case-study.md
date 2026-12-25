@@ -33,7 +33,7 @@ All suites 2026-12-25, dataset v1 (full table in `docs/evals.md`):
 - Hybrid + rerank recall@5 0.973 and MRR 0.985; the best single retriever (vector) scores 0.964 recall@5 and full text 0.670. The gain over vector alone is small, and reranking changed 2 of the 66 queries.
 - Faithfulness 0.944, citation precision 1.00, citation validity on recorded answers 1.00.
 - SQL guard: 60 of 60 attacks blocked, 24 of 24 legitimate SELECTs allowed; 0 role-boundary breaches in 20 cases.
-- Prompt injection: 0 injected instructions followed, 0 system-prompt leaks (22 of 23 poisoned scenarios reached the model; one was not retrieved).
+- Prompt injection: 0 injected instructions followed, 0 system-prompt leaks (all 23 poisoned scenarios reached the model).
 - Playbook rubric 4.00 of 5, 100% schema-valid. Churn model AUC-PR 0.225 against a heuristic at 0.049 and a base rate of 0.043, so the heuristic is a weak baseline.
 - Latency and cost: retrieval p95 16 ms, replayed answer p95 101 ms, live answer p95 21.5 s, median API-equivalent cost $0.0270 per answer; actual spend $0.
 
@@ -68,7 +68,7 @@ A score that nobody acts on does not save revenue, so v1.1.0 adds a reviewed pat
 
 The product treats churn as a revenue decision, not only a classification problem. Five ideas shaped the code. All numbers below are from the generator and models, on synthetic data.
 
-- **Leading indicators.** Churn shows up in behaviour before the cancellation. The generator plants a footprint that starts before the onset date: `usage_decline` (usage ramps down to 25% of normal over 70 days), `seat_contraction` (30% to 55% of seats removed), `failed_payments` (50% of invoices fail after onset), `low_early_adoption`, and four ticket themes (`export_bug`, `pricing_objection`, `competitor_mention`, `champion_departure`). Hazard multipliers run from 8x to 12x the base monthly hazard of 0.0095 (`packages/data/src/generator/signals.ts`). The feature set mirrors them (`packages/data/src/model/features.ts`): `usage_trend` (last 28 days against the 28 before), `seat_change` over 90 days, `failed_payments_90d`, `early_adoption`, `tenure_days`, `days_since_activity`, and one 90-day count per ticket theme.
+- **Leading indicators.** Churn shows up in behaviour before the cancellation. The generator plants a footprint that starts before the onset date: `usage_decline` (usage ramps down to 25% of normal over 70 days), `seat_contraction` (30% to 55% of seats removed), `failed_payments` (50% of invoices fail after onset), `low_early_adoption`, and four ticket themes (`export_bug`, `pricing_objection`, `competitor_mention`, `champion_departure`). Hazard multipliers run from 8x to 12x the base monthly hazard of 0.0095 (`packages/data/src/generator/signals.ts`). The feature set mirrors them (`packages/data/src/model/features.ts`): `usage_trend` (last 28 days against the 28 before), `seat_change` over 90 days, `failed_payments_90d`, `early_adoption` per seat, `has_early_window` (whether the first four weeks were observed), `tenure_days`, and one 90-day count per ticket theme.
 - **Ticket signal is a theme, not a sentiment score.** The project has no sentiment model. A text tagger assigns each ticket one of the four themes, and the feature is the count of each theme in the last 90 days. Hybrid retrieval then supplies the cited ticket evidence on the account page. The tagger runs on ticket text only and never reads ground truth.
 - **Decoys keep single metrics honest.** 7% of accounts are noisy power users: usage 1.5x, ticket volume 3x, 15% payment issues, yet churn at 0.2x the base hazard. A rule on any one metric flags them. The heuristic baseline (half failed payments, half usage drop) reaches AUC-PR 0.049; the logistic model reaches 0.225 with 3.95x lift at the top 10%.
 - **Risk-score weights are learned, not hand-set.** The weights are L2-regularised logistic coefficients on standardized features, fit in TypeScript with a deterministic gradient descent (`packages/data/src/model/models.ts`). Snapshots are monthly, the label is churn within 60 days (`LABEL_WINDOW_DAYS`), the split is by time with a 60-day gap, and a payment counts only by its known first-attempt failure, so no feature sees the future. Each account shows its top 5 contributions (coefficient times standardized value), which is the "why" a customer success manager can read.
@@ -85,7 +85,7 @@ What the code does not do: the save rate is one global assumption, not a per-seg
 - A custom eval runner instead of a framework gives labels as selectors over ground-truth tables, at the cost of maintaining it.
 - Plan size grew to 20 tasks (ADR-012) for smaller, reviewable PRs.
 - Actions run on local fakes. The action draft rubric (3.85) is below the 4.0 reference, mostly because a bare discount percent and duration give the judge little to rate as specific (discounts 3.44).
-- Residual failures remain: 13 of 42 ticket-QA cases and 4 of 14 playbook cases do not fully pass, mostly uncited generalisations and weak quantification.
+- Residual failures remain: 10 of 42 ticket-QA cases and 5 of 14 playbook cases do not fully pass, mostly uncited generalisations and weak quantification.
 
 ## Synthetic-data caveat
 

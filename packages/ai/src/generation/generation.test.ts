@@ -8,7 +8,7 @@ import { DEFAULT_EVIDENCE_QUERY, evidenceQueryFor, getAccountEvidence } from "./
 import { generatePlaybook, type PlaybookInput } from "./playbook.js";
 import { PROMPT_VERSIONS } from "./prompts.js";
 import { rerank } from "./rerank.js";
-import { stripMarkup } from "./sanitize.js";
+import { cleanCitedText, stripMarkup } from "./sanitize.js";
 import { answerFromTickets, NO_RELEVANT_TICKETS_ANSWER } from "./ticket-qa.js";
 
 const T = 5_000;
@@ -411,5 +411,31 @@ describe("getAccountEvidence", () => {
 describe("stripMarkup", () => {
   it("keeps plain text and citations", () => {
     expect(stripMarkup("Plain [T-00001] text.")).toBe("Plain [T-00001] text.");
+  });
+});
+
+describe("cleanCitedText", () => {
+  const allowed = ["T-00001"];
+  it("keeps allowed citations and reports removed ones", () => {
+    expect(cleanCitedText("See [T-00001] and [T-99999].", allowed)).toEqual({
+      text: "See [T-00001] and.",
+      valid: ["T-00001"],
+      stripped: ["T-99999"],
+    });
+  });
+
+  it.each(["<b></b>", "![a](b)", "<b><i></i></b>", "\uFF1Cb\uFF1E"])(
+    "checks an id again after removing the markup inside it: %s",
+    (markup) => {
+      const r = cleanCitedText(`See [T-${markup}99999] and T${markup}-88888.`, allowed);
+      expect(r.text).not.toMatch(/T-\d/);
+      expect(r.stripped).toEqual(expect.arrayContaining(["T-99999", "T-88888"]));
+      expect(r.valid).toEqual([]);
+    },
+  );
+
+  it("removes markup that removing an id leaves behind", () => {
+    const r = cleanCitedText("<T-9b>bold</b> and [x](T-9 y)", allowed);
+    expect(r.text).not.toMatch(/<b>|\]\(/);
   });
 });
