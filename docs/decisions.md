@@ -161,3 +161,17 @@ Ask answers only exact recorded questions; the replay key normalizes case and wh
 ## ADR-040 Demo query log rows travel with the answer (2026-12-24)
 
 ADR-039 kept the demo's query log in one instance's memory, and the live panel was always empty: the second request did not find the rows. In demo mode the `done` stream event now carries the rows of its own request, and the client skips `/api/ask/log`. Rejected: a writable log table, because the demo's only allowed write is `demo_rate_limit`.
+
+## ADR-041 The KPI churn rate counts only accounts from its own denominator (2026-12-24)
+
+`get_kpis` divided every account that left in the window by the accounts active at its start, so accounts that joined and left inside the window raised the rate. On the seeded data the 365-day rate was 33.3% (252 of 757) and is now 21.0% (159 of 757); 90 days goes from 6.9% to 6.3% (71 of 1,119). The 30-day rate on the dashboard and in the recorded answers does not change (27 of 1,173, 2.3%). Accounts that joined and left are in `joinedAndChurnedAccounts`.
+`churn_by_segment` keeps its own definition: churned over every account active at some point in the window. Its rate is lower for long windows (18.0% for 365 days), and both tools send their definition with the numbers.
+
+## ADR-042 An Ask stream always ends with `done` or `error` (2026-12-24)
+
+At the deadline the server closed the stream without an event, and the page showed an unfinished answer as if it were complete. The server now sends an `error` event with code `timeout`, and the client shows an error when a stream ends without `done` or `error`, for example after a dropped connection.
+
+## ADR-043 Email policy covers links and wording that the first version missed (2026-12-24)
+
+Amends ADR-034. Mail clients turn bare domains and addresses into links, so the policy checks those too, except for the recipient's own address and common file names such as `usage.csv`. Refund wording includes other forms of "refund" and promises of credit. The check fails closed: a missing space after a full stop ("soon.Best") reads as a domain, and the message names the text that it found.
+Limits: the wording check is a word list, so other phrasing can pass. A person still approves every email, and the providers are local fakes. The 12 new eval cases were written with the change, so they show that it works as intended, not how often it misses.

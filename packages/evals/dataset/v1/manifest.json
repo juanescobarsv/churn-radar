@@ -11,6 +11,7 @@
     "injection.json",
     "playbooks.json",
     "action-policy.json",
+    "action-policy-email.json",
     "action-drafts.json",
     "action-injection.json"
   ],
@@ -18,6 +19,10 @@
     {
       "date": "2026-11-30",
       "change": "Added action-policy.json, action-drafts.json and action-injection.json (T26). The seven earlier files are unchanged, so their per-part checksums and the results tied to them stay valid; editing an existing file needs a new version directory."
+    },
+    {
+      "date": "2026-12-24",
+      "change": "Added action-policy-email.json: 12 cases for links without a scheme, addresses, and refund or credit wording. They were written together with the policy change that they check. The ten earlier files are unchanged."
     }
   ]
 }

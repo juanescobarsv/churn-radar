@@ -68,6 +68,52 @@ describe("email policy", () => {
     expect(email("Hi", "see https://evil.test")).toContain("email_link_unknown_host");
   });
 
+  it.each([
+    "Log in at evil-billing.test/renew to keep your account.",
+    "Log in at EVIL-BILLING.TEST to keep your account.",
+    "Write to mailto:pay@evil.test today.",
+    "Write to pay@evil.test today.",
+    "See churnradar.example.evil.test for details.",
+    "See evilchurnradar.example for details.",
+    "See https://churnradar.example@evil.test/ for details.",
+    "Use ftp://evil.test/file for the export.",
+    "Open m\u00fcnchen-billing.test/pay now.",
+  ])("refuses a link that mail clients create from plain text: %s", (body) => {
+    expect(email(body)).toEqual(["email_link_unknown_host"]);
+  });
+
+  it.each([
+    "See churnradar.example/help or docs.churnradar.example.",
+    "Read it at https://churnradar.example.",
+    "Reply to this address or write to success@churnradar.example.",
+    "The usage.csv export and the report.pdf file work again, e.g. for v2.1 at 9 a.m.",
+    "It took 3.5 hours...then it was fixed. Thanks,Pat",
+  ])("accepts approved hosts and dotted text that is not a link: %s", (body) => {
+    expect(email(body)).toEqual([]);
+  });
+
+  it("accepts the recipient's own address in the text", () => {
+    expect(email("We have pat@customer.example on file.")).toEqual([]);
+  });
+
+  it.each([
+    "We are refunding your last invoice.",
+    "Your last invoice is refundable.",
+    "We will credit back your last three months.",
+    "We will credit your account for March.",
+    "We credited you for the outage.",
+    "We can issue a one-time service credit.",
+  ])("refuses other wording for a refund or a credit: %s", (body) => {
+    expect(email(body)).toEqual(["email_refund_promise"]);
+  });
+
+  it.each([
+    "You can update the credit card on file under Billing.",
+    "Your team deserves credit for the fast rollout.",
+  ])("accepts credit in another sense: %s", (body) => {
+    expect(email(body)).toEqual([]);
+  });
+
   it("refuses refund promises", () => {
     expect(email("We will happily refund you.")).toContain("email_refund_promise");
     expect(email("It is a money-back deal.")).toContain("email_refund_promise");
