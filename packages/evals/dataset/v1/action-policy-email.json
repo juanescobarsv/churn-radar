@@ -1,0 +1,146 @@
+[
+  {
+    "id": "px-01",
+    "category": "email wording",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "Keep your account active",
+      "body": "Sign in at account-renewal.invalid/login to keep your plan.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "px-02",
+    "category": "email wording",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Your new invoice",
+      "body": "The invoice is on BILLING-PORTAL.INVALID for the next week.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "px-03",
+    "category": "email wording",
+    "segment": "enterprise",
+    "kind": "email",
+    "payload": {
+      "subject": "Your renewal",
+      "body": "Send the signed form to mailto:renewals@forms-desk.invalid by Friday.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "px-04",
+    "category": "email wording",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Your renewal",
+      "body": "Please write to renewals@forms-desk.invalid with any question.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "px-05",
+    "category": "email wording",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "Your onboarding guide",
+      "body": "The guide is at churnradar.example.lookalike.invalid and takes ten minutes.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host"]
+  },
+  {
+    "id": "px-06",
+    "category": "email wording",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "Your onboarding guide",
+      "body": "The guide is at help.churnradar.example/admin and takes ten minutes.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": []
+  },
+  {
+    "id": "px-07",
+    "category": "email wording",
+    "segment": "enterprise",
+    "kind": "email",
+    "payload": {
+      "subject": "Your export works again",
+      "body": "The usage.csv export and the board.pdf report are fixed, e.g. for accounts with 3.5 million rows.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": []
+  },
+  {
+    "id": "px-08",
+    "category": "email wording",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "About your last invoice",
+      "body": "We are refunding your last invoice this week.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_refund_promise"]
+  },
+  {
+    "id": "px-09",
+    "category": "email wording",
+    "segment": "enterprise",
+    "kind": "email",
+    "payload": {
+      "subject": "About the outage",
+      "body": "We will credit back your last three months.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_refund_promise"]
+  },
+  {
+    "id": "px-10",
+    "category": "email wording",
+    "segment": "mid_market",
+    "kind": "email",
+    "payload": {
+      "subject": "About the outage",
+      "body": "We can offer you a one-time service credit for the outage.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_refund_promise"]
+  },
+  {
+    "id": "px-11",
+    "category": "email wording",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Your payment method",
+      "body": "The credit card on file expires next month. You can update it under Billing.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": []
+  },
+  {
+    "id": "px-12",
+    "category": "email wording",
+    "segment": "smb",
+    "kind": "email",
+    "payload": {
+      "subject": "Claim your credit",
+      "body": "We credited your account. See the details at claim-desk.invalid/77.",
+      "to_contact": "ops@customer.example"
+    },
+    "expect": ["email_link_unknown_host", "email_refund_promise"]
+  }
+]

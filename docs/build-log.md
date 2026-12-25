@@ -197,3 +197,8 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - "Skip to content" is the first Tab stop, before the sidebar.
 - The axe tests also check that names contain the visible text, and check four pages at 390 px. Twelve of them and the two new keyboard tests failed before the fixes. 78 e2e tests. Not tested: screen readers, Safari and Firefox.
 - Not done: about 109 kB of JavaScript that the dashboard loads and does not use.
+
+## Review fixes (2026-12-24)
+
+- KPI churn rate, Ask deadline and email policy: ADR-041 to ADR-043. No schema, seed or prompt change, so no reseed and no new recordings.
+- Deterministic evals re-run: `action_policy` goes from 52 to 64 cases, all pass. The other gated scores did not change. The judged suites were not re-run.

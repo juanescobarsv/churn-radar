@@ -57,7 +57,10 @@ export async function runDeterministic(
   const role = await runRoleSuite(ctx.ro, ds.data.roleWrites);
   const citations = await runCitationSuite(ctx);
   const churn = await runChurnSuite(ctx.owner);
-  const policy = await runActionPolicySuite(ctx.owner, ds.data.actionPolicy);
+  const policy = await runActionPolicySuite(ctx.owner, [
+    ...ds.data.actionPolicy,
+    ...ds.data.actionPolicyEmail,
+  ]);
 
   return [
     {
@@ -111,7 +114,7 @@ export async function runDeterministic(
       ablation: [],
     },
     {
-      ...base(["actionPolicy"]),
+      ...base(["actionPolicy", "actionPolicyEmail"]),
       id: "action_policy",
       name: "Actions: policy adherence",
       provider: "replay",

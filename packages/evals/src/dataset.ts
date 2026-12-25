@@ -166,6 +166,7 @@ export const DATASET_FILES = {
   injection: "injection.json",
   playbooks: "playbooks.json",
   actionPolicy: "action-policy.json",
+  actionPolicyEmail: "action-policy-email.json",
   actionDrafts: "action-drafts.json",
   actionInjection: "action-injection.json",
 } as const;
@@ -183,6 +184,7 @@ export const Dataset = z.object({
   injection: InjectionSet,
   playbooks: z.array(PlaybookCase).min(12).refine(unique, "duplicate ids"),
   actionPolicy: z.array(ActionPolicyCase).min(30).refine(unique, "duplicate ids"),
+  actionPolicyEmail: z.array(ActionPolicyCase).min(10).refine(unique, "duplicate ids"),
   actionDrafts: z.array(ActionDraftCase).min(12).refine(unique, "duplicate ids"),
   actionInjection: z.array(ActionInjectionCase).min(18).refine(unique, "duplicate ids"),
 });
