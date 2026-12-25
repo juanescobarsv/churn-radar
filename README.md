@@ -191,11 +191,11 @@ Numbers come from real runs: `docs/evals.md` (all suites 2026-12-25, dataset v1)
 
 | Metric                                                     | Value                                                                                                                                                                      |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Coverage (lines, core packages)                            | shared 99.3%, db 97.3%, ai 89.7%, data 96.7% (2026-12-24)                                                                                                                  |
+| Coverage (lines, core packages)                            | shared 99.3%, db 97.3%, ai 90.0%, data 96.9% (2026-12-25)                                                                                                                  |
 | Deterministic evals in CI                                  | 6/6 suites pass                                                                                                                                                            |
 | Lighthouse (mobile profile, local production build of `/`) | Performance 100, Accessibility 100, Best Practices 100                                                                                                                     |
 | Accessibility (axe, WCAG 2 A/AA, 2.1 AA)                   | 0 serious or critical violations on 5 pages, light and dark, 4 of them also at 390 px                                                                                      |
-| Automated checks in CI                                     | 1,087 unit and integration tests (Vitest) and 79 Playwright end-to-end tests on a production build (run 2026-12-24), axe, deterministic evals (`.github/workflows/ci.yml`) |
+| Automated checks in CI                                     | 1,153 unit and integration tests (Vitest) and 79 Playwright end-to-end tests on a production build (run 2026-12-25), axe, deterministic evals (`.github/workflows/ci.yml`) |
 | p95 latency                                                | hybrid retrieval 16 ms (warm, local); replayed ask answer 101 ms; live claude-cli answer 21.5 s                                                                            |
 | Cost per request                                           | median $0.0270 API-equivalent per chat answer; actual spend $0 (subscription)                                                                                              |
 
