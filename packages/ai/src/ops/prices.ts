@@ -1,4 +1,4 @@
-import type { LlmUsage } from "../llm/types.js";
+import type { LlmRequest, LlmUsage } from "../llm/types.js";
 
 /** Date the table below was written. Prices drift; the cost is an estimate, actual spend is $0. */
 export const PRICE_TABLE_DATE = "2026-11-29";
@@ -34,4 +34,16 @@ export function estimateCostUsd(model: string, usage: LlmUsage): number {
       cacheRead * price.cacheRead) /
     1_000_000
   );
+}
+
+/**
+ * Cost to reserve before a call: the full output allowance plus the prompt at three characters per
+ * token, which overcounts English text. Whatever the provider adds to the prompt is not included.
+ */
+export function estimateRequestCostUsd(req: LlmRequest): number {
+  const chars = req.messages.reduce((n, m) => n + m.content.length, req.system.length);
+  return estimateCostUsd(req.tier === "fast" ? "haiku" : "sonnet", {
+    inputTokens: Math.ceil(chars / 3),
+    outputTokens: req.maxOutputTokens,
+  });
 }

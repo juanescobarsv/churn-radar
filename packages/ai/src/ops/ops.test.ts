@@ -5,7 +5,7 @@ import { createFakeProvider } from "../llm/providers/fake.js";
 import type { LlmProvider, LlmRequest } from "../llm/types.js";
 import { type AiCallRecord, createDbSink, withAccounting } from "./accounting.js";
 import type { BudgetGuard } from "./budget.js";
-import { PRICE_TABLE_DATE, estimateCostUsd } from "./prices.js";
+import { PRICE_TABLE_DATE, estimateCostUsd, estimateRequestCostUsd } from "./prices.js";
 
 const req: LlmRequest = {
   feature: "ask",
@@ -49,6 +49,18 @@ function spyTracer() {
   return { span, tracer };
 }
 
+describe("estimateRequestCostUsd", () => {
+  it("covers the full output allowance and grows with the prompt and the tier", () => {
+    expect(estimateRequestCostUsd(req)).toBeGreaterThan((req.maxOutputTokens * 5) / 1_000_000);
+    expect(estimateRequestCostUsd({ ...req, system: "x".repeat(9000) })).toBeGreaterThan(
+      estimateRequestCostUsd(req),
+    );
+    expect(estimateRequestCostUsd({ ...req, tier: "smart" })).toBeGreaterThan(
+      estimateRequestCostUsd(req),
+    );
+  });
+});
+
 describe("estimateCostUsd", () => {
   it("prices by family, 0 for unknown models, table is dated", () => {
     expect(PRICE_TABLE_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -59,7 +71,30 @@ describe("estimateCostUsd", () => {
   });
 });
 
+const reservation = { day: "today", bucket: "eval" as const, estCostUsd: 0.01 };
+
 describe("withAccounting", () => {
+  it("settles the reservation it was given, also when the call fails", async () => {
+    const settle = vi.fn(async () => undefined);
+    const deps = {
+      sink: { record: async () => undefined },
+      budget: { reserve: async () => reservation, settle },
+    };
+    await withAccounting(
+      liveStub(async () => ({ text: "x" })),
+      deps,
+    ).complete(req);
+    expect(settle).toHaveBeenLastCalledWith(reservation, expect.closeTo(0.0037, 6));
+    const failing = withAccounting(
+      liveStub(async () => {
+        throw new LlmError("cli_timeout", "slow");
+      }),
+      deps,
+    );
+    await expect(failing.complete(req)).rejects.toThrow();
+    expect(settle).toHaveBeenLastCalledWith(reservation, 0);
+  });
+
   it("records one row and one span without prompt text", async () => {
     const rows: AiCallRecord[] = [];
     const { span, tracer } = spyTracer();
@@ -128,7 +163,7 @@ describe("withAccounting", () => {
   });
 
   it("reserves budget before live calls only", async () => {
-    const reserve = vi.fn(async () => undefined);
+    const reserve = vi.fn(async () => reservation);
     const budget: BudgetGuard = { reserve };
     const sink = { record: async () => undefined };
     await withAccounting(
@@ -139,6 +174,7 @@ describe("withAccounting", () => {
       bucket: "eval",
       provider: "claude-cli",
       feature: "ask",
+      estCostUsd: estimateRequestCostUsd(req),
     });
     reserve.mockClear();
     await withAccounting(createFakeProvider(["x"]), { sink, budget }).complete(req);
