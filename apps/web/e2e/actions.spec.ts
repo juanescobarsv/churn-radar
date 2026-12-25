@@ -328,17 +328,21 @@ test("propose from a recorded account files agent drafts in the queue", async ({
     "UPDATE actions SET status = 'rejected' WHERE account_id = 1438 AND status IN ('proposed', 'approved')",
   );
   await page.goto("/accounts/1438");
+  const utcDay = () => new Date().toISOString().slice(0, 10);
+  const clickedOn = utcDay();
   await page.getByTestId("propose").click();
   const outcomes = page.getByTestId("propose-outcomes");
   await expect(outcomes).toBeVisible();
   await expect(outcomes.getByRole("listitem")).toHaveCount(3);
+  // The key holds the server's UTC day, which can turn between the click and the answer.
+  const days = [clickedOn, utcDay()].map((day) => `ui:${day}:%`);
   for (const item of await outcomes.getByRole("listitem").all()) {
     await expect(item).toContainText(/Filed for review|Already filed today/);
   }
 
   const rows = await row(
-    "SELECT id, kind, proposed_by FROM actions WHERE account_id = 1438 AND idempotency_key LIKE $1 ORDER BY id",
-    [`ui:${new Date().toISOString().slice(0, 10)}:%`],
+    "SELECT id, kind, proposed_by FROM actions WHERE account_id = 1438 AND idempotency_key LIKE ANY($1) ORDER BY id",
+    [days],
   );
   seeded.push(...rows.map((r) => r.id));
   expect(rows.map((r) => r.kind).sort()).toEqual(["alert", "discount", "email"]);

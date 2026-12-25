@@ -1,11 +1,13 @@
 import { NextRequest } from "next/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { proxy } from "@/proxy";
 import { resetEnvCache } from "@/server/env";
 import { DEMO_RATE_LIMIT, DEMO_READ_LIMIT } from "./policy";
 import { resetRateLimitMemory } from "./rate-limit";
 
 const T = 10_000;
+// The window is a clock minute: start just before one ends, and only the test moves the clock.
+const WINDOW_END = Date.parse("2026-12-24T12:01:00Z");
 
 function setMode(value: "0" | "1"): void {
   vi.stubEnv("PUBLIC_DEMO", value);
@@ -17,7 +19,12 @@ function req(method: string, path: string, headers: Record<string, string> = {})
   return new NextRequest(`http://localhost${path}`, { method, headers });
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ now: WINDOW_END - 100, toFake: ["Date"] });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   resetEnvCache();
   resetRateLimitMemory();
@@ -70,11 +77,13 @@ describe("proxy", () => {
       const over = await proxy(req("POST", "/api/ask", headers));
       expect(over.status).toBe(429);
       expect(await over.json()).toEqual({ error: "rate_limited" });
-      expect(Number(over.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+      expect(over.headers.get("retry-after")).toBe("1");
       const other = await proxy(
         req("POST", "/api/ask", { ...headers, "x-forwarded-for": "198.51.100.1" }),
       );
       expect(other.status).toBe(200);
+      vi.setSystemTime(WINDOW_END);
+      expect((await proxy(req("POST", "/api/ask", headers))).status).toBe(200);
     },
     T * 3,
   );
@@ -90,6 +99,8 @@ describe("proxy", () => {
       expect((await proxy(req("GET", "/tickets/1", headers))).status).toBe(429);
       const ask = await proxy(req("POST", "/api/ask", { ...headers, "content-length": "20" }));
       expect(ask.status).toBe(200);
+      vi.setSystemTime(WINDOW_END);
+      expect((await proxy(req("GET", "/tickets/1", headers))).status).toBe(200);
     },
     T * 3,
   );

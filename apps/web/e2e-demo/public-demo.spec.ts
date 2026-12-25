@@ -105,7 +105,8 @@ test("an oversize body is refused with 413", async ({ request }) => {
 test("the ask route is rate limited per IP", async ({ request }) => {
   const headers = { "x-forwarded-for": "203.0.113.77" };
   const statuses: number[] = [];
-  for (let i = 0; i < 25; i++) {
+  // 41 = 2 x 20 + 1: even if the minute turns once on the way, one window gets more than 20.
+  for (let i = 0; i < 41; i++) {
     const res = await request.post("/api/ask", { headers, data: { question: `q${i}` } });
     statuses.push(res.status());
   }
