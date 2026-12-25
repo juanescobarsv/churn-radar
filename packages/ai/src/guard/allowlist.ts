@@ -5,7 +5,11 @@ import { ANALYTICS_SCHEMA, ANALYTICS_VIEWS } from "@churn/db/views";
 
 export { ANALYTICS_SCHEMA, ANALYTICS_VIEWS };
 
-/** Aggregates, window functions and pure scalar functions. No schema-qualified calls, ever. */
+/**
+ * Aggregates, window functions and pure scalar functions. No schema-qualified calls, ever.
+ * Collecting aggregates (`array_agg`, `string_agg`) are left out: they put a whole join in one
+ * cell, which neither the row cap nor the cell cap can bound before it reaches this process.
+ */
 export const ALLOWED_FUNCTIONS = [
   // aggregates
   "count",
@@ -17,8 +21,6 @@ export const ALLOWED_FUNCTIONS = [
   "variance",
   "bool_and",
   "bool_or",
-  "array_agg",
-  "string_agg",
   "percentile_cont",
   "percentile_disc",
   // window
@@ -129,9 +131,8 @@ export const ALLOWED_KEYWORDS = [
 export const MAX_SQL_LENGTH = 4000;
 /** Hard cap on AST nesting, so a hostile query cannot exhaust the stack. */
 export const MAX_AST_DEPTH = 40;
-/** Budget for pieces joined by `concat`, `||` and `string_agg` across one statement (sql-guard). */
+/** Budget for pieces joined by `concat`, `||` and `overlay` across one statement (sql-guard). */
 export const MAX_STRING_PIECES = 16;
-export const STRING_AGG_WEIGHT = 8;
 /** The wrapper fetches one row more than the cap so the executor can report truncation. */
 export const OUTER_LIMIT = 201;
 

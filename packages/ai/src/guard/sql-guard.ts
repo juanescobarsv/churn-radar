@@ -18,7 +18,6 @@ import {
   MAX_SQL_LENGTH,
   MAX_STRING_PIECES,
   OUTER_LIMIT,
-  STRING_AGG_WEIGHT,
 } from "./allowlist.js";
 
 export const GUARD_CODES = [
@@ -204,6 +203,9 @@ function select(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number, nested: 
       const alias = asNode(node.alias, "CTE alias");
       only(alias, ["name"], "CTE alias");
       declareNames(node.columnNames, ctx);
+      if (stringPieces(node.bind) > 0) {
+        reject("string_growth", "string concatenation is not allowed in a recursive CTE");
+      }
       const visible = new Set(scope).add(str(alias.name, "CTE name"));
       select(node.bind, visible, ctx, d, true);
       select(node.in, visible, ctx, d, nested);
@@ -371,8 +373,7 @@ function expr(nodeIn: unknown, scope: Scope, ctx: Ctx, depth: number): void {
       for (const e of asArray(node.expressions, "list")) sub(e);
       return;
     case "array select":
-      only(node, ["type", "select"], "ARRAY(SELECT)");
-      select(node.select, scope, ctx, d, true);
+      reject("unsupported_node", "ARRAY(SELECT ...) is not allowed; return rows instead");
       return;
     case "extract":
       only(node, ["type", "field", "from"], "EXTRACT");
@@ -482,10 +483,10 @@ function strip(ast: unknown): string {
 }
 
 /**
- * Bounds string growth: nested `concat`, `||` and `string_agg` can build a cell far larger than
- * the executor's cap before it is applied. Every piece they join counts once across the whole
- * statement (`string_agg` counts STRING_AGG_WEIGHT, as it joins many rows), so doubling tricks
- * such as `concat(concat(a, a), concat(a, a))` nested a few levels deep are rejected.
+ * Bounds string growth: nested `concat`, `||` and `overlay` can build a cell far larger than the
+ * executor's cap before it is applied. Every piece they join counts once across the whole
+ * statement (`||` and `overlay` join two), so doubling tricks such as
+ * `concat(concat(a, a), concat(a, a))` nested a few levels deep are rejected.
  */
 function stringPieces(node: unknown, depth = 0): number {
   if (depth > MAX_AST_DEPTH * 4 || node === null || typeof node !== "object") return 0;
@@ -493,11 +494,9 @@ function stringPieces(node: unknown, depth = 0): number {
   const n = node as Node;
   let total = 0;
   if (n.type === "call" && isNode(n.function)) {
-    const fname = n.function.name;
-    if (fname === "concat") total += Array.isArray(n.args) ? n.args.length : 1;
-    else if (fname === "string_agg") total += STRING_AGG_WEIGHT;
-  } else if (n.type === "binary" && n.op === "||") {
-    total += 1;
+    if (n.function.name === "concat") total += Array.isArray(n.args) ? n.args.length : 1;
+  } else if ((n.type === "binary" && n.op === "||") || n.type === "overlay") {
+    total += 2;
   }
   for (const [k, v] of Object.entries(n)) {
     if (k !== "_location") total += stringPieces(v, depth + 1);
@@ -513,7 +512,7 @@ function validateStatements(statements: Statement[]): { statement: Statement; ct
   const ctx: Ctx = { relations: new Set(), declared: new Set(), qualified: new Set() };
   select(statement, new Set(), ctx, 0, false);
   if (stringPieces(statement) > MAX_STRING_PIECES) {
-    reject("string_growth", "too many concatenated strings (concat, ||, string_agg) in one query");
+    reject("string_growth", "too many concatenated strings (concat, ||, overlay) in one query");
   }
   for (const name of ctx.qualified) {
     if (!COLUMNS.has(name) && !ctx.declared.has(name) && !/^column\d+$/.test(name)) {

@@ -67,6 +67,18 @@ describe("runReadonly (fake pool)", () => {
     expect(f.released).toEqual([true]);
   });
 
+  it("stops waiting at its own deadline and destroys the connection", async () => {
+    const f = fakePool(() => []);
+    const client = await f.pool.connect();
+    const original = client.query;
+    client.query = (q) =>
+      typeof q !== "string" && q.text === "Q" ? new Promise(() => {}) : original(q);
+    const r = await runReadonly(f.pool, "Q", { timeoutMs: 20, deadlineMs: 40 });
+    expect(r).toMatchObject({ ok: false, verdict: "timeout" });
+    expect(f.released).toEqual([true]);
+    expect(f.log).not.toContain("ROLLBACK");
+  }, 5_000);
+
   it("returns an error verdict when no connection can be made", async () => {
     // Built at runtime: no credential-shaped literal in the repo.
     const url = ["postgres", "://", "user", ":", "pw", "@host/db"].join("");
