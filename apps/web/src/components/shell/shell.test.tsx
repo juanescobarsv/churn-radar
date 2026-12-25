@@ -87,6 +87,6 @@ describe("theme", () => {
     act(() => screen.getByTestId("theme-toggle").click());
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(localStorage.getItem(THEME_KEY)).toBe("light");
-    expect(screen.getByTestId("theme-toggle")).toHaveAccessibleName("Switch to dark theme");
+    expect(screen.getByTestId("theme-toggle")).toHaveAccessibleName("Theme: light, switch to dark");
   });
 });
