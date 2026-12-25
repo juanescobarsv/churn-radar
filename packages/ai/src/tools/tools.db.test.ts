@@ -152,6 +152,27 @@ describe("typed tools on the mini dataset (churn_ro)", () => {
     expect(short.ok && short.data.churnedAccounts).toBe(0);
   });
 
+  it("get_kpis leaves an account that joined and left inside the window out of the rate", async () => {
+    const before = await getKpis(ctx(), { window_days: 60 });
+    await owner.query(
+      `INSERT INTO accounts (id, name, segment, plan, industry, region, seats, mrr_cents, signup_date, churned_at, csm)
+       SELECT 900, 'Short stay', segment, plan, industry, region, seats, mrr_cents, '2025-02-01', '2025-03-01', csm
+       FROM accounts WHERE id = 1`,
+    );
+    const after = await getKpis(ctx(), { window_days: 60 });
+    await owner.query("DELETE FROM accounts WHERE id = 900");
+    if (!before.ok || !after.ok) throw new Error("get_kpis failed");
+    expect(before.data).toMatchObject({ churnedAccounts: 1, joinedAndChurnedAccounts: 0 });
+    expect(after.data).toMatchObject({
+      churnedAccounts: 1,
+      joinedAndChurnedAccounts: 1,
+      newAccounts: before.data.newAccounts + 1,
+      accountsAtStart: before.data.accountsAtStart,
+      logoChurnRate: before.data.logoChurnRate,
+    });
+    expect(after.data.logoChurnRate).toBe(1 / before.data.accountsAtStart);
+  });
+
   it("churn_by_segment", async () => {
     const r = await churnBySegment(ctx(), { window_days: 60 });
     if (!r.ok) throw new Error(r.message);

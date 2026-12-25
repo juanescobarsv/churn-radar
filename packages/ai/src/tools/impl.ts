@@ -68,7 +68,12 @@ const get_kpis: Impl<"get_kpis"> = async (args, ctx, rec) => {
     `WITH acc AS (
        SELECT count(*) FILTER (WHERE churned_at IS NULL)::int AS active_accounts,
               coalesce(sum(mrr_cents) FILTER (WHERE churned_at IS NULL), 0)::float8 AS mrr_cents,
-              count(*) FILTER (WHERE churned_at > $1::date - $2::int AND churned_at <= $1::date)::int AS churned,
+              count(*) FILTER (WHERE signup_date <= $1::date - $2::int
+                AND (churned_at IS NULL OR churned_at > $1::date - $2::int))::int AS at_start,
+              count(*) FILTER (WHERE signup_date <= $1::date - $2::int
+                AND churned_at > $1::date - $2::int AND churned_at <= $1::date)::int AS churned,
+              count(*) FILTER (WHERE signup_date > $1::date - $2::int
+                AND churned_at > $1::date - $2::int AND churned_at <= $1::date)::int AS joined_and_churned,
               count(*) FILTER (WHERE signup_date > $1::date - $2::int AND signup_date <= $1::date)::int AS new_accounts
        FROM analytics.accounts),
      sc AS (
@@ -82,10 +87,13 @@ const get_kpis: Impl<"get_kpis"> = async (args, ctx, rec) => {
   const row = r as Row;
   const active = num(row.active_accounts);
   const churned = num(row.churned);
-  const atStart = active + churned - num(row.new_accounts);
+  const atStart = num(row.at_start);
   return {
     definitions: {
       accountsAtStart: "accounts active when the window opened",
+      churnedAccounts: "accounts of accountsAtStart that left in the window",
+      joinedAndChurnedAccounts:
+        "accounts that joined and left inside the window; not in churnedAccounts or logoChurnRate",
       logoChurnRate: "churnedAccounts / accountsAtStart",
       mrrAtRiskCents: MRR_AT_RISK_DEFINITION,
     },
@@ -95,6 +103,7 @@ const get_kpis: Impl<"get_kpis"> = async (args, ctx, rec) => {
     mrrCents: num(row.mrr_cents),
     newAccounts: num(row.new_accounts),
     churnedAccounts: churned,
+    joinedAndChurnedAccounts: num(row.joined_and_churned),
     accountsAtStart: atStart,
     logoChurnRate: atStart > 0 ? churned / atStart : 0,
     highRiskAccounts: num(row.high_risk),

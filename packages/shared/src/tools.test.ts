@@ -87,6 +87,7 @@ describe("tool outputs", () => {
       mrrCents: 1000,
       newAccounts: 1,
       churnedAccounts: 1,
+      joinedAndChurnedAccounts: 0,
       accountsAtStart: 10,
       logoChurnRate: 0.1,
       highRiskAccounts: 2,

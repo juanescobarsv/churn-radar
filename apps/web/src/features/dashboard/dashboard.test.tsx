@@ -74,6 +74,7 @@ describe("DashboardView", () => {
         mrrCents: 300_000,
         newAccounts: 0,
         churnedAccounts: 0,
+        joinedAndChurnedAccounts: 0,
         accountsAtStart: 3,
         logoChurnRate: 0,
         highRiskAccounts: 2,

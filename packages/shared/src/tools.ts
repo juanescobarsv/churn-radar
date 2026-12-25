@@ -69,6 +69,7 @@ export const ToolOutputs = {
     mrrCents: cents,
     newAccounts: z.number(),
     churnedAccounts: z.number(),
+    joinedAndChurnedAccounts: z.number(),
     accountsAtStart: z.number(),
     logoChurnRate: z.number(),
     highRiskAccounts: z.number(),
