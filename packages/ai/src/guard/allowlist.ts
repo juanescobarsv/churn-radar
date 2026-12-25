@@ -129,6 +129,8 @@ export const ALLOWED_KEYWORDS = [
 
 /** Hard cap on the size of model-written SQL. */
 export const MAX_SQL_LENGTH = 4000;
+/** Postgres keeps this many bytes of an identifier and drops the rest. */
+export const MAX_IDENTIFIER_BYTES = 63;
 /** Hard cap on AST nesting, so a hostile query cannot exhaust the stack. */
 export const MAX_AST_DEPTH = 40;
 /** Budget for the pieces that can build a longer string across one statement (sql-guard). */
