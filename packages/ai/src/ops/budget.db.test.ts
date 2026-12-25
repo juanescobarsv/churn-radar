@@ -83,11 +83,12 @@ describe("postgres budget guard", () => {
     const { rows } = await pool.query<{ day: string }>(
       "UPDATE daily_budget SET day = day - 1 RETURNING day::text AS day",
     );
-    await guard.settle?.({ ...today, day: rows[0]!.day }, 0.35);
+    const day = rows[0]?.day ?? "";
+    await guard.settle?.({ ...today, day }, 0.35);
     const all = await pool.query(
       "SELECT day::text AS day, est_cost_usd::text AS cost FROM daily_budget",
     );
-    expect(all.rows).toEqual([{ day: rows[0]!.day, cost: "0.3500" }]);
+    expect(all.rows).toEqual([{ day, cost: "0.3500" }]);
   }, 30_000);
 
   it("refuses everything when a limit is zero", async () => {
