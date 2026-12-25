@@ -189,3 +189,11 @@ Follow-ups carried forward: (a) nested concat can build a 100 MB cell before the
 - SQL guard: `array_agg`, `string_agg` and `ARRAY(SELECT ...)` are no longer accepted, `||` and `overlay` count fully in the string budget, and a recursive CTE cannot concatenate. No recorded answer used any of them. The executor gives up one second after `statement_timeout` and destroys the connection.
 - Budget: the reserve holds an estimated cost and the settle corrects it on the day of the reservation.
 - `/api/ask` refuses cross-origin requests, as `/api/playbook` already did. Demo reads are limited and IPv6 clients are counted per /64. The local database listens on loopback only.
+
+## Accessibility fixes (2026-12-24)
+
+- Every `DataTable` scrolls inside a named region that takes focus. On a phone the wide tables on `/evals` could not be scrolled by keyboard in every browser.
+- The theme button showed "dark" but was named "Switch to light theme"; it is now "Theme: dark, switch to light".
+- "Skip to content" is the first Tab stop, before the sidebar.
+- The axe tests also check that names contain the visible text, and check four pages at 390 px. Twelve of them and the two new keyboard tests failed before the fixes. 78 e2e tests. Not tested: screen readers, Safari and Firefox.
+- Not done: about 109 kB of JavaScript that the dashboard loads and does not use.

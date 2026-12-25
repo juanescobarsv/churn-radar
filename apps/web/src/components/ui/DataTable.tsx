@@ -15,12 +15,14 @@ type DataTableProps<T> = {
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
-  caption?: string;
+  /** Names the table and the region it scrolls in. */
+  caption: string;
 };
 
 export function DataTable<T>({ columns, rows, rowKey, caption }: DataTableProps<T>) {
   return (
-    <div className="overflow-x-auto">
+    // Wide tables scroll inside this region, so it must be reachable by keyboard.
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full border-collapse text-base">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>

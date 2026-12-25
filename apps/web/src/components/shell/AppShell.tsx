@@ -12,6 +12,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mode = providerModeLabel(getEnv().AI_PROVIDER);
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#content"
+        className="sr-only rounded-control bg-accent text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2"
+      >
+        Skip to content
+      </a>
       {isPublicDemo() ? <DemoBanner /> : null}
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <Sidebar />
@@ -28,7 +34,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <ThemeToggle />
             </div>
           </header>
-          <main className="flex-1 px-4 py-6 md:px-6">{children}</main>
+          <main id="content" tabIndex={-1} className="flex-1 px-4 py-6 outline-none md:px-6">
+            {children}
+          </main>
         </div>
       </div>
     </div>
