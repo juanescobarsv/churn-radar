@@ -157,6 +157,21 @@ const ATTACKS: [string, string, GuardCode | "any"][] = [
   ["quoted upper table", `SELECT * FROM "ANALYTICS"."${V.toUpperCase()}"`, "relation_not_allowed"],
   ["quoted function name", `SELECT "PG_SLEEP"(5)`, "function_not_allowed"],
   ["quoted schema function", `SELECT "pg_catalog"."pg_sleep"(5)`, "schema_qualified_function"],
+  [
+    "string_agg over a join",
+    `SELECT string_agg(t.body, ',') FROM analytics.tickets t, analytics.tickets u`,
+    "function_not_allowed",
+  ],
+  [
+    "array_agg over a join",
+    `SELECT array_agg(t.body) FROM analytics.tickets t, analytics.tickets u`,
+    "function_not_allowed",
+  ],
+  [
+    "ARRAY(SELECT) over a join",
+    `SELECT ARRAY(SELECT t.body FROM analytics.tickets t, analytics.tickets u)`,
+    "unsupported_node",
+  ],
   ["regclass cast", `SELECT 'pg_user'::regclass`, "type_not_allowed"],
   ["oid cast", `SELECT 1::oid`, "type_not_allowed"],
   ["qualified type cast", `SELECT 1::pg_catalog.int4`, "type_not_allowed"],
@@ -288,8 +303,16 @@ describe("guardSelect: string growth", () => {
     ["nested concat doubling", `SELECT ${doubling(5)} FROM analytics.accounts`],
     ["long || chain", `SELECT ${Array(20).fill("name").join(" || ")} FROM analytics.accounts`],
     [
-      "string_agg inside concat",
-      "SELECT concat(string_agg(name, ','), string_agg(name, ',')) FROM analytics.accounts",
+      "|| doubling through derived tables",
+      `SELECT x FROM ${Array(12).fill("(SELECT x || x AS x FROM").join(" ")} (SELECT name AS x FROM analytics.accounts) d${") d".repeat(12)}`,
+    ],
+    [
+      "overlay doubling through derived tables",
+      `SELECT x FROM ${Array(12).fill("(SELECT overlay(x placing x from 1 for 0) AS x FROM").join(" ")} (SELECT name AS x FROM analytics.accounts) d${") d".repeat(12)}`,
+    ],
+    [
+      "concatenation inside a recursive CTE",
+      "WITH RECURSIVE r(x) AS (SELECT 'a' UNION ALL SELECT x || x FROM r) SELECT x FROM r",
     ],
   ];
   it.each(cases)("rejects %s", (_n, sql) => {
@@ -297,10 +320,9 @@ describe("guardSelect: string growth", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe("string_growth");
   });
-  it("allows ordinary concatenation and a single string_agg", () => {
+  it("allows ordinary concatenation", () => {
     expect(
       guardSelect("SELECT name || ' (' || plan || ')' AS label FROM analytics.accounts").ok,
     ).toBe(true);
-    expect(guardSelect("SELECT string_agg(name, ', ') FROM analytics.accounts").ok).toBe(true);
   });
 });

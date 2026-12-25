@@ -17,7 +17,10 @@ export interface ReadonlyPoolLike {
 }
 
 export interface RunOptions {
+  /** Server side `statement_timeout`. */
   timeoutMs?: number;
+  /** Client side limit for the whole run, default `timeoutMs + DEADLINE_GRACE_MS`. */
+  deadlineMs?: number;
   rowCap?: number;
 }
 
@@ -37,9 +40,13 @@ export const EXPECTED_ROLE = "churn_ro";
 
 export const DEFAULT_TIMEOUT_MS = 2000;
 export const DEFAULT_ROW_CAP = 200;
+/** Time allowed on top of `timeoutMs` for the round trips and for reading the result. */
+export const DEADLINE_GRACE_MS = 1000;
 
 const SQLSTATE_QUERY_CANCELED = "57014"; // statement_timeout (and lock_timeout is 55P03)
 const SQLSTATE_INSUFFICIENT_PRIVILEGE = "42501";
+
+class DeadlineError extends Error {}
 
 function sqlState(e: unknown): string | undefined {
   return typeof e === "object" && e !== null && "code" in e
@@ -48,6 +55,7 @@ function sqlState(e: unknown): string | undefined {
 }
 
 function classify(e: unknown): "timeout" | "permission_denied" | "error" {
+  if (e instanceof DeadlineError) return "timeout";
   const code = sqlState(e);
   if (code === SQLSTATE_QUERY_CANCELED || code === "55P03") return "timeout";
   if (code === SQLSTATE_INSUFFICIENT_PRIVILEGE) return "permission_denied";
@@ -138,14 +146,24 @@ export async function runReadonly(
   } catch (e) {
     return { ok: false, verdict: "error", message: messageOf(e, "error"), durationMs: elapsed() };
   }
+  // `statement_timeout` does not cover a result that is still being read, so the client has its own
+  // limit. Destroying the connection is what stops the transfer.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, rejectLate) => {
+    timer = setTimeout(
+      () => rejectLate(new DeadlineError("deadline")),
+      options.deadlineMs ?? timeoutMs + DEADLINE_GRACE_MS,
+    );
+  });
+  const send = (q: string | QueryConfigLike) => Promise.race([client.query(q), deadline]);
   let destroy = false;
   try {
-    await client.query("BEGIN TRANSACTION READ ONLY");
+    await send("BEGIN TRANSACTION READ ONLY");
     // SET cannot take parameters; the value is a validated integer.
-    await client.query(`SET LOCAL statement_timeout = ${timeoutMs}`);
-    const who = await client.query("SELECT current_user AS u");
+    await send(`SET LOCAL statement_timeout = ${timeoutMs}`);
+    const who = await send("SELECT current_user AS u");
     if ((who.rows[0] as { u?: unknown } | undefined)?.u !== EXPECTED_ROLE) {
-      await client.query("ROLLBACK");
+      await send("ROLLBACK");
       return {
         ok: false,
         verdict: "error",
@@ -154,19 +172,23 @@ export async function runReadonly(
       };
     }
     // Extended protocol: the server refuses multi-statement text outright.
-    const res = await client.query({ text, values: values ?? [], queryMode: "extended" });
-    await client.query("ROLLBACK");
+    const res = await send({ text, values: values ?? [], queryMode: "extended" });
+    await send("ROLLBACK");
     const { rows, truncated } = bound(res.rows as Record<string, unknown>[], rowCap);
     return { ok: true, rows, truncated, durationMs: elapsed() };
   } catch (e) {
-    try {
-      await client.query("ROLLBACK");
-    } catch {
-      destroy = true; // the connection state is unknown: do not return it to the pool
+    destroy = e instanceof DeadlineError;
+    if (!destroy) {
+      try {
+        await send("ROLLBACK");
+      } catch {
+        destroy = true; // the connection state is unknown: do not return it to the pool
+      }
     }
     const verdict = classify(e);
     return { ok: false, verdict, message: messageOf(e, verdict), durationMs: elapsed() };
   } finally {
+    clearTimeout(timer);
     client.release(destroy);
   }
 }

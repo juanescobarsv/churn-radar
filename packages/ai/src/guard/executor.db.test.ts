@@ -62,6 +62,15 @@ describe("runReadonly on the churn_ro pool", () => {
     expect(r).toMatchObject({ ok: false, verdict: "timeout" });
   }, 20_000);
 
+  it("ends a result that streams past the deadline and leaves the pool usable", async () => {
+    // The server finishes within its own limit here; the client is what has to give up.
+    const slow = "SELECT repeat('x', 1000000) AS x FROM generate_series(1, 2000)";
+    const r = await runReadonly(ro, slow, { timeoutMs: 60_000, deadlineMs: 50 });
+    expect(r).toMatchObject({ ok: false, verdict: "timeout" });
+    expect(r.durationMs).toBeLessThan(2_000);
+    expect(await runReadonly(ro, "SELECT 1 AS a")).toMatchObject({ ok: true, rows: [{ a: 1 }] });
+  }, 20_000);
+
   it("maps a permission error to permission_denied", async () => {
     const r = await runReadonly(ro, "SELECT * FROM public.tickets");
     expect(r).toMatchObject({ ok: false, verdict: "permission_denied" });
