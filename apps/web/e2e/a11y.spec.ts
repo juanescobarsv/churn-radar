@@ -113,6 +113,9 @@ test("the dashboard to account to playbook flow works by keyboard alone", async 
 
 test("the first Tab stop skips the sidebar", async ({ page }) => {
   await page.goto("/evals");
+  // The page streams in behind a loading skeleton that has no tab stop. Wait for the element the
+  // last Tab must reach, or that Tab leaves the document.
+  await expect(page.getByRole("region", { name: "Ablation" })).toBeVisible();
   const skip = page.getByRole("link", { name: "Skip to content" });
   await page.keyboard.press("Tab");
   await expect(skip).toBeFocused();
