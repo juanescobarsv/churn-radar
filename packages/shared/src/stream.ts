@@ -13,6 +13,7 @@ export const STREAM_ERROR_CODES = [
   "api_error",
   "live_disabled_in_ci",
   "aborted",
+  "timeout",
   "internal_error",
 ] as const;
 export type StreamErrorCode = (typeof STREAM_ERROR_CODES)[number];
