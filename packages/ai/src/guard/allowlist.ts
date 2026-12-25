@@ -131,69 +131,68 @@ export const ALLOWED_KEYWORDS = [
 export const MAX_SQL_LENGTH = 4000;
 /** Hard cap on AST nesting, so a hostile query cannot exhaust the stack. */
 export const MAX_AST_DEPTH = 40;
-/** Budget for pieces joined by `concat`, `||` and `overlay` across one statement (sql-guard). */
+/** Budget for the pieces that can build a longer string across one statement (sql-guard). */
 export const MAX_STRING_PIECES = 16;
 /** The wrapper fetches one row more than the cap so the executor can report truncation. */
 export const OUTER_LIMIT = 201;
 
 /**
- * Columns of the analytics views (migrations 0001 and 0002; a database test checks this list equals the real view columns). A *qualified* reference `x.name` is only allowed when `name` is
- * here or is declared in the query itself (alias, CTE or derived column), because Postgres reads
- * `x.fn` as the function call `fn(x)` (attribute notation) and that would bypass the function
- * allowlist. Extend this list when a view gains columns.
+ * Columns of each analytics view (a database test checks this against the real views). Postgres
+ * reads `x.fn` as the function call `fn(x)` when `x` has no column `fn` (attribute notation), so
+ * the guard only accepts `x.name` when `name` is a column of the relation `x` stands for. Extend
+ * this map when a view gains columns.
  */
-export const ANALYTICS_COLUMNS = [
-  // accounts
-  "id",
-  "name",
-  "segment",
-  "plan",
-  "industry",
-  "region",
-  "seats",
-  "mrr_cents",
-  "signup_date",
-  "churned_at",
-  "csm",
-  // tickets
-  "account_id",
-  "created_at",
-  "channel",
-  "priority",
-  "status",
-  "subject",
-  "body",
-  "tsv",
-  "embedding",
-  // usage_weekly
-  "week_start",
-  "active_users",
-  "sessions",
-  "key_actions",
-  "exports",
-  // payments
-  "due_date",
-  "amount_cents",
-  "attempts",
-  // account_scores (migration 0002)
-  "model_version_id",
-  "snapshot_date",
-  "p_churn",
-  "risk_band",
-  "contributions",
-  "expected_loss_cents",
-  // mrr_monthly
-  "month",
-  "new_mrr_cents",
-  "expansion_mrr_cents",
-  "contraction_mrr_cents",
-  "churned_mrr_cents",
-  "accounts",
-  // churn_monthly
-  "accounts_at_start",
-  "churned",
-  "churn_rate",
-] as const;
+export const VIEW_COLUMNS: Record<(typeof ANALYTICS_VIEWS)[number], readonly string[]> = {
+  accounts: [
+    "id",
+    "name",
+    "segment",
+    "plan",
+    "industry",
+    "region",
+    "seats",
+    "mrr_cents",
+    "signup_date",
+    "churned_at",
+    "csm",
+  ],
+  tickets: [
+    "id",
+    "account_id",
+    "created_at",
+    "channel",
+    "priority",
+    "status",
+    "subject",
+    "body",
+    "tsv",
+    "embedding",
+  ],
+  usage_weekly: ["account_id", "week_start", "active_users", "sessions", "key_actions", "exports"],
+  payments: ["id", "account_id", "due_date", "amount_cents", "status", "attempts"],
+  account_scores: [
+    "account_id",
+    "model_version_id",
+    "snapshot_date",
+    "p_churn",
+    "risk_band",
+    "contributions",
+    "mrr_cents",
+    "expected_loss_cents",
+  ],
+  mrr_monthly: [
+    "month",
+    "segment",
+    "plan",
+    "mrr_cents",
+    "new_mrr_cents",
+    "expansion_mrr_cents",
+    "contraction_mrr_cents",
+    "churned_mrr_cents",
+    "accounts",
+  ],
+  churn_monthly: ["month", "segment", "plan", "accounts_at_start", "churned", "churn_rate"],
+};
 
 /** Bare identifiers that Postgres evaluates as session-info functions or keywords. */
 export const BLOCKED_REF_NAMES = [
