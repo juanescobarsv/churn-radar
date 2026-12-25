@@ -226,6 +226,8 @@ describe("typed tools on the mini dataset (churn_ro)", () => {
     expect(r.data.usage[0]?.weekStart).toBe("2025-02-17");
     expect(r.data.payments).toHaveLength(2);
     expect(r.data.ticketCount).toBe(3);
+    // The profile, 3 usage weeks, 2 payments and 3 tickets.
+    expect(r.meta.rowCount).toBe(9);
     for (const t of r.data.recentTickets) expect(t.text).toMatch(/^<<<UNTRUSTED kind=ticket id=T-/);
     const missing = await accountDetail(ctx(), { account_id: 999 });
     expect(missing).toMatchObject({ ok: false, verdict: "error", code: "not_found" });

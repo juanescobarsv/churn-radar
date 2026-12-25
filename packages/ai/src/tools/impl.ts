@@ -43,7 +43,7 @@ export class Recorder {
         r.message,
       );
     }
-    this.rowCount = r.rows.length;
+    this.rowCount += r.rows.length;
     this.truncated ||= r.truncated;
     return r.rows;
   }

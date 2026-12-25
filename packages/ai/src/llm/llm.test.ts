@@ -201,6 +201,9 @@ describe("completeStructured", () => {
   it("extracts the first JSON object from surrounding text", T, async () => {
     expect(extractFirstJsonObject('noise {"a":"}"} {"b":2}')).toBe('{"a":"}"}');
     expect(extractFirstJsonObject("none")).toBeNull();
+    // Stray braces are skipped, but only so many: each one costs a scan of the whole reply.
+    expect(extractFirstJsonObject(`${"{".repeat(100)} {"a":1}`)).toBe('{"a":1}');
+    expect(extractFirstJsonObject(`${"{".repeat(300)} {"a":1}`)).toBeNull();
     const p = createFakeProvider(['Sure!\n```json\n{"n": 4}\n```']);
     const { data } = await completeStructured(p, req(), objSchema);
     expect(data).toEqual({ n: 4 });

@@ -79,6 +79,36 @@ describe("runReadonly (fake pool)", () => {
     expect(f.log).not.toContain("ROLLBACK");
   }, 5_000);
 
+  it("stops waiting for a connection and returns a late one to the pool", async () => {
+    const f = fakePool(() => []);
+    const client = await f.pool.connect();
+    let arrive: (c: PoolClientLike) => void = () => undefined;
+    const pool = { connect: () => new Promise<PoolClientLike>((done) => (arrive = done)) };
+    const r = await runReadonly(pool, "Q", { connectTimeoutMs: 20 });
+    expect(r).toMatchObject({ ok: false, verdict: "timeout" });
+    arrive(client);
+    await new Promise((done) => setTimeout(done, 0));
+    expect(f.released).toEqual([undefined]);
+    expect(f.log).toEqual([]);
+  }, 2_000);
+
+  it("cuts an oversized JSON cell and keeps its row", async () => {
+    const big = Array.from({ length: 100_000 }, (_, i) => i);
+    const f = fakePool((t) => (t === "Q" ? [{ id: 1, big }] : []));
+    const r = await runReadonly(f.pool, "Q");
+    expect(r).toMatchObject({ ok: true, truncated: true, rows: [{ id: 1 }] });
+    if (r.ok) expect(String(r.rows[0]?.big).length).toBeLessThan(2_100);
+  });
+
+  it("counts the result budget in bytes", async () => {
+    const rows = Array.from({ length: 100 }, () => ({ s: "\u4E2D".repeat(1_500) }));
+    const f = fakePool((t) => (t === "Q" ? rows : []));
+    const r = await runReadonly(f.pool, "Q");
+    if (!r.ok) throw new Error(r.message);
+    expect(Buffer.byteLength(JSON.stringify(r.rows))).toBeLessThanOrEqual(257 * 1024);
+    expect(r.truncated).toBe(true);
+  });
+
   it("returns an error verdict when no connection can be made", async () => {
     // Built at runtime: no credential-shaped literal in the repo.
     const url = ["postgres", "://", "user", ":", "pw", "@host/db"].join("");

@@ -21,6 +21,8 @@ export interface RunOptions {
   timeoutMs?: number;
   /** Client side limit for the whole run, default `timeoutMs + DEADLINE_GRACE_MS`. */
   deadlineMs?: number;
+  /** Longest wait for a connection, default `CONNECT_TIMEOUT_MS`. */
+  connectTimeoutMs?: number;
   rowCap?: number;
 }
 
@@ -42,6 +44,8 @@ export const DEFAULT_TIMEOUT_MS = 2000;
 export const DEFAULT_ROW_CAP = 200;
 /** Time allowed on top of `timeoutMs` for the round trips and for reading the result. */
 export const DEADLINE_GRACE_MS = 1000;
+/** Separate from the query deadline: a database that is waking up may take a few seconds. */
+export const CONNECT_TIMEOUT_MS = 10_000;
 
 const SQLSTATE_QUERY_CANCELED = "57014"; // statement_timeout (and lock_timeout is 55P03)
 const SQLSTATE_INSUFFICIENT_PRIVILEGE = "42501";
@@ -89,6 +93,22 @@ function messageOf(e: unknown, verdict: "timeout" | "permission_denied" | "error
     : `the query failed${code ? ` (SQLSTATE ${code})` : ""}`;
 }
 
+/** Cuts a text or JSON cell that is over the cap; anything else is returned as it is. */
+function boundCell(v: unknown): unknown {
+  let text: string | undefined;
+  if (typeof v === "string") text = v;
+  else if (typeof v === "object" && v !== null && !(v instanceof Date)) {
+    try {
+      text = JSON.stringify(v);
+    } catch {
+      return v; // the row check below treats it as over budget
+    }
+  }
+  return text !== undefined && text.length > MAX_CELL_CHARS
+    ? `${text.slice(0, MAX_CELL_CHARS)}...`
+    : v;
+}
+
 /** Truncates oversized cells and stops at the byte budget. */
 function bound(rows: Record<string, unknown>[], rowCap: number) {
   const out: Record<string, unknown>[] = [];
@@ -97,16 +117,12 @@ function bound(rows: Record<string, unknown>[], rowCap: number) {
   for (const row of rows.slice(0, rowCap)) {
     const copy: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(row)) {
-      if (typeof v === "string" && v.length > MAX_CELL_CHARS) {
-        copy[k] = `${v.slice(0, MAX_CELL_CHARS)}...`;
-        truncated = true;
-      } else {
-        copy[k] = v;
-      }
+      copy[k] = boundCell(v);
+      if (copy[k] !== v) truncated = true;
     }
     let size: number;
     try {
-      size = JSON.stringify(copy).length;
+      size = Buffer.byteLength(JSON.stringify(copy));
     } catch {
       size = MAX_RESULT_BYTES; // not serializable (for example a BigInt): treat as over budget
     }
@@ -118,6 +134,26 @@ function bound(rows: Record<string, unknown>[], rowCap: number) {
     out.push(copy);
   }
   return { rows: out, truncated };
+}
+
+/** `pool.connect()` with a limit. A connection that arrives too late goes back to the pool. */
+async function connect(pool: ReadonlyPoolLike, timeoutMs: number): Promise<PoolClientLike> {
+  const pending = pool.connect();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, rejectLate) => {
+    timer = setTimeout(() => {
+      pending.then(
+        (c) => c.release(),
+        () => undefined,
+      );
+      rejectLate(new DeadlineError("connect"));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([pending, late]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -142,9 +178,10 @@ export async function runReadonly(
   const elapsed = () => Math.round(performance.now() - started);
   let client: PoolClientLike;
   try {
-    client = await pool.connect();
+    client = await connect(pool, options.connectTimeoutMs ?? CONNECT_TIMEOUT_MS);
   } catch (e) {
-    return { ok: false, verdict: "error", message: messageOf(e, "error"), durationMs: elapsed() };
+    const verdict = e instanceof DeadlineError ? "timeout" : "error";
+    return { ok: false, verdict, message: messageOf(e, verdict), durationMs: elapsed() };
   }
   // `statement_timeout` does not cover a result that is still being read, so the client has its own
   // limit. Destroying the connection is what stops the transfer.
