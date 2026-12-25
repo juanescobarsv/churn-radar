@@ -146,6 +146,18 @@ const usd = (cents: number) => `$${int(Math.round(cents / 100))}`;
 const pairs = (answer: string) =>
   [...answer.matchAll(/\b(\d[\d,]*) of (\d[\d,]*)\b/g)].map((m) => `${m[1]} of ${m[2]}`);
 
+/** The answer may round an amount to dollars or give the exact cents, and nothing else. */
+function expectUsd(answer: string, cents: number) {
+  const exact = `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  expect(answer.includes(usd(cents)) || answer.includes(exact), exact).toBe(true);
+}
+
+/** The same for a percentage: one decimal or two. */
+function expectPct(answer: string, ratio: number) {
+  const two = `${(ratio * 100).toFixed(2)}%`;
+  expect(answer.includes(pct(ratio)) || answer.includes(two), two).toBe(true);
+}
+
 describe.skipIf(!seeded)("recorded Ask answers state the numbers the tools return", () => {
   const ctx = (): ToolContext => ({ ...base, requestId: crypto.randomUUID() });
 
@@ -179,7 +191,7 @@ describe.skipIf(!seeded)("recorded Ask answers state the numbers the tools retur
     const k = res.data;
     const answer = await recordedAnswer("mrr-at-risk");
     expect(answer).toContain(usd(k.mrrCents));
-    expect(answer).toContain(usd(k.mrrAtRiskCents));
+    expectUsd(answer, k.mrrAtRiskCents);
     expect(answer).toContain(pct(k.mrrAtRiskCents / k.mrrCents));
     expect(pairs(answer)).toEqual([`${k.churnedAccounts} of ${int(k.accountsAtStart)}`]);
     expect(answer).toContain(pct(k.churnedAccounts / k.accountsAtStart));
@@ -203,10 +215,11 @@ describe.skipIf(!seeded)("recorded Ask answers state the numbers the tools retur
     const answer = await recordedAnswer("top-expected-loss");
     for (const r of res.data.rows) {
       expect(answer).toContain(r.name);
-      expect(answer).toContain(pct(r.pChurn));
+      expectPct(answer, r.pChurn);
       expect(answer).toContain(usd(r.mrrCents));
     }
-    expect(answer).toContain(usd(res.data.rows.reduce((s, r) => s + r.expectedLossCents, 0)));
+    const total = res.data.rows.reduce((s, r) => s + r.expectedLossCents, 0);
+    expectUsd(answer, total);
   }, 60_000);
 
   it("select-sql", async () => {

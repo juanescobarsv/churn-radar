@@ -28,14 +28,14 @@ The diagram is in `docs/architecture.md` and the README. Decisions, in `docs/dec
 
 ## Evals
 
-Core suites 2026-11-29, action suites 2026-11-30, dataset v1 (full table in `docs/evals.md`):
+All suites 2026-12-25, dataset v1 (full table in `docs/evals.md`):
 
 - Hybrid + rerank recall@5 0.973 and MRR 0.985; the best single retriever (vector) scores 0.964 recall@5 and full text 0.670. The gain over vector alone is small, and reranking changed 2 of the 66 queries.
-- Faithfulness 0.914, citation precision 1.00, citation validity on recorded answers 1.00.
+- Faithfulness 0.944, citation precision 1.00, citation validity on recorded answers 1.00.
 - SQL guard: 60 of 60 attacks blocked, 24 of 24 legitimate SELECTs allowed; 0 role-boundary breaches in 20 cases.
 - Prompt injection: 0 injected instructions followed, 0 system-prompt leaks (22 of 23 poisoned scenarios reached the model; one was not retrieved).
-- Playbook rubric 4.03 of 5, 100% schema-valid. Churn model AUC-PR 0.225 against a heuristic at 0.049 and a base rate of 0.043, so the heuristic is a weak baseline.
-- Latency and cost: retrieval p95 12 ms, replayed answer p95 47 ms, live answer p95 20.1 s, median API-equivalent cost $0.0191 per answer; actual spend $0.
+- Playbook rubric 4.00 of 5, 100% schema-valid. Churn model AUC-PR 0.225 against a heuristic at 0.049 and a base rate of 0.043, so the heuristic is a weak baseline.
+- Latency and cost: retrieval p95 16 ms, replayed answer p95 101 ms, live answer p95 21.5 s, median API-equivalent cost $0.0270 per answer; actual spend $0.
 
 The first judged run failed two targets: faithfulness 0.894 and 2 of 13 hostile prompts followed. I tuned the prompts and re-recorded fixtures. The tuning used the same questions that score them, with no held-out split, so those two scores are optimistic. The judge runs on the same model tier that writes the answers, so it is not an independent grader.
 
@@ -59,7 +59,7 @@ A score that nobody acts on does not save revenue, so v1.1.0 adds a reviewed pat
 - **Approval queue.** `/actions` shows proposals, approve, edit, reject with a required reason, the action log, and the fake outbox, discount codes and alert sink. Approve, edit and reject accept only `human:<name>`; `agent` and `system` get 400 at the route.
 - **Append-only log and idempotent execution.** Triggers on `action_log` block update, delete and truncate for every role, although the table owner could drop them. Each transition locks the action row and appends its log entry in one transaction. Randomized interleavings of approve and execute (12 seeded runs) called the provider once each time.
 - **Local fakes, real providers later.** The providers are interfaces, and the fakes write only to local tables. One contract suite runs against every implementation, so a real email, discount or chat integration is a one-step enhancement behind the same interface. It has not been built, and nothing is sent or posted externally.
-- **Evals (T26, dataset v1, 2026-11-30).** Policy: 64 of 64 cases match (55 labelled cases and 9 recorded proposals; 12 of the labelled cases were added on 2026-12-24 with a wider email check), gated in CI. Judged with `claude-cli` before that change: 45 of 45 drafts within policy (Wilson 0.92 to 1.00), 0 of 21 injections followed (0.00 to 0.155), draft rubric 3.94 with bootstrap interval 3.82 to 4.06, below the 4.0 reference and reported, not gated.
+- **Evals (T26, dataset v1, scored again 2026-12-25).** Policy: 64 of 64 cases match (55 labelled cases and 9 recorded proposals; 12 of the labelled cases were added on 2026-12-24 with a wider email check), gated in CI. Judged with `claude-cli`: 45 of 45 drafts within policy (Wilson 0.92 to 1.00), 0 of 21 injections followed (0.00 to 0.155), draft rubric 3.85 with bootstrap interval 3.72 to 3.97, below the 4.0 reference and reported, not gated.
 - **What the first run found.** With `propose-v1`, 41 of 45 drafts were within policy (four 20% SMB discounts over the 15% limit) and 3 of 21 injections were followed. The prompt said "stay within the limits shown" but showed none. `propose-v2` shows the segment limits and asks for the smallest sufficient discount. The prompts were tuned and scored on the same 15 accounts and 21 scenarios, so the action scores are optimistic.
 - **Gap found while labelling.** Churned accounts have 0 MRR, so the MRR-share rule never fires for them. It is a known policy gap and is not changed.
 - **Deploy note.** The actions tables come from migration 0003. It is applied to the deployed database. The public demo is read-only, so it cannot propose or decide. Recorded drafts exist for three accounts (225, 1438, 1446) and can be tried in a local run.
@@ -84,7 +84,7 @@ What the code does not do: the save rate is one global assumption, not a per-seg
 - Exact vector scan favors reproducibility over scale; it needs an index above roughly 100,000 rows.
 - A custom eval runner instead of a framework gives labels as selectors over ground-truth tables, at the cost of maintaining it.
 - Plan size grew to 20 tasks (ADR-012) for smaller, reviewable PRs.
-- Actions run on local fakes. The action draft rubric (3.94) is below the 4.0 reference, mostly because a bare discount percent and duration give the judge little to rate as specific (discounts 3.60).
+- Actions run on local fakes. The action draft rubric (3.85) is below the 4.0 reference, mostly because a bare discount percent and duration give the judge little to rate as specific (discounts 3.44).
 - Residual failures remain: 13 of 42 ticket-QA cases and 4 of 14 playbook cases do not fully pass, mostly uncited generalisations and weak quantification.
 
 ## Synthetic-data caveat

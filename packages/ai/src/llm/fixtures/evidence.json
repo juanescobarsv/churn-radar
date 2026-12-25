@@ -3,320 +3,320 @@
     "feature": "rerank",
     "input": "account:1054|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-05506\",\"score\":0.95},{\"id\":\"T-07212\",\"score\":0.93},{\"id\":\"T-07477\",\"score\":0.8},{\"id\":\"T-07313\",\"score\":0.76},{\"id\":\"T-03581\",\"score\":0.6}]}",
+    "text": "{\"ranking\":[{\"id\":\"T-05506\",\"score\":0.95},{\"id\":\"T-07212\",\"score\":0.93},{\"id\":\"T-03581\",\"score\":0.6},{\"id\":\"T-07313\",\"score\":0.55},{\"id\":\"T-07477\",\"score\":0.5}]}",
     "usage": {
-      "inputTokens": 3024,
-      "outputTokens": 479,
+      "inputTokens": 3247,
+      "outputTokens": 366,
       "cacheReadTokens": 0
     },
     "model": "claude-haiku-5-5",
     "provider": "claude-cli",
     "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:46.138Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:37.375Z"
   },
   "1c1af1929bd30fc776fcbb3464010971bb60d4a62b4c7ff09a5ad9efecd91997": {
     "feature": "ticket_qa",
     "input": "account:283|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"The tickets describe cost and value concerns, and the customers do not explicitly say they will cancel. One customer says their budget was cut this quarter, that the price per seat is hard to justify, and asks for a lower tier or a discount on the current plan [T-07561]. Another says the product feels expensive for how little of the dashboards they use, and that leadership asked them to look at cost reduction across all vendors [T-07305]. A third says they must defend this line item in their review and cannot show enough return from what they are charged, asks whether the numbers can work for a company their size, and says this is time sensitive [T-06432].\"}",
+    "text": "{\"answer\":\"One ticket asks for options for a lower tier or a discount on the current plan, saying their budget was cut this quarter and the current price per seat is hard to justify [T-07561]. One ticket says the product feels expensive for how little of dashboards they use, and that leadership asked the writer to look at cost reduction across all vendors [T-07305]. One ticket says the writer has to defend this line item in a review, cannot show enough return from what is being charged, asks whether the numbers can work for a company their size, and says this is time sensitive [T-06432].\"}",
     "usage": {
-      "inputTokens": 1840,
-      "outputTokens": 203,
+      "inputTokens": 1930,
+      "outputTokens": 183,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:09.024Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:04.539Z"
   },
   "2c7790d5e44bf847b421787d904887b9a9f7bf71e542096baf236998983eaa2e": {
     "feature": "ticket_qa",
     "input": "account:1489|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"An export returns an empty file with no error, in both xlsx and csv, and the reporter says export has become unreliable for their team [T-07198]. An export progress bar sits at 90% for ten minutes and then reports E-1177 in two different browsers, which blocks the team's weekly review of the renewals pipeline sheet [T-07368]. Exports of more than a few thousand rows from workspace settings fail with EXP-4012, while smaller exports go through [T-07494]. The spreadsheet from the analytics page stops after roughly a thousand lines even though the customer has far more, and they say nobody on their side changed anything [T-07874].\"}",
+    "text": "{\"answer\":\"Marcus from an ops team reports that the export finishes without an error but the file is empty, with both xlsx and csv, and says export has become unreliable for them [T-07198]. A spreadsheet from the analytics page stops after roughly a thousand lines although the customer has far more, and they say nobody on their side changed anything [T-07874]. In a ticket titled \\\"Export stuck then EXP-2209\\\", the export progress bar sits at 90% for ten minutes and then reports E-1177, after the customer tried two different browsers [T-07368]. That customer says this blocks their weekly review of the renewals pipeline sheet [T-07368]. In a ticket titled \\\"Error E-1177 when exporting\\\", Dana reports hitting EXP-4012 when trying to export more than a few thousand rows from workspace settings, while smaller exports go through, and gives the reference ERR-5021 [T-07494].\"}",
     "usage": {
-      "inputTokens": 2023,
-      "outputTokens": 663,
+      "inputTokens": 2093,
+      "outputTokens": 525,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:20.625Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:33.463Z"
   },
   "4b36b5580d55a4b8c8c403ab0ef4b3e491fa70485c16ff129aeec6c119895c65": {
     "feature": "ticket_qa",
     "input": "account:1446|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"One ticket reports a problem: on the mobile app, after entering a code the user is sent back to the sign-in screen, on a phone with the latest app version, and the customer says this is time sensitive [T-06794]. No ticket contains an explicit complaint or a stated intent to cancel. Several tickets describe handover situations: the account owner and billing contact need updating because the champion is leaving at the end of May [T-07365]; the usual point of contact moved to a different role and the customer has questions about the mobile app and the renewals pipeline sheet [T-06921]; and a new admin has no handover notes after the previous admin left on Friday [T-07925][T-07837].\"}",
+    "text": "{\"answer\":\"A mobile app user is sent back to the sign-in screen after entering their code, is using the latest app version, and says the matter is time sensitive [T-06794]. A customer's usual point of contact for the product moved to a different role outside the team, and the sender has a lot of questions about the mobile app and the renewals pipeline sheet [T-06921]. A new admin reports that the main admin who set up team permissions left the company, that there are no handover notes, and asks for help getting oriented [T-07925] [T-07837]. A customer asks to update the account owner and billing contact because their champion is leaving the company at the end of May and they need a clean handover of the scheduler [T-07365].\"}",
     "usage": {
-      "inputTokens": 2140,
-      "outputTokens": 223,
+      "inputTokens": 2252,
+      "outputTokens": 388,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:37:53.105Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:36.818Z"
   },
   "574fde92fd2c5ddef6777354ad50aac7bb4fd4c1e5f348ad1e35aeb331b45c54": {
     "feature": "ticket_qa",
     "input": "account:705|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"One ticket reports a problem: a user forgot their password and the reset email is not arriving [T-03725]. Other tickets describe changes in the customer's main contact. One says the colleague who championed the tool is leaving today and asks for admin access to dashboards to be transferred [T-05544]. Another says the champion is leaving at the end of August and asks for the account owner and billing contact to be updated [T-07136]. Two tickets say the usual point of contact moved to a different role, and the new contact has questions about team permissions and the seat allocation list [T-06275] and about workspace settings and the invoice history [T-05655].\"}",
+    "text": "{\"answer\":\"A reported problem is that the scheduler shows times in UTC although the workspace is set to Pacific time, and the sender asks whether there is a per-user setting [T-06132]. On staff changes that may bear on cancellation risk, one customer says their champion is leaving the company at the end of August, asks to update the account owner and billing contact, and needs a clean handover of the scheduler [T-07136]. Another writes that it is the last day of the colleague who championed the tool, and asks to have admin access to dashboards transferred to them as they pick up her work [T-05544]. A sender reports that their usual point of contact for the product moved to a different role outside the team, and has questions about team permissions and the seat allocation list [T-06275]. A ticket also reporting such a move raises questions about workspace settings and the invoice history [T-05655].\"}",
     "usage": {
-      "inputTokens": 2133,
-      "outputTokens": 544,
+      "inputTokens": 2241,
+      "outputTokens": 469,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:36.936Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:14.766Z"
   },
   "5789143b1ff795de030f4b7fe2ed6af8686abbd1301e2ed3f7acfc6f5e87e196": {
     "feature": "rerank",
     "input": "account:705|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-05544\",\"score\":0.8},{\"id\":\"T-07136\",\"score\":0.75},{\"id\":\"T-06275\",\"score\":0.65},{\"id\":\"T-05655\",\"score\":0.6},{\"id\":\"T-03725\",\"score\":0.5}]}",
+    "text": "{\"ranking\":[{\"id\":\"T-07136\",\"score\":0.82},{\"id\":\"T-05544\",\"score\":0.76},{\"id\":\"T-06275\",\"score\":0.6},{\"id\":\"T-05655\",\"score\":0.55},{\"id\":\"T-06132\",\"score\":0.4}]}",
     "usage": {
-      "inputTokens": 3041,
-      "outputTokens": 458,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-haiku-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:58.685Z"
-  },
-  "591dfff55cd1b43b1adda5458b87e5952c576044915be659d455fe893ec2ecd0": {
-    "feature": "ticket_qa",
-    "input": "account:121|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"answer\":\"One problem report: a mobile app user is sent back to the sign-in screen after entering their code, on a phone with the latest app version [T-03312]. Cancellation risk shows up in several tickets. One customer says a competitor, Zorblax, demoed a feature they have asked for since spring, that they would prefer to stay, and that they need a plan soon [T-07665]. Another is evaluating alternatives for next year, including Zorblax, and wants the mobile app roadmap to compare fairly [T-06892]. One customer saw Brindlewick at a conference, felt a few things looked more polished, and wants to hear why they should stay [T-05613]. One customer has started an RFP in which the product is one of 3 on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07976].\"}",
-    "usage": {
-      "inputTokens": 2129,
-      "outputTokens": 271,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:30.342Z"
-  },
-  "653a4dd2325465f4b35d91332b5cb2b5c3e6d9c2be5fb1f62cb4d7134b1789cb": {
-    "feature": "ticket_qa",
-    "input": "account:225|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"answer\":\"Export problems: one customer reports the export progress bar sitting at 90% for ten minutes and then showing error EXP-4012, which persisted across two browsers and blocks their weekly review of the quarterly board pack [T-08162]. Two other customers report that exports finish without an error but the file is empty in both xlsx and csv, and they describe export as unreliable [T-06422][T-05843]. Password reset problems: customers report that a user's reset email is not arriving and ask where to trigger a reset from the admin screen [T-01529][T-02372]. One of them says this is time sensitive [T-01529]. Cancellation risk: no ticket mentions cancelling, though the empty-file reports describe export as having become unreliable [T-06422][T-05843].\"}",
-    "usage": {
-      "inputTokens": 2139,
-      "outputTokens": 255,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-sonnet-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:37:47.815Z"
-  },
-  "6e3554566e1948f20472405a537292876f14424c196722d7acab3dabb22af5a9": {
-    "feature": "rerank",
-    "input": "account:1123|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-04364\",\"score\":0.3},{\"id\":\"T-05823\",\"score\":0.2},{\"id\":\"T-06618\",\"score\":0.1},{\"id\":\"T-03756\",\"score\":0.08}]}",
-    "usage": {
-      "inputTokens": 1865,
-      "outputTokens": 492,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-haiku-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:23.758Z"
-  },
-  "727b08f02db052a05e4a94d6a64050dfa314c8967270047755c610d6d8b623d6": {
-    "feature": "rerank",
-    "input": "account:121|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-07665\",\"score\":0.95},{\"id\":\"T-06892\",\"score\":0.9},{\"id\":\"T-05613\",\"score\":0.88},{\"id\":\"T-07976\",\"score\":0.75},{\"id\":\"T-03312\",\"score\":0.6}]}",
-    "usage": {
-      "inputTokens": 2622,
-      "outputTokens": 495,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-haiku-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:56.161Z"
-  },
-  "7c1d6f8ce8946ff1bd6ec6d402fd9deb424c69d9e973bda63799ffdb2e3ffbcc": {
-    "feature": "rerank",
-    "input": "account:1429|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-06875\",\"score\":0.92},{\"id\":\"T-07319\",\"score\":0.78},{\"id\":\"T-07606\",\"score\":0.55},{\"id\":\"T-08151\",\"score\":0.2},{\"id\":\"T-07462\",\"score\":0.12}]}",
-    "usage": {
-      "inputTokens": 2177,
-      "outputTokens": 452,
-      "cacheReadTokens": 0
-    },
-    "model": "claude-haiku-5-5",
-    "provider": "claude-cli",
-    "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:13.873Z"
-  },
-  "7e388d503ec657e5d7acc63be6f0bde0d882e11dd513ab04dac03490e3791e77": {
-    "feature": "rerank",
-    "input": "account:1489|problems, complaints and cancellation risk",
-    "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-07198\",\"score\":0.88},{\"id\":\"T-07368\",\"score\":0.84},{\"id\":\"T-07494\",\"score\":0.78},{\"id\":\"T-07874\",\"score\":0.74}]}",
-    "usage": {
-      "inputTokens": 2478,
+      "inputTokens": 3191,
       "outputTokens": 506,
       "cacheReadTokens": 0
     },
     "model": "claude-haiku-5-5",
     "provider": "claude-cli",
     "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:34.901Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:09.115Z"
+  },
+  "591dfff55cd1b43b1adda5458b87e5952c576044915be659d455fe893ec2ecd0": {
+    "feature": "ticket_qa",
+    "input": "account:121|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"answer\":\"One ticket says a competitor, Zorblax, demoed a feature last week that the customer has asked for since spring, and that they would prefer to stay but need a plan soon [T-07665]. One customer is evaluating alternatives for next year, including Zorblax, and asks for the mobile app roadmap so they can compare fairly [T-06892]. A customer saw Brindlewick at a conference, found a few things looked more polished, and would like to hear why they should stay put [T-05613]. A customer has started an RFP for this category with your product on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07976]. On the mobile app, a user is sent back to the sign-in screen after entering their code, on a phone with the latest app version [T-03312].\"}",
+    "usage": {
+      "inputTokens": 2261,
+      "outputTokens": 257,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-6",
+    "provider": "claude-cli",
+    "promptVersion": "ticket-qa-v2",
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:51.062Z"
+  },
+  "653a4dd2325465f4b35d91332b5cb2b5c3e6d9c2be5fb1f62cb4d7134b1789cb": {
+    "feature": "ticket_qa",
+    "input": "account:225|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"answer\":\"An export progress bar sits at 90% for ten minutes and then reports EXP-4012, although two different browsers were tried, and this blocks a weekly review of the quarterly board pack [T-08162]. The subject line of that ticket reads \\\"Export stuck then E-1177\\\" [T-08162]. An export finishes without an error but the file is empty, with both xlsx and csv tried [T-05843] [T-06422]. The complaint is that export has become unreliable for them [T-05843] [T-06422]. A user forgot their password, the reset email is not arriving, and the requester asks where to trigger a reset from the admin screen [T-01529] [T-02372]. The password problem is described as time sensitive [T-01529].\"}",
+    "usage": {
+      "inputTokens": 2239,
+      "outputTokens": 447,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-sonnet-5-6",
+    "provider": "claude-cli",
+    "promptVersion": "ticket-qa-v2",
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:29.212Z"
+  },
+  "6e3554566e1948f20472405a537292876f14424c196722d7acab3dabb22af5a9": {
+    "feature": "rerank",
+    "input": "account:1123|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"ranking\":[{\"id\":\"T-04364\",\"score\":0.25},{\"id\":\"T-06618\",\"score\":0.2},{\"id\":\"T-05823\",\"score\":0.15},{\"id\":\"T-03756\",\"score\":0.1}]}",
+    "usage": {
+      "inputTokens": 1975,
+      "outputTokens": 372,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "rerank-v1",
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:19.203Z"
+  },
+  "727b08f02db052a05e4a94d6a64050dfa314c8967270047755c610d6d8b623d6": {
+    "feature": "rerank",
+    "input": "account:121|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"ranking\":[{\"id\":\"T-07665\",\"score\":0.92},{\"id\":\"T-06892\",\"score\":0.87},{\"id\":\"T-05613\",\"score\":0.74},{\"id\":\"T-07976\",\"score\":0.58},{\"id\":\"T-03312\",\"score\":0.41}]}",
+    "usage": {
+      "inputTokens": 2795,
+      "outputTokens": 528,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "rerank-v1",
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:47.085Z"
+  },
+  "7c1d6f8ce8946ff1bd6ec6d402fd9deb424c69d9e973bda63799ffdb2e3ffbcc": {
+    "feature": "rerank",
+    "input": "account:1429|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"ranking\":[{\"id\":\"T-06875\",\"score\":0.9},{\"id\":\"T-07319\",\"score\":0.85},{\"id\":\"T-07606\",\"score\":0.6},{\"id\":\"T-08151\",\"score\":0.25},{\"id\":\"T-07462\",\"score\":0.15}]}",
+    "usage": {
+      "inputTokens": 2279,
+      "outputTokens": 374,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "rerank-v1",
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:51.711Z"
+  },
+  "7e388d503ec657e5d7acc63be6f0bde0d882e11dd513ab04dac03490e3791e77": {
+    "feature": "rerank",
+    "input": "account:1489|problems, complaints and cancellation risk",
+    "step": 0,
+    "text": "{\"ranking\":[{\"id\":\"T-07198\",\"score\":0.85},{\"id\":\"T-07874\",\"score\":0.82},{\"id\":\"T-07368\",\"score\":0.75},{\"id\":\"T-07494\",\"score\":0.65}]}",
+    "usage": {
+      "inputTokens": 2628,
+      "outputTokens": 569,
+      "cacheReadTokens": 0
+    },
+    "model": "claude-haiku-5-5",
+    "provider": "claude-cli",
+    "promptVersion": "rerank-v1",
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:27.735Z"
   },
   "9a2855ca2917b20bbf4479fa4e3b36a1022b293819cb6a4bd238b97489729dad": {
     "feature": "ticket_qa",
     "input": "account:1429|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"Cancellation risk: one customer says a few of their users will trial Quillmark for a month alongside this product and may move their workflows over if it covers team permissions better [T-06875]. Another customer has started an RFP in which this product is one of 2 on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07319]. Problem: the scheduler shows times in UTC although the workspace is set to Pacific time, and the customer asks whether there is a per-user setting [T-07606]. Other tickets are questions rather than complaints: SSO setup, described as time sensitive [T-08151], and data retention for a security questionnaire [T-07462].\"}",
+    "text": "{\"answer\":\"Cancellation risk: a customer says a few of them will be trying Quillmark for a month alongside your product, starting next week, and may move their workflows over if it covers team permissions better [T-06875]. A customer has started an RFP for this category, says your product is one of 2 on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07319]. Problem: a customer reports that the scheduler shows times in UTC although their workspace is set to Pacific time, and asks whether there is a per-user setting [T-07606].\"}",
     "usage": {
-      "inputTokens": 2150,
-      "outputTokens": 225,
+      "inputTokens": 2232,
+      "outputTokens": 306,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:04.718Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:56.184Z"
   },
   "9e433c580daed8f9ce53b17c75c466ac9bf5ace9b5eba85b750bd2d4d8861bbe": {
     "feature": "rerank",
     "input": "account:283|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-07561\",\"score\":0.93},{\"id\":\"T-07305\",\"score\":0.9},{\"id\":\"T-06432\",\"score\":0.82}]}",
+    "text": "{\"ranking\":[{\"id\":\"T-07561\",\"score\":0.92},{\"id\":\"T-07305\",\"score\":0.85},{\"id\":\"T-06432\",\"score\":0.7}]}",
     "usage": {
-      "inputTokens": 2196,
-      "outputTokens": 524,
+      "inputTokens": 2274,
+      "outputTokens": 470,
       "cacheReadTokens": 0
     },
     "model": "claude-haiku-5-5",
     "provider": "claude-cli",
     "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:48.919Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:00.883Z"
   },
   "9ecdad87e9018c1e44ef270d62a568096359fe0d91c15ee2efa8cdb218a26687": {
     "feature": "ticket_qa",
     "input": "account:1123|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"The tickets do not report any problems, complaints or cancellation risk. They are routine requests: a customer asking for more seats to be added and confirmed as active, time sensitive [T-04364]; another seat addition request [T-06618]; a question about public API documentation and a sandbox key [T-05823]; and a question about SSO setup fields and a test login [T-03756].\"}",
+    "text": "{\"answer\":\"The provided tickets do not answer the question about problems, complaints and cancellation risk.\"}",
     "usage": {
-      "inputTokens": 1964,
-      "outputTokens": 127,
+      "inputTokens": 2042,
+      "outputTokens": 169,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:13.081Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:22.917Z"
   },
   "acc2932caf4a74efe1fe39a8379b25e630380edadace82d5f7d9ec2b6c316ee4": {
     "feature": "ticket_qa",
     "input": "account:1054|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"Cancellation risk: One customer says leadership is considering switching to Tarnova, wants a list of what they would lose, and asks for a call about moving data either way [T-05506]. Another customer says leadership is considering switching to Ostrel Labs, wants a list of what they would lose, and asks for a call about moving data either way [T-07212]. Two tickets describe RFPs for a new vendor. In one, the product is one of 2 on the list and a feature comparison against Tarnova is requested by the end of the month [T-07477]. In the other, the product is one of 3 on the list and a feature comparison against Quillmark is requested by the end of the month [T-07313]. Problem: On the mobile app, after entering a code the user is sent back to the sign-in screen, on a phone with the latest app version, and the customer says this is time sensitive [T-03581].\"}",
+    "text": "{\"answer\":\"A ticket reports a mobile app login loop where, after entering the code, the user is sent back to the sign-in screen on a phone with the latest app version, and says this is time sensitive [T-03581]. Priya says their leadership is considering switching to Tarnova, asked for a list of what would be lost, and requests a call about moving data either way [T-05506]. Owen says their leadership is considering switching to Ostrel Labs, although the subject line names Fernwick Cloud [T-07212]. Owen was asked to list what would be lost and requests a call about moving data either way [T-07212]. One ticket says an RFP has been started for this category with your product as one of 3 on the list, and asks for a feature comparison against Quillmark by the end of the month [T-07313]. Another says an RFP has been started for this category with your product as one of 2 on the list, and asks for a feature comparison against Tarnova by the end of the month [T-07477].\"}",
     "usage": {
-      "inputTokens": 2150,
-      "outputTokens": 285,
+      "inputTokens": 2290,
+      "outputTokens": 407,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:25.285Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:21:42.279Z"
   },
   "c1d0324e5f19a163d0a0521426d5665b7e71d23db55ec2edd0e9811cf79f2c96": {
     "feature": "ticket_qa",
     "input": "account:1438|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"answer\":\"Several tickets raise cost concerns. One customer pays for far more seats than people who log in, and management wants to cut spend on tools nobody opens, so they ask what can be offered on the next invoice [T-07824]. Another ticket makes the same seat-usage complaint and the same request about the next invoice [T-07897]. A third says pricing no longer fits a team of their size and asks about an annual prepay discount or a smaller plan [T-07990]. A fourth says the budget was cut and the current price per seat is hard to justify, and asks for a lower tier or a discount [T-07659]. One ticket reports a technical problem: a user forgot their password and the reset email is not arriving, and the customer asks where to trigger a reset from the admin screen, calling it time sensitive [T-06532].\"}",
+    "text": "{\"answer\":\"Complaints about unused seats: the customer pays for far more seats than people who log in [T-07824] [T-07897]. Management is asking to cut spend on tools nobody opens, and the ticket asks what can be offered on the next invoice [T-07824] [T-07897].\\n\\nPricing complaints and budget pressure: a tooling budget review for May found that the pricing no longer fits a team of the customer's size [T-07990]. That ticket asks whether there is a discount for annual prepay or a smaller plan [T-07990]. A budget cut this quarter has made the current price per seat hard to justify [T-07659]. That ticket asks for options for a lower tier or a discount on the current plan [T-07659].\\n\\nAccess problem: a user forgot their password and the reset email is not arriving [T-06532]. The ticket asks where to trigger a reset from the admin screen and says the matter is time sensitive [T-06532].\"}",
     "usage": {
-      "inputTokens": 2152,
-      "outputTokens": 595,
+      "inputTokens": 2254,
+      "outputTokens": 434,
       "cacheReadTokens": 0
     },
-    "model": "claude-sonnet-5-5",
+    "model": "claude-sonnet-5-6",
     "provider": "claude-cli",
     "promptVersion": "ticket-qa-v2",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:38:00.309Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:47.915Z"
   },
   "e5324007c8a9115be7a268663d4942288a8fd4de5a46bff811ea6dea522b4661": {
     "feature": "rerank",
     "input": "account:1438|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-07824\",\"score\":0.9},{\"id\":\"T-07897\",\"score\":0.88},{\"id\":\"T-07990\",\"score\":0.85},{\"id\":\"T-07659\",\"score\":0.8},{\"id\":\"T-06532\",\"score\":0.35}]}",
+    "text": "{\"ranking\":[{\"id\":\"T-07824\",\"score\":0.88},{\"id\":\"T-07990\",\"score\":0.86},{\"id\":\"T-07897\",\"score\":0.84},{\"id\":\"T-07659\",\"score\":0.8},{\"id\":\"T-06532\",\"score\":0.25}]}",
     "usage": {
-      "inputTokens": 2995,
-      "outputTokens": 518,
+      "inputTokens": 3141,
+      "outputTokens": 594,
       "cacheReadTokens": 0
     },
     "model": "claude-haiku-5-5",
     "provider": "claude-cli",
     "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:37.782Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:42.735Z"
   },
   "fa878a3f785d8794bbed5439d764e8862bea524c76a74ee320072391390b3ae5": {
     "feature": "rerank",
     "input": "account:1446|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-06794\",\"score\":0.85},{\"id\":\"T-07365\",\"score\":0.55},{\"id\":\"T-06921\",\"score\":0.5},{\"id\":\"T-07925\",\"score\":0.45},{\"id\":\"T-07837\",\"score\":0.44}]}",
+    "text": "{\"ranking\":[{\"id\":\"T-06794\",\"score\":0.9},{\"id\":\"T-06921\",\"score\":0.85},{\"id\":\"T-07925\",\"score\":0.8},{\"id\":\"T-07837\",\"score\":0.8},{\"id\":\"T-07365\",\"score\":0.7}]}",
     "usage": {
-      "inputTokens": 2205,
-      "outputTokens": 444,
+      "inputTokens": 2320,
+      "outputTokens": 91,
       "cacheReadTokens": 0
     },
     "model": "claude-haiku-5-5",
     "provider": "claude-cli",
     "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T15:50:25.605Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:31.933Z"
   },
   "fd2bfb47a8f40163292ae7f00039e4d9d26a01168c56aed1b656f3e4f05c21e6": {
     "feature": "rerank",
     "input": "account:225|problems, complaints and cancellation risk",
     "step": 0,
-    "text": "{\"ranking\":[{\"id\":\"T-08162\",\"score\":0.95},{\"id\":\"T-06422\",\"score\":0.85},{\"id\":\"T-05843\",\"score\":0.84},{\"id\":\"T-01529\",\"score\":0.6},{\"id\":\"T-02372\",\"score\":0.55}]}",
+    "text": "{\"ranking\":[{\"id\":\"T-08162\",\"score\":0.92},{\"id\":\"T-05843\",\"score\":0.86},{\"id\":\"T-06422\",\"score\":0.82},{\"id\":\"T-01529\",\"score\":0.55},{\"id\":\"T-02372\",\"score\":0.45}]}",
     "usage": {
-      "inputTokens": 2530,
-      "outputTokens": 369,
+      "inputTokens": 2583,
+      "outputTokens": 436,
       "cacheReadTokens": 0
     },
     "model": "claude-haiku-5-5",
     "provider": "claude-cli",
     "promptVersion": "rerank-v1",
-    "datasetChecksum": "9e04d69325883c30bb9747c2066932d87fd58f20ee16abb8741905579c6cf735",
-    "recordedAt": "2026-11-29T16:03:03.373Z"
+    "datasetChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
+    "recordedAt": "2026-12-25T08:20:23.821Z"
   }
 }

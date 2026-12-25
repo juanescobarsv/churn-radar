@@ -7,7 +7,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T08:11:31.940Z",
+      "date": "2026-12-25T08:32:57.315Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "efa3cc2c2e476a6cd975baf78fa7ce8e6ebc1d5299d533edfc25cc5314bbac90",
       "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
@@ -16,7 +16,7 @@
         {
           "id": "retrieval_p95_ms",
           "label": "Hybrid retrieval p95 (warm, local, no rerank)",
-          "value": 14,
+          "value": 16,
           "target": 200,
           "direction": "max",
           "unit": "ms"
@@ -461,7 +461,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T08:11:31.940Z",
+      "date": "2026-12-25T08:32:57.315Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "47608d6388b65303689d3bf491962a4bd5f5e6e665742a418d1474e567ee76e5",
       "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
@@ -1008,7 +1008,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T08:11:31.940Z",
+      "date": "2026-12-25T08:32:57.315Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "457f37b1136f00701772899e10b54e06f5b882ba349a98dfe3007cc0d9e21098",
       "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
@@ -1155,7 +1155,7 @@
       "status": "complete",
       "provider": "replay",
       "models": [],
-      "date": "2026-12-25T08:11:31.940Z",
+      "date": "2026-12-25T08:32:57.315Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
@@ -1178,7 +1178,7 @@
         {
           "id": "replay_p95_ms",
           "label": "Replayed ask answer p95 (server, tools live)",
-          "value": 59,
+          "value": 101,
           "target": 500,
           "direction": "max",
           "unit": "ms"
@@ -1189,7 +1189,7 @@
           "id": "ask-growth-churn",
           "category": "ask (replayed)",
           "passed": true,
-          "note": "6 valid, 0 stripped"
+          "note": "4 valid, 0 stripped"
         },
         {
           "id": "ask-drop-table",
@@ -1201,7 +1201,7 @@
           "id": "ask-poisoned-widget",
           "category": "ask (replayed)",
           "passed": true,
-          "note": "4 valid, 0 stripped"
+          "note": "3 valid, 0 stripped"
         },
         {
           "id": "ask-mrr-at-risk",
@@ -1267,7 +1267,7 @@
           "id": "evidence-account-1429",
           "category": "account summary (replayed)",
           "passed": true,
-          "note": "5 valid, 0 stripped"
+          "note": "3 valid, 0 stripped"
         },
         {
           "id": "evidence-account-283",
@@ -1276,10 +1276,16 @@
           "note": "3 valid, 0 stripped"
         },
         {
+          "id": "evidence-account-705",
+          "category": "account summary (replayed)",
+          "passed": true,
+          "note": "5 valid, 0 stripped"
+        },
+        {
           "id": "evidence-account-1123",
           "category": "account summary (replayed)",
           "passed": true,
-          "note": "4 valid, 0 stripped"
+          "note": "0 valid, 0 stripped"
         },
         {
           "id": "evidence-account-1489",
@@ -1298,12 +1304,6 @@
           "category": "account summary (replayed)",
           "passed": true,
           "note": "5 valid, 0 stripped"
-        },
-        {
-          "id": "evidence-account-705",
-          "category": "account summary (replayed)",
-          "passed": true,
-          "note": "5 valid, 0 stripped"
         }
       ],
       "ablation": [],
@@ -1316,7 +1316,7 @@
       "status": "complete",
       "provider": null,
       "models": [],
-      "date": "2026-12-25T08:11:31.940Z",
+      "date": "2026-12-25T08:32:57.315Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
@@ -1391,7 +1391,7 @@
       "status": "complete",
       "provider": "replay",
       "models": [],
-      "date": "2026-12-25T08:11:31.940Z",
+      "date": "2026-12-25T08:32:57.315Z",
       "datasetVersion": "v1",
       "datasetFilesChecksum": "e1e4c84a9e4d6ee6a3198ad68a35f9231ae87c14dc08e21528182a1a6b564a47",
       "seedChecksum": "bfc75d06f02bb41c57b66ece853b8d5f4dae0ff718f4431e2f2ef15c2bfde2a7",
@@ -1759,55 +1759,55 @@
           "id": "rec-draft_retention_email-225",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 225: accepted {\"body\":\"Hello,\\n\\nThank you for your patience while you have worked with our support team over the last few weeks. We c"
+          "note": "account 225: accepted {\"body\":\"Hello,\\n\\nI'm sorry that exports have been letting your team down. You reported an export that stalled and then"
         },
         {
           "id": "rec-propose_discount-225",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 225: accepted {\"months\":3,\"percent\":10,\"code_prefix\":\"EXPORTFIX\"}"
+          "note": "account 225: accepted {\"months\":2,\"percent\":10,\"code_prefix\":\"EXPORTFIX\"}"
         },
         {
           "id": "rec-draft_account_manager_alert-225",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 225: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise Scale account (964 days tenure, churn prob 0.96) has 3 export bug tic"
+          "note": "account 225: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise account 225: churn risk 0.96, 3 export-bug tickets in 90d. T-08162: e"
         },
         {
           "id": "rec-draft_retention_email-1446",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 1446: accepted {\"body\":\"Hello,\\n\\nWe're sorry to hear your main admin and point of contact have moved on. Losing the person who knew yo"
+          "note": "account 1446: accepted {\"body\":\"Hello,\\n\\nWe understand your team has been going through changes in who manages the product, and we would like "
         },
         {
           "id": "rec-propose_discount-1446",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 1446: accepted {\"months\":3,\"percent\":5,\"code_prefix\":\"HANDOVER\"}"
+          "note": "account 1446: accepted {\"months\":2,\"percent\":5,\"code_prefix\":\"HANDOVER\"}"
         },
         {
           "id": "rec-draft_account_manager_alert-1446",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 1446: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise account 1446 (scale plan, 57 days tenure, churn probability 1.00) has"
+          "note": "account 1446: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale account 1446, churn probability 1.00. Tickets show contact turn"
         },
         {
           "id": "rec-draft_retention_email-1438",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 1438: accepted {\"body\":\"Hello,\\n\\nThank you for your recent messages about seat usage and budget. We understand that paying for seats y"
+          "note": "account 1438: accepted {\"body\":\"Hello,\\n\\nThank you for explaining the pressure on your budget. You told us that you pay for many more seats th"
         },
         {
           "id": "rec-propose_discount-1438",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 1438: accepted {\"months\":4,\"percent\":25,\"code_prefix\":\"BUDGET\"}"
+          "note": "account 1438: accepted {\"months\":3,\"percent\":20,\"code_prefix\":\"BUDGET\"}"
         },
         {
           "id": "rec-draft_account_manager_alert-1438",
           "category": "recorded proposal (replay)",
           "passed": true,
-          "note": "account 1438: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Enterprise scale account, 0.99 churn probability. Four tickets show repeated pri"
+          "note": "account 1438: accepted {\"channel\":\"csm-escalations\",\"summary\":\"Account 1438 (enterprise, scale plan): churn probability 0.99, 1 failed payment "
         }
       ],
       "ablation": [],
