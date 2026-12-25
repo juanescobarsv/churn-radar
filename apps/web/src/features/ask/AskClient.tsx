@@ -74,15 +74,18 @@ export function AskClient({
           return;
         }
         let requestId: string | null = null;
+        let ended = false;
         for await (const event of readNdjson(res.body, StreamEvent, {
           signal: controller.signal,
         })) {
           setState((s) => reduceAsk(s, event));
+          ended ||= event.type === "done" || event.type === "error";
           if (event.type !== "done") continue;
           if (event.queryLog) setLog(event.queryLog);
           else requestId = event.requestId;
         }
         if (controller.signal.aborted) return;
+        if (!ended) setFailure("The answer stopped before it was complete. Try again.");
         setPhase("finished");
         if (requestId) await loadLog(requestId, controller.signal);
       } catch (err) {

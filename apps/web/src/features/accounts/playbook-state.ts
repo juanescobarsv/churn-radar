@@ -4,7 +4,7 @@ import { z } from "zod";
 import { EvidenceTicket } from "./schema";
 
 export type PlaybookError = {
-  code: StreamErrorCode | "timeout" | "network";
+  code: StreamErrorCode | "network";
   message: string;
   curatedInputs: string[];
 };

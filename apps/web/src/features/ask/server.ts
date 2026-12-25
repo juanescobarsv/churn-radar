@@ -13,6 +13,12 @@ import type { QueryLogRow } from "./types";
 /** Whole-request deadline; the route's `maxDuration` is a little higher. */
 export const ASK_DEADLINE_MS = 55_000;
 
+export const ASK_TIMEOUT_EVENT: StreamEvent = {
+  type: "error",
+  code: "timeout",
+  message: "The answer took too long and was stopped. Try again or ask a narrower question.",
+};
+
 export const AskBody = z.object({
   question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),
 });
@@ -35,7 +41,11 @@ export async function askEvents(
   const abort = () => controller.abort();
   if (signal.aborted) abort();
   signal.addEventListener("abort", abort, { once: true });
-  const timer = setTimeout(abort, opts.deadlineMs ?? ASK_DEADLINE_MS);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    abort();
+  }, opts.deadlineMs ?? ASK_DEADLINE_MS);
   const cleanup = () => {
     clearTimeout(timer);
     signal.removeEventListener("abort", abort);
@@ -63,6 +73,11 @@ export async function askEvents(
   return (async function* () {
     try {
       for await (const e of events) {
+        // The abort at the deadline reaches the provider as a cancelled or failed call.
+        if (e.type === "error" && timedOut) {
+          yield ASK_TIMEOUT_EVENT;
+          continue;
+        }
         // Another serverless instance may answer `/api/ask/log`, and it would have no rows.
         yield e.type === "done" && isPublicDemo()
           ? { ...e, queryLog: getMemoryLog().rows(e.requestId) }

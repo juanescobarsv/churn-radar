@@ -3,9 +3,11 @@ import type { z } from "zod";
 // Newline-delimited JSON over fetch: the server writes one event per line, the client validates
 // every line with a Zod schema before it reaches the UI.
 
-export type NdjsonOptions = {
+export type NdjsonOptions<T = unknown> = {
   /** Hard stop for the whole stream. When it fires the iterator is closed and the stream ends. */
   deadlineMs: number;
+  /** The last event to send when the deadline fires, given the last one sent; undefined for none. */
+  onDeadline?: (last: T | undefined) => T | undefined;
 };
 
 const encoder = new TextEncoder();
@@ -14,7 +16,7 @@ const DEADLINE = Symbol("deadline");
 /** Streams `events` as `application/x-ndjson`, one JSON object per line. */
 export function ndjsonResponse<T>(
   events: AsyncIterable<T> | Iterable<T>,
-  { deadlineMs }: NdjsonOptions,
+  { deadlineMs, onDeadline }: NdjsonOptions<T>,
   init: ResponseInit = {},
 ): Response {
   const iterator: AsyncIterator<T> | Iterator<T> =
@@ -40,19 +42,27 @@ export function ndjsonResponse<T>(
       .catch(() => undefined);
   };
 
+  let last: T | undefined;
+  const write = (controller: ReadableStreamDefaultController<Uint8Array>, event: T) => {
+    last = event;
+    controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+  };
+
   const stream = new ReadableStream<Uint8Array>(
     {
       async pull(controller) {
         try {
           const next = await Promise.race([Promise.resolve(iterator.next()), armDeadline()]);
           if (next === DEADLINE) {
+            const final = onDeadline?.(last);
+            if (final !== undefined) write(controller, final);
             controller.close();
             stop();
           } else if (next.done) {
             if (timer) clearTimeout(timer);
             controller.close();
           } else {
-            controller.enqueue(encoder.encode(`${JSON.stringify(next.value)}\n`));
+            write(controller, next.value);
           }
         } catch (err) {
           if (timer) clearTimeout(timer);
