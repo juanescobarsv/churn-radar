@@ -2,8 +2,8 @@ import { aiCalls } from "@churn/db/schema";
 import { type Tracer, SpanStatusCode, trace } from "@opentelemetry/api";
 import { isLlmError } from "../llm/errors.js";
 import type { LlmProvider, LlmRequest, LlmResponse, ProviderName } from "../llm/types.js";
-import { type BudgetGuard, allowAllBudget } from "./budget.js";
-import { PRICE_TABLE_DATE, estimateCostUsd } from "./prices.js";
+import { type BudgetGuard, type Reservation, allowAllBudget } from "./budget.js";
+import { PRICE_TABLE_DATE, estimateCostUsd, estimateRequestCostUsd } from "./prices.js";
 
 /** One `ai_calls` row, minus id and created_at. No prompt or ticket text. */
 export interface AiCallRecord {
@@ -69,8 +69,15 @@ export function withAccounting(provider: LlmProvider, deps: AccountingDeps): Llm
     name: provider.name,
     async complete(req: LlmRequest, signal?: AbortSignal) {
       const live = LIVE.includes(provider.name);
-      const reserveCtx = { bucket: req.bucket, provider: provider.name, feature: req.feature };
-      if (live) await budget.reserve(reserveCtx);
+      let reservation: Reservation | undefined;
+      if (live) {
+        reservation = await budget.reserve({
+          bucket: req.bucket,
+          provider: provider.name,
+          feature: req.feature,
+          estCostUsd: estimateRequestCostUsd(req),
+        });
+      }
       const span = tracer.startSpan("ai.call");
       const started = Date.now();
       let res: LlmResponse | undefined;
@@ -102,9 +109,9 @@ export function withAccounting(provider: LlmProvider, deps: AccountingDeps): Llm
           "ai.price_table_date": PRICE_TABLE_DATE,
           "ai.status": failure ? "error" : "ok",
         };
-        if (live && cost > 0) {
+        if (reservation) {
           try {
-            await budget.settle?.(reserveCtx, cost);
+            await budget.settle?.(reservation, cost);
           } catch (settleErr) {
             try {
               deps.onLogError?.(settleErr);
