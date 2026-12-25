@@ -13,7 +13,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       onClick={() => setTheme(next)}
-      aria-label={`Switch to ${next} theme`}
+      aria-label={`Theme: ${theme}, switch to ${next}`}
       data-testid="theme-toggle"
     >
       <span aria-hidden="true">{theme === "dark" ? "☾" : "☀"}</span>

@@ -26,7 +26,11 @@ async function firstAccountPath(page: Page): Promise<string> {
 
 async function seriousViolations(page: Page) {
   const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .options({
+      runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+      // Off by default in axe: a control's name must contain its visible text.
+      rules: { "label-content-name-mismatch": { enabled: true } },
+    })
     .analyze();
   return results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -42,6 +46,9 @@ for (const theme of THEMES) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        expect(await seriousViolations(page)).toEqual([]);
+        // On a phone the wide tables scroll sideways.
+        await page.setViewportSize({ width: 390, height: 844 });
         expect(await seriousViolations(page)).toEqual([]);
       });
     }
@@ -102,6 +109,28 @@ test("the dashboard to account to playbook flow works by keyboard alone", async 
   await expect(
     page.getByTestId("playbook").getByRole("heading", { name: "Actions" }),
   ).toBeVisible();
+});
+
+test("the first Tab stop skips the sidebar", async ({ page }) => {
+  await page.goto("/evals");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
+});
+
+test("on a phone a wide table takes focus and scrolls with the arrow keys", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/evals");
+  const table = page.getByRole("region", { name: "Ablation" });
+  await table.focus();
+  await expect(table).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => table.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
 test("the evals page is reachable by keyboard from the nav", async ({ page }) => {
