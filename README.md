@@ -1,5 +1,7 @@
 # Churn Radar: churn risk scoring and plain-language questions over support tickets
 
+Scores accounts for churn risk and answers questions with cited support tickets, on synthetic data. In its test suite the SQL guard blocked 60 of 60 attacks and allowed 24 of 24 normal queries.
+
 ![CI](https://github.com/juanescobarsv/churn-radar/actions/workflows/ci.yml/badge.svg) ![version](https://img.shields.io/badge/version-1.1.0-blue) ![license](https://img.shields.io/badge/license-MIT-green) ![data](https://img.shields.io/badge/data-synthetic-orange)
 
 > **Portfolio:** this is one of ten projects. Case studies, architecture diagrams and proof for all of them: https://juanescobar.vercel.app
